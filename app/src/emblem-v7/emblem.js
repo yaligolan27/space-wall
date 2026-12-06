@@ -463,13 +463,36 @@ void main(){ float an = aOrb.w + uT * aMisc.x; vec3 p = vec3(cos(an), 0.0, sin(a
       const ZW = 0.9, sW = persp(ZW);
       const wordG = new THREE.Group(); wordG.position.set(0, YC * (1 - sW), ZW); wordG.scale.setScalar(sW); scene.add(wordG);
       const wordmark = async (text, BW, BH) => {
-        const fam = "'Open Sans'", spec = '800 condensed 360px ' + fam;
+        // Hebrew: the condensed ExtraBold, stretched to the logo's box. English (the wall's English mode): a two-line
+        // lockup in tracked Lexend SemiBold, "SPACE PROGRAM" over "— OFFICE —", kept at its own proportions
+        // (stretching the long English name into the Hebrew box squashed it).
+        const latin = !/[\u0590-\u05FF]/.test(text);
+        const fam = latin ? "'Lexend'" : "'Open Sans'", spec = latin ? '600 300px ' + fam : '800 condensed 360px ' + fam;
         try { await Promise.race([document.fonts.load(spec, text), new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
         const c = document.createElement('canvas'); const g = c.getContext('2d', { willReadFrequently: true });
-        const setFont = () => { g.font = spec + ", 'Arial Narrow', Arial, sans-serif"; try { g.fontStretch = 'condensed'; } catch (e) {} g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; };
-        setFont(); const inkW = g.measureText(text).width;
-        const cw = Math.ceil(inkW) + 140, ch = 560; c.width = cw; c.height = ch;
-        g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); setFont(); g.fillStyle = '#000'; g.fillText(text, cw / 2, ch / 2);
+        const setFont = () => { g.font = spec + (latin ? ", 'Heebo', Arial, sans-serif" : ", 'Arial Narrow', Arial, sans-serif"); if (!latin) { try { g.fontStretch = 'condensed'; } catch (e) {} } g.direction = latin ? 'ltr' : 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; };
+        let cw, ch;
+        if (latin) {
+          const T = String(text).toUpperCase().trim(), m = T.match(/^(.*\S)\s+(\S+)$/);
+          const lines = m && T.length > 14 ? [m[1], m[2]] : [T];
+          setFont(); g.textAlign = 'left';
+          const track = 0.16 * 300, widthOf = (l, sp) => [...l].reduce((a, k) => a + g.measureText(k).width, 0) + sp * (l.length - 1);
+          const W = Math.max(...lines.map((l) => widthOf(l, track))), LH = 300 * 1.12;
+          cw = Math.ceil(W) + 160; ch = Math.ceil(LH * lines.length) + 200; c.width = cw; c.height = ch;
+          g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); setFont(); g.textAlign = 'left'; g.fillStyle = '#000';
+          lines.forEach((l, i) => {
+            const w = widthOf(l, track), y = ch / 2 + (i - (lines.length - 1) / 2) * LH;
+            let x = (cw - w) / 2;
+            for (const k of l) { g.fillText(k, x, y); x += g.measureText(k).width + track; }
+            // a shorter line ("OFFICE") gets hairlines out to the longest one's edges: — OFFICE —
+            const gap = 0.55 * 300, side = (W - w) / 2 - gap;
+            if (i > 0 && side > 60) { const th = 16, yy = Math.round(y - th / 2 + 4); g.fillRect((cw - W) / 2, yy, side, th); g.fillRect((cw + w) / 2 + gap, yy, side, th); }
+          });
+        } else {
+          setFont(); const inkW = g.measureText(text).width;
+          cw = Math.ceil(inkW) + 140; ch = 560; c.width = cw; c.height = ch;
+          g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); setFont(); g.fillStyle = '#000'; g.fillText(text, cw / 2, ch / 2);
+        }
         const dd = g.getImageData(0, 0, cw, ch).data;
         const ink = (x, y) => (x < 0 || y < 0 || x >= cw || y >= ch) ? 0 : 1 - dd[(y * cw + x) * 4] / 255;
         const pt = {}; const adj = new Map();
@@ -488,7 +511,7 @@ void main(){ float an = aOrb.w + uT * aMisc.x; vec3 p = vec3(cos(an), 0.0, sin(a
         const dp = (p, eps) => { if (p.length < 3) return p; const [ax, ay] = p[0], [bx, by] = p[p.length - 1]; const Ln = Math.hypot(bx - ax, by - ay) || 1e-9; let md = 0, mi = 0; for (let i = 1; i < p.length - 1; i++) { const q = Math.abs((bx - ax) * (ay - p[i][1]) - (ax - p[i][0]) * (by - ay)) / Ln; if (q > md) { md = q; mi = i; } } return md > eps ? dp(p.slice(0, mi + 1), eps).slice(0, -1).concat(dp(p.slice(mi), eps)) : [p[0], p[p.length - 1]]; };
         const simp = loops.map((loop) => { let far = 0, fd = 0; for (let i = 1; i < loop.length; i++) { const q = Math.hypot(loop[i][0] - loop[0][0], loop[i][1] - loop[0][1]); if (q > fd) { fd = q; far = i; } } return dp(loop.slice(0, far + 1), 0.45).slice(0, -1).concat(dp(loop.slice(far).concat([loop[0]]), 0.45).slice(0, -1)); });
         let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const l of simp) for (const [x, y] of l) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-        const kx = BW / (x1 - x0), ky = BH / (y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+        const fitK = Math.min(BW / (x1 - x0), BH / (y1 - y0)), kx = latin ? fitK : BW / (x1 - x0), ky = latin ? fitK : BH / (y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
         const polys = simp.map((l) => l.map(([x, y]) => [(x - mx) * kx, -(y - my) * ky]));
         const inside = (q, poly) => { let c2 = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > q[1]) !== (yj > q[1]) && q[0] < (xj - xi) * (q[1] - yi) / (yj - yi) + xi) c2 = !c2; } return c2; };
         const area = (p) => Math.abs(p.reduce((a, [x, y], i) => { const [nx, ny] = p[(i + 1) % p.length]; return a + x * ny - nx * y; }, 0) / 2);
@@ -499,7 +522,7 @@ void main(){ float an = aOrb.w + uT * aMisc.x; vec3 p = vec3(cos(an), 0.0, sin(a
         geo.translate(0, 0, -0.035);
         return new THREE.Mesh(geo, [M.typeFront, M.typeSide]);
       };
-      wordmark(this.getAttribute('word') || 'מנהלת החלל', 1.66, 0.27).then((m) => { if (gen !== this._gen) return; m.position.set(0, -1.508, 0); m.rotation.x = deg(-6); wordG.add(m); }).catch((e) => console.warn('wordmark', e));
+      wordmark(this.getAttribute('word') || 'מנהלת החלל', 1.66, /[\u0590-\u05FF]/.test(this.getAttribute('word') || 'מנהלת החלל') ? 0.27 : 0.34).then((m) => { if (gen !== this._gen) return; m.position.set(0, -1.508, 0); m.rotation.x = deg(-6); wordG.add(m); }).catch((e) => console.warn('wordmark', e));
 
       // ---------- Random events: city-to-city data arcs, target-lock reticles, uplink beams ----------
       const arcFx = [], upFx = []; let nextArc = 2.5, lock = null, nextLock = 6, nextUp = 4;

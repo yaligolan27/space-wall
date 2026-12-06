@@ -482,7 +482,7 @@ void main(){ float y = vUv.y;
     [['ofs', 'OFEK-13 · SAR', 0, 0.4], ['ofs', 'OFEK-19 · SAR', 40, 0.4 + Math.PI]].forEach(([fam, nm, dl, ph]) => {
       const n = geo(31.88, 34.68 + dl), h = dirAt(n, deg(268), new V3()), N = new V3().crossVectors(n, h).normalize();
       const sat = satSpawn(fam, { n, h, N, th: 0, phi0: spinG.rotation.y, Ro: 1.23, inc: '141.8' }, circ(ph, 1.23, 0.15), 0, 1, -99);
-      if (sat) Object.assign(sat, { keep: 1e9, hero: 1, perm: 1, sk: 1.3, nm, tag: mkTag(nm.startsWith('OFEK-13') ? 'אופק 13' : 'אופק 19') });
+      if (sat) Object.assign(sat, { keep: 1e9, hero: 1, perm: 1, sk: 1.3, nm, tag: mkTag(window.wallLang === 'en' ? (nm.startsWith('OFEK-13') ? 'OFEK 13' : 'OFEK 19') : (nm.startsWith('OFEK-13') ? 'אופק 13' : 'אופק 19')) });
     });
     // ---------- notable satellites on front-crossing orbits + deep-space observatories ----------
     scene.updateMatrixWorld(true);

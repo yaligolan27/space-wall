@@ -93,6 +93,28 @@ async function askModel(key: string, model: string, texts: string[], timeoutMs: 
   return out;
 }
 
+// ---- the fallback: when Claude can't translate (no key, a rejected key, Claude down), Google Translate's public
+// endpoint (no key) gives plain English, so the English wall never stays in Hebrew. These are kept in memory only, never
+// in the stored cache, so Claude's better English replaces them as soon as the key works again.
+const fallbackMem = new Map<string, string>();
+/** A key Claude refused (401/403): not asked again for ten minutes, so the wall's polls don't hammer it. */
+let keyBadUntil = 0, badKey = '';
+async function askGoogle(texts: string[], timeoutMs: number): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const one = async (t: string) => {
+    try {
+      const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=iw&tl=en&dt=t&q=' + encodeURIComponent(t);
+      const r = await fetch(u, { signal: AbortSignal.timeout(timeoutMs) });
+      if (!r.ok) return;
+      const j: any = await r.json();
+      const en = (Array.isArray(j?.[0]) ? j[0] : []).map((x: any) => (Array.isArray(x) ? x[0] : '')).join('').trim();
+      if (en && !hasHebrew(en)) out[t] = en;
+    } catch { /* stays Hebrew; the next request tries again */ }
+  };
+  for (let i = 0; i < texts.length; i += 8) await Promise.all(texts.slice(i, i + 8).map(one));
+  return out;
+}
+
 /** Texts already being translated by this instance, so the wall's polls don't ask twice. */
 const inFlight = new Map<string, Promise<void>>();
 
@@ -108,6 +130,7 @@ export async function translateAll(texts: Iterable<string>, budgetMs: number): P
   if (todo.length) {
     const key = await setting('ANTHROPIC_API_KEY', 'anthropic_api_key').catch(() => '');
     if (!key) error = 'no-key';
+    else if (Date.now() < keyBadUntil && key === badKey) error = 'bad-key';
     else {
       const waits = todo.filter(t => inFlight.has(t)).map(t => inFlight.get(t)!);
       const mine = todo.filter(t => !inFlight.has(t));
@@ -116,7 +139,7 @@ export async function translateAll(texts: Iterable<string>, budgetMs: number): P
       for (let i = 0; i < mine.length; i += CHUNK) {
         const part = mine.slice(i, i + CHUNK);
         const run = askModel(key, model, part, budgetMs).then(async (got) => { for (const [k, v] of Object.entries(got)) mem.set(k, v); if (Object.keys(got).length) await saveCache(got); })
-          .catch((e) => { console.warn(String(e?.message || e)); error = error || String(e?.name === 'TimeoutError' ? 'timeout' : e?.message || e); })
+          .catch((e) => { console.warn(String(e?.message || e)); const bad = /HTTP 40[13]/.test(String(e?.message)); if (bad) { keyBadUntil = Date.now() + 10 * 60e3; badKey = key; } error = error || (bad ? 'bad-key' : String(e?.name === 'TimeoutError' ? 'timeout' : e?.message || e)); })
           .finally(() => { for (const t of part) inFlight.delete(t); });
         for (const t of part) inFlight.set(t, run);
         runs.push(run);
@@ -128,8 +151,13 @@ export async function translateAll(texts: Iterable<string>, budgetMs: number): P
       clearTimeout(timer);
       todo = want.filter(t => !mem.has(t));
     }
+    // Claude didn't give them (no key, a rejected key, down, slow): Google's plain English for now.
+    const need = todo.filter(t => !fallbackMem.has(t));
+    if (need.length) { try { for (const [k, v] of Object.entries(await askGoogle(need, Math.min(budgetMs, 8000)))) fallbackMem.set(k, v); } catch { /* best effort */ } }
+    if (fallbackMem.size > MAX_ENTRIES) for (const k of [...fallbackMem.keys()].slice(0, fallbackMem.size - MAX_ENTRIES)) fallbackMem.delete(k);
+    todo = todo.filter(t => !fallbackMem.has(t));
   }
-  return { get: (s: string) => (typeof s === 'string' ? FIXED[s] || mem.get(s) || s : s), missing: todo.length, error };
+  return { get: (s: string) => (typeof s === 'string' ? FIXED[s] || mem.get(s) || fallbackMem.get(s) || s : s), missing: todo.length, error };
 }
 
 // ---- the feed and the live state in English ------------------------------------------------------------------------
@@ -144,7 +172,7 @@ export async function feedInEnglish(feed: Row, budgetMs: number): Promise<Row & 
   for (const t of feed.ticker || []) add(t.kind, t.date, t.name);
   for (const l of feed.launches || []) add(l.mission, l.vehicle, l.siteEn ? '' : l.site);
   // An occasion the office kept as added carries its English name (occ.en, lib/occasions.ts); one it renamed is translated.
-  for (const d of feed.directorate || []) add(d.occ?.en ? '' : d.name, d.place, d.dow, d.mon);
+  for (const d of feed.directorate || []) add(d.occ?.en ? '' : d.name, d.place, d.dow, d.mon, d.occ?.greetEn ? '' : d.occ?.greet);
   for (const o of feed.occasions || []) add(o.en ? '' : o.title);
   for (const p of feed.people || []) add(p.type, p.name, p.line);
   for (const b of feed.birthdays || []) add(b.name);
@@ -161,7 +189,8 @@ export async function feedInEnglish(feed: Row, budgetMs: number): Promise<Row & 
     catImage: { ...feed.catImage, ...recolor(feed.catImage) },
     ticker: (feed.ticker || []).map((x: Row) => ({ ...x, kind: t(x.kind), date: t(x.date), name: t(x.name) })),
     launches: (feed.launches || []).map((l: Row) => ({ ...l, mission: t(l.mission), vehicle: t(l.vehicle), site: l.siteEn || t(l.site), status: LAUNCH_EN[l.code] || 'TBD' })),
-    directorate: (feed.directorate || []).map((d: Row) => ({ ...d, name: d.occ?.en || t(d.name), place: t(d.place), dow: t(d.dow), mon: t(d.mon) })),
+    directorate: (feed.directorate || []).map((d: Row) => ({ ...d, name: d.occ?.en || t(d.name), place: t(d.place), dow: t(d.dow), mon: t(d.mon),
+      ...(d.occ ? { occ: { ...d.occ, greet: d.occ.greetEn || t(d.occ.greet) } } : {}) })),
     occasions: (feed.occasions || []).map((o: Row) => ({ ...o, title: o.en || t(o.title), greet: o.greetEn })),
     people: (feed.people || []).map((p: Row) => ({ ...p, type: t(p.type), name: t(p.name), line: t(p.line) })),
     birthdays: (feed.birthdays || []).map((b: Row) => ({ ...b, name: t(b.name) })),
@@ -169,13 +198,45 @@ export async function feedInEnglish(feed: Row, budgetMs: number): Promise<Row & 
   };
 }
 
-/** The live state (lib/remote-ops.ts live) in English: the urgent banner and the full-screen moment's text. */
+// ---- the agent's own screens and decorations (HTML) -----------------------------------------------------------
+const SCRIPT_RE = /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi;
+/** The Hebrew words of a page the remote's agent wrote: its text between tags, and string literals in its scripts. */
+export function htmlTexts(html: string): string[] {
+  const out: string[] = [];
+  const bare = html.replace(SCRIPT_RE, (_m, _a, js: string) => { for (const m of js.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n])*?)\1/g)) if (m[1] !== '`' || !m[2].includes('${')) { const v = m[2].replace(/\\(.)/g, '$1'); if (hasHebrew(v)) out.push(v); } return ''; })
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '');
+  for (const m of bare.matchAll(/>([^<>]+)</g)) { const v = m[1].trim(); if (hasHebrew(v)) out.push(v); }
+  for (const m of bare.matchAll(/\s(?:title|alt|placeholder|aria-label)="([^"]*)"/g)) if (hasHebrew(m[1])) out.push(m[1]);
+  return out;
+}
+/** The same page with those words in English (what has no English yet stays). */
+export function htmlInEnglish(html: string, t: (s: string) => string): string {
+  const q = (v: string, quote: string) => v.replace(/\\/g, '\\\\').replace(new RegExp(quote, 'g'), '\\' + quote).replace(/\n/g, '\\n');
+  const parts = html.split(/(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i);
+  return parts.map((part) => {
+    if (/^<style\b/i.test(part)) return part;
+    if (/^<script\b/i.test(part)) return part.replace(/(['"`])((?:\\.|(?!\1)[^\\\n])*?)\1/g, (m, quote: string, body: string) => {
+      if (quote === '`' && body.includes('${')) return m;
+      const v = body.replace(/\\(.)/g, '$1'); if (!hasHebrew(v)) return m;
+      const en = t(v); return en === v ? m : quote + q(en, quote) + quote;
+    });
+    return part.replace(/>([^<>]+)</g, (m, text: string) => { const v = text.trim(); if (!hasHebrew(v)) return m; const en = t(v); return en === v ? m : '>' + text.replace(v, en.replace(/&/g, '&amp;').replace(/</g, '&lt;')) + '<'; })
+      .replace(/(\s(?:title|alt|placeholder|aria-label)=")([^"]*)"/g, (m, a: string, v: string) => (hasHebrew(v) ? a + t(v).replace(/"/g, '&quot;') + '"' : m));
+  }).join('');
+}
+
+/** The live state (lib/remote-ops.ts live) in English: the urgent banner, the full-screen moment's text and the agent's
+ *  screen or decoration on the wall now. */
 export async function liveInEnglish(L: Row, budgetMs: number): Promise<Row> {
   const tk = L.takeover, p = tk?.person, board: Row[] = Array.isArray(tk?.people) ? tk.people : [];
-  const T = await translateAll([L.urgent, tk?.title, tk?.place, p?.type, p?.name, p?.line, ...board.map(b => b.name)].filter(hasHebrew), budgetMs), t = T.get;
+  const decor = L.design?.decor, sceneHtml = typeof tk?.html === 'string' ? tk.html : '', decorHtml = typeof decor?.html === 'string' ? decor.html : '';
+  const T = await translateAll([L.urgent, tk?.title, tk?.place, tk?.caption, p?.type, p?.name, p?.line, ...board.map(b => b.name),
+    ...(sceneHtml ? htmlTexts(sceneHtml) : []), ...(decorHtml ? htmlTexts(decorHtml) : [])].filter(hasHebrew), budgetMs), t = T.get;
   return {
     ...L, lang: 'en', urgent: L.urgent ? t(L.urgent) : L.urgent,
+    ...(decorHtml ? { design: { ...L.design, decor: { ...decor, html: htmlInEnglish(decorHtml, t) } } } : {}),
     takeover: !tk ? tk : { ...tk, ...(tk.title ? { title: t(tk.title) } : {}), ...(tk.place ? { place: t(tk.place) } : {}),
+      ...(tk.caption ? { caption: t(tk.caption) } : {}), ...(sceneHtml ? { html: htmlInEnglish(sceneHtml, t) } : {}),
       ...(p ? { person: { ...p, type: t(p.type), name: t(p.name), line: t(p.line) } } : {}),
       ...(board.length ? { people: board.map(b => ({ ...b, name: t(b.name) })) } : {}) },
   };
