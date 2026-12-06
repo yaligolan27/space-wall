@@ -752,7 +752,14 @@ window.makeWallOverlays = (React) => {
 
   const OccasionMoment = ({ occ, fx }) => {
     const o = occ, c = o.color, en = EN(), MX = en ? 1430 : 490, MY = 520, kind = o.kind;
-    const space = kind === 'space', head = space ? o.title : o.greet, sub = space ? o.greet : o.title;
+    const space = kind === 'space', head = space ? o.title : o.greet;
+    // In English the greeting usually holds the name ("Happy Hanukkah" over "Hanukkah"): then the line says its dates.
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const ymd = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? [+m[1], +m[2] - 1, +m[3]] : null; };
+    const dates = () => { const a = ymd(o.first), b = ymd(o.last); if (!a) return ''; if (!b || o.last === o.first) return MONTHS[a[1]] + ' ' + a[2];
+      return a[1] === b[1] ? MONTHS[a[1]] + ' ' + a[2] + '–' + b[2] : MONTHS[a[1]] + ' ' + a[2] + ' – ' + MONTHS[b[1]] + ' ' + b[2]; };
+    let sub = space ? o.greet : o.title;
+    if (en && !space && sub && String(head).toLowerCase().includes(String(sub).toLowerCase())) sub = dates();
     const big = head.length > 16 ? 104 : head.length > 11 ? 128 : 156;
     const side = en ? { left: 150 } : { right: 150 };
     const scene = [];
@@ -784,7 +791,7 @@ window.makeWallOverlays = (React) => {
       // the words
       h('div', { key: 'words', style: Object.assign({ position: 'absolute', top: 120, bottom: 120, width: 960, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: 0 }, side) },
         h('span', { style: { fontSize: 34, fontWeight: 600, color: c, letterSpacing: en ? '.06em' : '.02em', animation: 'rise .9s ease .5s both' } },
-          space ? tr('היום מציינים', 'Today we mark') : tr('מנהלת החלל מאחלת', 'The Space Program Office wishes you')),
+          space ? tr('היום מציינים', 'Today we mark') : tr('מנהלת החלל מאחלת', 'From all of us at the Space Program Office')),
         h('span', { style: { marginTop: 18, fontSize: big, fontWeight: 800, lineHeight: 1.05, color: '#fff', textWrap: 'balance', textShadow: `0 0 50px ${c}66, 0 6px 30px rgba(0,0,0,.5)`, animation: 'rise 1.1s cubic-bezier(.16,1,.3,1) .8s both' } }, head),
         h('div', { style: { marginTop: 34, width: 620, maxWidth: '100%', height: 3, borderRadius: 2, background: `linear-gradient(${en ? 90 : 270}deg, ${c}, ${c}00)`, transformOrigin: en ? 'left center' : 'right center', animation: 'wlDrawX 1300ms cubic-bezier(.16,1,.3,1) 1.3s both' } }),
         h('span', { style: { marginTop: 30, fontSize: 52, fontWeight: 600, color: c, lineHeight: 1.2, textWrap: 'balance', animation: 'rise 1s ease 1.5s both' } }, sub),

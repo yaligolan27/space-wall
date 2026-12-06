@@ -802,7 +802,7 @@
       const o = d.occ, c = o.color, O = this._O || (this._O = window.makeWallOverlays(React));
       return h('div', { key: i, 'data-w': 'occasion-row', style: { display: 'grid', gridTemplateColumns: '62px 58px minmax(0,1fr) auto', alignItems: 'center', gap: 14, padding: '6px 12px', borderRadius: 18, background: `linear-gradient(${EN() ? 90 : 270}deg, ${c}${today ? '2e' : '1a'}, rgba(8,16,34,.35) 70%)`, border: `1px solid ${c}${today ? '80' : '40'}` } },
         h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 58, borderRadius: 14, background: 'rgba(8,16,34,.7)', border: `1px solid ${c}40` } },
-          h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 24, fontWeight: 500, lineHeight: 1 } }, d.day), h('span', { style: { fontSize: 12, color: MUTED } }, d.dow + ' · ' + d.mon)),
+          h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 24, fontWeight: 500, lineHeight: 1 } }, d.day), h('span', { style: { fontSize: 12, color: MUTED, whiteSpace: 'nowrap' } }, d.dow + ' · ' + d.mon)),
         h('div', { style: { width: 58, height: 58, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `radial-gradient(circle at 50% 35%, ${c}55, ${o.deep} 75%)`, border: `1px solid ${c}66`, boxShadow: today ? `0 0 18px ${c}40` : 'none' } }, h(O.Glyph, { k: o.key, c, s: 40, w: 6 })),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 } }, h('span', { style: { fontSize: 17, fontWeight: 600, lineHeight: 1.25, textWrap: 'pretty' } }, d.name), h('span', { style: { fontSize: 13, color: c } }, OCC_KIND[o.kind] ? tr(OCC_KIND[o.kind][0], OCC_KIND[o.kind][1]) : '')),
         h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 } }, h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 15, color: '#9fdcff' } }, d.time), h('span', { style: { fontSize: 12, fontWeight: 500, color: c } }, today ? tr('היום', 'TODAY') : '')));
@@ -824,10 +824,11 @@
       mus.set({ on: CFG.music && T.h >= a && T.h < b && !loud && !mourning, vol: CFG.musicVol, style: CFG.musicStyle });
       let note = document.getElementById('wall-music-note');
       if (!mus.blocked()) { if (note) note.remove(); return; }
-      if (note) return;
-      note = document.createElement('div'); note.id = 'wall-music-note';
-      note.textContent = tr('♪ לחיצה על המסך מפעילה את מוזיקת הרקע', '♪ Click the screen to start the background music');
-      note.style.cssText = 'position:fixed;bottom:10px;left:12px;z-index:90;font:500 13px Heebo,sans-serif;color:rgba(223,231,245,.55);background:rgba(4,9,20,.55);padding:4px 10px;border-radius:8px;pointer-events:none';
+      const msg = tr('♪ לחיצה על המסך מפעילה את מוזיקת הרקע', '♪ Click the screen to start the background music');
+      if (note) { if (note.textContent !== msg) note.textContent = msg; return; }
+      note = document.createElement('div'); note.id = 'wall-music-note'; note.textContent = msg;
+      // top centre, over the empty middle of the header (bottom left covered the launches' caption in English)
+      note.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:90;font:500 13px Heebo,sans-serif;color:rgba(223,231,245,.55);background:rgba(4,9,20,.55);padding:4px 10px;border-radius:8px;pointer-events:none';
       document.body.appendChild(note);
     }
     occasionToday() {
@@ -846,7 +847,7 @@
           : h('div', { style: { position: 'relative', width: 80, height: 80, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52, lineHeight: 1, borderRadius: '50%', background: `radial-gradient(circle at 50% 35%, ${c}50, ${o.deep} 72%)`, border: `1.5px solid ${c}80`, boxShadow: `0 0 30px ${c}40` } }, h(O.Glyph, { k: o.key, c, s: 54, w: 5 })),
         h('div', { style: { position: 'relative', display: 'flex', flexDirection: 'column', gap: 6 } },
           h('span', { style: { fontSize: 38, fontWeight: 800, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap', textShadow: `0 0 24px ${c}55` } }, quiet ? o.title : o.greet),
-          h('span', { style: { fontSize: 17, color: c, whiteSpace: 'nowrap' } }, quiet ? o.greet : (eve ? tr('ערב ', 'Eve of ') : '') + o.title + ' · ' + tr('מנהלת החלל', 'Space Program Office')))));
+          h('span', { style: { fontSize: 17, color: c, whiteSpace: 'nowrap' } }, quiet ? o.greet : (EN() && !eve && String(o.greet).toLowerCase().includes(String(o.title).toLowerCase()) ? '' : (eve ? tr('ערב ', 'Eve of ') : '') + o.title + ' · ') + tr('מנהלת החלל', 'Space Program Office')))));
     }
     /** Yizkor on the home wall: a lit candle and a line under the emblem, all day on a memorial day. */
     memorialCard() {
@@ -1019,7 +1020,7 @@
         const tag = over ? '' : d.start && Date.parse(d.start) <= now ? tr('עכשיו', 'NOW') : nextTagged ? '' : ((nextTagged = true), tr('הבא', 'NEXT'));
         return h('div', { key: i, style: { display: 'grid', gridTemplateColumns: d.img ? '62px 58px minmax(0,1fr) auto' : '62px minmax(0,1fr) auto', alignItems: 'center', gap: 14, padding: '6px 12px', borderRadius: 18, opacity: over ? 0.6 : 1, background: tag ? 'rgba(212,242,92,.06)' : 'rgba(8,16,34,.35)', border: `1px solid ${tag ? 'rgba(212,242,92,.3)' : 'rgba(150,190,240,.1)'}` } },
           h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 58, borderRadius: 14, background: 'rgba(8,16,34,.7)', border: '1px solid rgba(150,190,240,.14)' } },
-            h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 24, fontWeight: 500, lineHeight: 1 } }, d.day), h('span', { style: { fontSize: 12, color: MUTED } }, d.dow + ' · ' + d.mon)),
+            h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 24, fontWeight: 500, lineHeight: 1 } }, d.day), h('span', { style: { fontSize: 12, color: MUTED, whiteSpace: 'nowrap' } }, d.dow + ' · ' + d.mon)),
           d.img ? h('img', { src: d.img, alt: '', onError: (ev) => { ev.currentTarget.style.visibility = 'hidden'; }, style: { width: 58, height: 58, borderRadius: 14, objectFit: 'cover', background: 'rgba(8,16,34,.7)', border: '1px solid rgba(150,190,240,.14)' } }) : null,
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 } }, h('span', { style: { fontSize: 17, fontWeight: 500, lineHeight: 1.25, textWrap: 'pretty' } }, d.name), h('span', { style: { fontSize: 13, color: MUTED } }, d.place)),
           h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 } }, h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 15, color: '#9fdcff' } }, d.time), over ? h('span', { style: { fontSize: 12, fontWeight: 500, color: MUTED } }, tr('הסתיים', 'ENDED')) : h('span', { style: { fontSize: 12, fontWeight: 500, color: '#d4f25c' } }, tag)));
