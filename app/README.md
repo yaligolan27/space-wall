@@ -46,6 +46,7 @@ personal celebration with fireworks every half hour at :00 and :30 (cycling thro
 | `feature` | `12` | seconds per featured article (6–30) |
 | `list` | `4` | seconds per headline in the scrolling list (2–10) |
 | `fx` | `1` | `0` turns off ambient effects (grain, flare, scan line, parallax) for weak hardware |
+| `festive` | `1` | `0` leaves out the festival of lights' snow and decorations (`src/festive.js`: on the home wall while the wall greets Hanukkah, "חג אורים") |
 | `globe` | `90` | seconds per globe rotation |
 | `globeStyle` | `holo` | `real` for the photographic Earth |
 | `sway` | `1` | `0` stops the slow camera sway |

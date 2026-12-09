@@ -750,8 +750,12 @@ window.makeWallOverlays = (React) => {
   const Glyph = ({ k, c, s, w }) => h('svg', { viewBox: '0 0 100 100', width: s, height: s, style: { display: 'block', overflow: 'visible', filter: `drop-shadow(0 0 ${Math.max(3, s / 14)}px ${c}aa)` } },
     (GLYPHS[k] || candle).map(([d, how], i) => h('path', { key: i, d, fill: how === 'F' ? c : how === 'f' ? c + '30' : 'none', stroke: how === 'F' ? 'none' : c, strokeWidth: w || 5, strokeLinecap: 'round', strokeLinejoin: 'round' })));
 
-  const OccasionMoment = ({ occ, fx }) => {
+  // The festival of lights (hanukkah) has its own scene (app/src/festive.js): its sufganiyot, dreidels, candles, gifts and
+  // tree ornaments float up instead of one glyph, light snow falls, and the medallion holds the hanukkiah with as many
+  // candles burning as the night (`lit`), which the line under the greeting names.
+  const OccasionMoment = ({ occ, fx, lit }) => {
     const o = occ, c = o.color, en = EN(), MX = en ? 1430 : 490, MY = 520, kind = o.kind;
+    const F = o.key === 'hanukkah' && window.makeWallFestive ? (window.__wallFestive || (window.__wallFestive = window.makeWallFestive(React))) : null;
     const space = kind === 'space', head = space ? o.title : o.greet;
     // In English the greeting usually holds the name ("Happy Hanukkah" over "Hanukkah"): then the line says its dates.
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -759,11 +763,14 @@ window.makeWallOverlays = (React) => {
     const dates = () => { const a = ymd(o.first), b = ymd(o.last); if (!a) return ''; if (!b || o.last === o.first) return MONTHS[a[1]] + ' ' + a[2];
       return a[1] === b[1] ? MONTHS[a[1]] + ' ' + a[2] + '–' + b[2] : MONTHS[a[1]] + ' ' + a[2] + ' – ' + MONTHS[b[1]] + ' ' + b[2]; };
     let sub = space ? o.greet : o.title;
-    if (en && !space && sub && String(head).toLowerCase().includes(String(sub).toLowerCase())) sub = dates();
+    const said = !space && sub && String(head).toLowerCase().includes(String(sub).toLowerCase());
+    const candle = F && lit > 0 ? F.candleLine(lit) : '';
+    if (said) sub = candle || (en ? dates() : sub); else if (candle) sub = sub + ' · ' + candle;
     const big = head.length > 16 ? 104 : head.length > 11 ? 128 : 156;
     const side = en ? { left: 150 } : { right: 150 };
     const scene = [];
-    if (kind === 'holiday' && fx) for (let i = 0; i < 16; i++) {
+    if (F && fx) scene.push(...F.floaters(en ? 150 : 810, en ? 1110 : 1770), h(F.Snow, { key: 'snow', n: 26, fx, dim: 0.8 }));
+    else if (kind === 'holiday' && fx) for (let i = 0; i < 16; i++) {
       const x = ((i * 137.5 + 40) % 1840), sz = 44 + ((i * 29) % 46), dur = 16 + ((i * 7) % 10);
       scene.push(h('div', { key: 'f' + i, style: { position: 'absolute', left: x, top: 1110, opacity: 0, willChange: 'transform,opacity', '--r': ((i % 5) - 2) * 14 + 'deg', animation: `occFloat ${dur}s linear ${-((i * 3.7) % dur)}s infinite` } }, h(Glyph, { k: o.key, c: i % 3 ? c : '#ffffff', s: sz, w: 4 })));
     }
@@ -786,8 +793,8 @@ window.makeWallOverlays = (React) => {
       h('div', { key: 'med', style: { position: 'absolute', left: MX - 280, top: MY - 280, width: 560, height: 560, animation: 'popIn 1.1s cubic-bezier(.2,1.3,.4,1) .3s both' } },
         h('div', { style: { position: 'absolute', inset: -70, borderRadius: '50%', background: `radial-gradient(circle closest-side, ${c}40, transparent)`, animation: fx ? 'breathe 5s ease-in-out infinite' : 'none' } }),
         h('div', { style: { position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(from 0deg, ${c}, transparent 30%, ${c}88 50%, transparent 80%, ${c})`, WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px))', animation: fx ? 'spin 14s linear infinite' : 'none' } }),
-        h('div', { style: { position: 'absolute', inset: 22, borderRadius: '50%', background: `radial-gradient(circle at 50% 35%, ${c}55, ${o.deep} 72%)`, border: `1px solid ${c}55`, boxShadow: `inset 0 0 80px ${o.deep}, 0 0 90px ${c}33`, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-          h(Glyph, { k: o.key, c: kind === 'national' ? '#ffffff' : c, s: 300, w: 3.4 }))),
+        h('div', { style: { position: 'absolute', inset: 22, borderRadius: '50%', background: `radial-gradient(circle at 50% 35%, ${c}55, ${o.deep} 72%)` + (F ? ', ' + o.deep : ''), border: `1px solid ${c}55`, boxShadow: `inset 0 0 80px ${o.deep}, 0 0 90px ${c}33`, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+          F ? h('div', { style: { marginTop: 16 } }, h(F.Hanukkiah, { w: 330, lit: lit > 0 ? lit : 8, fx })) : h(Glyph, { k: o.key, c: kind === 'national' ? '#ffffff' : c, s: 300, w: 3.4 }))),
       // the words
       h('div', { key: 'words', style: Object.assign({ position: 'absolute', top: 120, bottom: 120, width: 960, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: 0 }, side) },
         h('span', { style: { fontSize: 34, fontWeight: 600, color: c, letterSpacing: en ? '.06em' : '.02em', animation: 'rise .9s ease .5s both' } },

@@ -16,6 +16,8 @@ import { addDays, dayDiff, ilToIso } from './dates.js';
 export type OccasionKind = 'holiday' | 'national' | 'space' | 'memorial' | 'remember';
 export type OccasionDef = {
   key: string; kind: OccasionKind; he: string; en: string; greet: string; greetEn: string;
+  /** names it was added under in earlier years (an event still carrying one is shown under today's name) */
+  was?: string[];
   /** a glyph for the panel and the full screen, and the occasion's two colours (accent, deep background) */
   icon: string; color: string; deep: string;
   /** its first and last day in Hebrew year y (or Gregorian year g for `greg`), from the calendar index */
@@ -68,7 +70,7 @@ export const OCCASIONS: OccasionDef[] = [
   { key: 'yom-kippur', kind: 'holiday', he: 'יום כיפור', en: 'Yom Kippur', greet: 'גמר חתימה טובה', greetEn: 'May you be sealed for a good year', icon: '🕊️', color: '#dfe8f5', deep: '#0d1424', at: hd('Tishri', 10) },
   { key: 'sukkot', kind: 'holiday', he: 'סוכות', en: 'Sukkot', greet: 'חג סוכות שמח', greetEn: 'Happy Sukkot', icon: '🌿', color: '#9be36f', deep: '#0b1d0c', at: hd('Tishri', 15, 7) },
   { key: 'simchat-torah', kind: 'holiday', he: 'שמחת תורה', en: 'Simchat Torah', greet: 'חג שמח', greetEn: 'Happy Simchat Torah', icon: '📜', color: '#f2d27a', deep: '#1d1406', at: hd('Tishri', 22) },
-  { key: 'hanukkah', kind: 'holiday', he: 'חנוכה', en: 'Hanukkah', greet: 'חג אורים שמח', greetEn: 'Happy Hanukkah', icon: '🕎', color: '#ffc84a', deep: '#0a1430', at: hd('Kislev', 25, 8) },
+  { key: 'hanukkah', kind: 'holiday', he: 'חג אורים', en: 'Festival of Lights', was: ['חנוכה'], greet: 'חג אורים שמח', greetEn: 'Happy Hanukkah', icon: '🕎', color: '#ffc84a', deep: '#0a1430', at: hd('Kislev', 25, 8) },
   { key: 'tu-bishvat', kind: 'holiday', he: 'ט״ו בשבט', en: 'Tu BiShvat', greet: 'חג האילנות שמח', greetEn: 'Happy New Year of the Trees', icon: '🌳', color: '#7fdc8c', deep: '#08190d', at: hd('Shevat', 15) },
   { key: 'purim', kind: 'holiday', he: 'פורים', en: 'Purim', greet: 'פורים שמח', greetEn: 'Happy Purim', icon: '🎭', color: '#ff6fd8', deep: '#1c0a26', at: hd('Adar', 14) },
   { key: 'pesach', kind: 'holiday', he: 'פסח', en: 'Passover', greet: 'חג פסח כשר ושמח', greetEn: 'Happy Passover', icon: '🍷', color: '#ff8fa3', deep: '#22070f', at: hd('Nisan', 15, 7) },
@@ -141,7 +143,15 @@ export function occasionLook(e: { created_by?: string | null; title?: string }) 
   if (!e.created_by || !e.created_by.startsWith(OCCASION_BY)) return null;
   const o = occasionDef(e.created_by.slice(OCCASION_BY.length));
   if (!o) return null;
-  return { key: o.key, kind: o.kind, icon: o.icon, color: o.color, deep: o.deep, greet: o.greet, greetEn: o.greetEn, en: e.title === o.he ? o.en : null };
+  return { key: o.key, kind: o.kind, icon: o.icon, color: o.color, deep: o.deep, greet: o.greet, greetEn: o.greetEn, en: stock(o, e.title) ? o.en : null };
+}
+/** Whether an occasion's event still has the name it was added with (today's, or one from an earlier year). */
+const stock = (o: OccasionDef, title?: string) => title === o.he || (!!title && !!o.was?.includes(title));
+/** An event's name on the wall: an occasion added under an earlier name ("חנוכה") shows today's ("חג אורים"); one the
+ *  office renamed, and any other event, keeps its own. */
+export function occasionTitle(e: { created_by?: string | null; title: string }): string {
+  const o = e.created_by?.startsWith(OCCASION_BY) ? occasionDef(e.created_by.slice(OCCASION_BY.length)) : null;
+  return o && stock(o, e.title) ? o.he : e.title;
 }
 /** Whether the wall greets an occasion on `today`: a holiday from the day before (most close the office), the others
  *  on their own days. `first` and `last` are its first and last days. */

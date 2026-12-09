@@ -9,7 +9,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 delete process.env.SUPABASE_URL;
-const { occasionsBetween, planOccasions, occasionRow, occasionLook, occasionGreets, OCCASIONS } = await import('../../lib/occasions.js');
+const { occasionsBetween, planOccasions, occasionRow, occasionLook, occasionTitle, occasionGreets, OCCASIONS } = await import('../../lib/occasions.js');
 const { memorialPeriod } = await import('../../lib/remote-ops.js');
 
 const days = (from: string, to: string) => Object.fromEntries(occasionsBetween(from, to).map(o => [o.key + ':' + o.from.slice(0, 4), o.from + (o.to !== o.from ? '..' + o.to : '')]));
@@ -48,7 +48,11 @@ check('an all-day row, midnight to the midnight after its last day', r.starts_at
 
 // ---- dressed by its key; English only while the office kept the Hebrew name
 const look = occasionLook({ created_by: 'occasion:hanukkah', title: 'חנוכה' });
-check('an occasion row is dressed', !!look && look.kind === 'holiday' && look.en === 'Hanukkah');
+check('an occasion row is dressed', !!look && look.kind === 'holiday' && look.en === 'Festival of Lights');
+// Hanukkah is "חג אורים" on the wall: new rows are added under it, and this year's row (added as "חנוכה") shows it too
+check('Hanukkah is added as חג אורים', p1.fresh[1].title === 'חג אורים' && occasionLook({ created_by: 'occasion:hanukkah', title: 'חג אורים' })?.en === 'Festival of Lights');
+check('a row added under the earlier name shows the new one', occasionTitle({ created_by: 'occasion:hanukkah', title: 'חנוכה' }) === 'חג אורים');
+check('a renamed row and any other event keep their names', occasionTitle({ created_by: 'occasion:hanukkah', title: 'חנוכה במנהלת' }) === 'חנוכה במנהלת' && occasionTitle({ created_by: 'remote:x', title: 'חנוכה' }) === 'חנוכה');
 check('a renamed one is translated instead', occasionLook({ created_by: 'occasion:hanukkah', title: 'חנוכה במנהלת' })?.en === null);
 check('any other event is not', occasionLook({ created_by: 'remote:x', title: 'חנוכה' }) === null);
 

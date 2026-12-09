@@ -72,6 +72,15 @@ a{color:#9fdcff;text-decoration:none}a:hover{color:#e6f1ff}
 /* occasions (overlays.js OccasionMoment): a holiday's glyphs float up; a day of space sends a craft across */
 @keyframes occFloat{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.55}85%{opacity:.4}100%{transform:translateY(-1300px) rotate(var(--r));opacity:0}}
 @keyframes occCross{from{transform:translate(0,0) rotate(-12deg)}to{transform:translate(2200px,-760px) rotate(-12deg)}}
+/* the festival of lights (festive.js): snow falls and sways, bulbs and flames glow, ornaments swing, the dreidel rocks */
+@keyframes fstFall{from{transform:translateY(0)}to{transform:translateY(var(--fall,1160px))}}
+@keyframes fstDrift{0%{transform:translate(0,0)}25%{transform:translate(var(--amp,14px),calc(var(--fall,1160px)*.25))}50%{transform:translate(0,calc(var(--fall,1160px)*.5))}75%{transform:translate(calc(var(--amp,14px)*-1),calc(var(--fall,1160px)*.75))}100%{transform:translate(0,var(--fall,1160px))}}
+@keyframes fstSwayTurn{from{transform:translateX(calc(var(--amp,14px)*-1)) rotate(-25deg)}to{transform:translateX(var(--amp,14px)) rotate(35deg)}}
+@keyframes fstGlow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes fstSwing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes fstRock{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
+@keyframes fstFloat{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:var(--o,.9)}85%{opacity:var(--o,.9)}100%{transform:translateY(-1300px) rotate(var(--r));opacity:0}}
+@keyframes fstIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* the ribbon-cutting opening (ceremony.js; its picture is 3D, ceremony3d.js): the standby screen */
 @keyframes cerIn{from{opacity:0}to{opacity:1}}
 @keyframes cerOut{to{opacity:0}}
