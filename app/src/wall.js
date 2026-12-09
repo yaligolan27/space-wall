@@ -34,6 +34,7 @@
     featureSeconds: Math.min(30, Math.max(6, num('feature', 12))),
     listSeconds: Math.min(10, Math.max(2, num('list', 4))),
     ambientFx: bool('fx', true),
+    festive: bool('festive', true),                // the festival of lights' snow and decorations on the home wall (festive.js); 0 leaves them out
     videoWall: bool('vw', false),                  // the lobby's 3×3 wall of TVs: bigger, bolder text (the remote's switch)
     // Quiet background music made in the browser (app/src/music.js): on/off, a style, volume 5–100, and in which hours
     // (all: always, the default; work 08–18; day 07–20). Silent in the remote's preview, under a moment with its own sound and on a memorial day.
@@ -196,6 +197,13 @@
   // (overlays.js Candle), and the Yizkor screen's candle lands on it.
   const isMemorial = (ov) => !!ov && ov.kind === 'memorial';
   const MM_K = 0.24;
+  // Hanukkah goes by "חג אורים" on the wall (lib/occasions.ts has the same; this covers the event as it was added before
+  // the name changed, and a server not yet redeployed). An event the office renamed keeps the office's name.
+  const FESTIVE_KEY = 'hanukkah', FESTIVE_NAMES = { 'חנוכה': 'חג אורים', Hanukkah: 'Festival of Lights' };
+  const festiveNames = (data) => {
+    for (const o of data.occasions || []) if (o && o.key === FESTIVE_KEY && FESTIVE_NAMES[o.title]) o.title = FESTIVE_NAMES[o.title];
+    for (const d of data.directorate) if (d && d.occ && d.occ.key === FESTIVE_KEY && FESTIVE_NAMES[d.name]) d.name = FESTIVE_NAMES[d.name];
+  };
   // The year's occasions (lib/occasions.ts, from the feed): what kind of day each is, in the events panel.
   const OCC_KIND = { holiday: ['חג', 'Holiday'], national: ['יום לאומי', 'National day'], space: ['יום החלל', 'Space day'], memorial: ['יום זיכרון', 'Remembrance day'], remember: ['יום זיכרון', 'Remembrance'] };
   const isOccasion = (ov) => !!ov && ov.kind === 'occasion';
@@ -534,6 +542,7 @@
           if (!Array.isArray(data.news) || !Array.isArray(data.people)) throw new Error('feed is not in the v4 shape');
           for (const k of ['featured', 'ticker', 'launches', 'directorate']) if (!Array.isArray(data[k])) data[k] = [];
           data.issue = data.issue || {}; data.catColor = data.catColor || {}; data.catImage = data.catImage || {};
+          festiveNames(data);
           this._lastBody = body;
           // Not while the welcome's emblem is landing in its slot: the layout (and the slot) must hold still until then.
           if (isWelcome(this.state.ov) && this.state.ov.leaving) this._pendingData = data;
@@ -713,7 +722,7 @@
       if (wlUp) el = h(O.Welcome, { key: 'welcome' + this._wlKey, guest: ov.guest, fx: CFG.ambientFx, preview: CFG.preview, leaving: ov.leaving || 0, woke: !!(wl && wl.woke), embShown: !!(wl && wl.embShown),
         mode: (wl && wl.mode) || '', target: wl && wl.target, attrs: this._wlAttrs, onReveal: this.onWlReveal, onHeroGone: this.onWlHeroGone });
       if (isMemorial(ov)) el = h(O.Memorial, { key: mk, which: this.memorialKey(), fx: CFG.ambientFx, preview: CFG.preview, leaving: ov.leaving || 0, target: this.memTarget, onDone: () => this.onMemDone(ov.id) });
-      if (isOccasion(ov)) el = h(O.OccasionMoment, { key: mk, occ: ov.occ, fx: CFG.ambientFx && !CFG.preview });
+      if (isOccasion(ov)) el = h(O.OccasionMoment, { key: mk, occ: ov.occ, fx: CFG.ambientFx && !CFG.preview, lit: this.festiveLit(ov.occ) });
       if (ov && ov.kind === 'image') el = h(O.ImageMoment, { key: mk, url: ov.url, caption: (EN() && ov.captionEn) || ov.caption });
       // The remote's preview (often a phone) shows a card for a stream instead of loading the video player.
       if (ov && ov.kind === 'stream') el = h(O.LiveStream, { key: mk, videoId: ov.videoId, title: ov.title, preview: CFG.preview });
@@ -831,23 +840,70 @@
       note.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:90;font:500 13px Heebo,sans-serif;color:rgba(223,231,245,.55);background:rgba(4,9,20,.55);padding:4px 10px;border-radius:8px;pointer-events:none';
       document.body.appendChild(note);
     }
+    // ---- the festival of lights (app/src/festive.js) -------------------------------------------------
+    F() { return this._F || (this._F = window.makeWallFestive(React)); }
+    /** The occasion the wall dresses up for (Hanukkah, while the wall greets it), or null: never on a day of mourning or
+     *  with the Yizkor candle on the wall, and not with ?festive=0. */
+    festiveOn() {
+      if (!CFG.festive || !window.makeWallFestive || this.memorialOn()) return null;
+      const D = this.D, list = (D && D.occasions) || [];
+      if (list.some((o) => o.kind === 'memorial' || o.kind === 'remember')) return null;
+      const o = this.occasionToday();
+      return o && o.key === FESTIVE_KEY ? o : null;
+    }
+    /** How many candles burn now (0 for any other occasion, and before the first candle). */
+    festiveLit(o) {
+      if (!o || o.key !== FESTIVE_KEY || !o.first || !window.makeWallFestive) return 0;
+      const T = this.ilParts(serverNow());
+      return this.F().candles(o.first, T.iso, T.h);
+    }
+    /** In the emblem's column, behind the emblem: a string of lights with ornaments across its top, the tree with its
+     *  gifts in one bottom corner and the hanukkiah with sufganiyot and a dreidel in the other, beside the greeting card.
+     *  `w` is the column's width (it grows when a side panel is hidden). */
+    festiveCenter(o, w) {
+      const lit = this.festiveLit(o), fx = CFG.ambientFx, k = [w, lit, fx, CFG.lang].join('|');
+      if (this._fc && this._fcK === k) return this._fc;
+      this._fcK = k;
+      const F = this.F(), box = (key, style, el) => h('div', { key, style: Object.assign({ position: 'absolute', zIndex: 0, pointerEvents: 'none', animation: 'fstIn 1.4s ease both' }, style) }, el);
+      const hang = [[0, 'ball', '#f0525a', 46, 40], [1, 'star', '#f2c14e', 22, 30], [2, 'flake', '#f4f8ff', 26, 30], [3, 'ball', '#5aa9ff', 52, 38]];
+      return (this._fc = h(React.Fragment, { key: 'festive' },
+        box('fl', { left: 0, top: -6, width: w, height: 0 }, h(F.Lights, { w, spans: 4, drop: 22, fx, hang })),
+        box('ft', { left: -8, bottom: -4, animationDelay: '.3s' }, h(F.Tree, { w: 196, fx })),
+        // (in front of the greeting card: in English the card is wider and a sufganiya sits on its empty corner)
+        box('fm', { right: -12, bottom: -4, zIndex: 2, animationDelay: '.6s' }, h(F.Table, { w: 234, lit, fx }))));
+    }
+    /** Over the whole home wall: light snow, and snow settled on the side panels' top edges (`sides`: which exist). */
+    festiveStage(sides) {
+      const fx = CFG.ambientFx, k = [fx, sides.join()].join('|');
+      if (this._fs && this._fsK === k) return this._fs;
+      this._fsK = k;
+      const F = this.F(), cap = (key, side) => h('div', { key, style: { position: 'absolute', top: 93, [side]: 62, zIndex: 3, pointerEvents: 'none', animation: 'fstIn 1.6s ease 1s both' } }, h(F.SnowCap, { w: 418 }));
+      return (this._fs = h('div', { key: 'festive-stage', 'data-w': 'festive', style: { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, zIndex: 31, pointerEvents: 'none' } },
+        sides.includes('r') ? cap('cr', 'insetInlineStart') : null, sides.includes('l') ? cap('cl', 'insetInlineEnd') : null,
+        h(F.Snow, { key: 'snow', n: 42, fx })));
+    }
     occasionToday() {
       const D = this.D, list = (D && D.occasions) || [];
       return list.find((o) => o.key === CFG.occ) || list.find((o) => o.kind !== 'memorial') || null;
     }
     occasionCard(o) {
-      const today = this.ilParts(serverNow()).iso, k = [CFG.lang, CFG.ambientFx, o.key, o.title, o.greet, o.first, o.last, today].join('|');
+      const today = this.ilParts(serverNow()).iso, lit = this.festiveLit(o), dressed = !!this.festiveOn(), k = [CFG.lang, CFG.ambientFx, o.key, o.title, o.greet, o.first, o.last, today, lit, dressed].join('|');
       if (this._oc && this._ocK === k) return this._oc;
       this._ocK = k;
       const c = o.color, quiet = o.kind === 'remember', O = this._O || (this._O = window.makeWallOverlays(React));
       const eve = !quiet && o.first > today;
+      // Under the greeting: the occasion's name; when the greeting already says it ("חג אורים שמח"), the day's candle instead.
+      const said = String(o.greet).toLowerCase().includes(String(o.title).toLowerCase()), candle = lit > 0 ? this.F().candleLine(lit) : '';
+      const under = eve ? tr('ערב ', 'Eve of ') + o.title : said ? candle : [o.title, candle].filter(Boolean).join(' · ');
+      // (in English the card is wide, and with the tree and the hanukkiah beside it there is no room for the office's name)
+      const office = dressed && EN() ? '' : tr('מנהלת החלל', 'Space Program Office');
       return (this._oc = h('div', { key: 'oc', 'data-w': 'occasion', style: { flex: 'none', alignSelf: 'center', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 22, height: 112, padding: EN() ? '0 44px 0 26px' : '0 26px 0 44px', borderRadius: 26, overflow: 'hidden', background: `linear-gradient(180deg, ${c}26, ${o.deep}d9)`, border: `1px solid ${c}59`, boxShadow: `0 20px 50px rgba(0,0,0,.35), inset 0 1px 0 ${c}22`, animation: 'rise 1.2s ease both' } },
         h('div', { style: { position: 'absolute', top: -60, [EN() ? 'left' : 'right']: -40, width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle closest-side, ${c}30, transparent)`, pointerEvents: 'none' } }),
         quiet ? h('div', { style: { position: 'relative', width: 200 * MM_K, height: 112, flex: 'none' } }, h('div', { style: { position: 'absolute', left: 0, top: 9 } }, h(O.Candle, { k: MM_K, len: 400, fx: CFG.ambientFx })))
           : h('div', { style: { position: 'relative', width: 80, height: 80, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52, lineHeight: 1, borderRadius: '50%', background: `radial-gradient(circle at 50% 35%, ${c}50, ${o.deep} 72%)`, border: `1.5px solid ${c}80`, boxShadow: `0 0 30px ${c}40` } }, h(O.Glyph, { k: o.key, c, s: 54, w: 5 })),
         h('div', { style: { position: 'relative', display: 'flex', flexDirection: 'column', gap: 6 } },
           h('span', { style: { fontSize: 38, fontWeight: 800, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap', textShadow: `0 0 24px ${c}55` } }, quiet ? o.title : o.greet),
-          h('span', { style: { fontSize: 17, color: c, whiteSpace: 'nowrap' } }, quiet ? o.greet : (EN() && !eve && String(o.greet).toLowerCase().includes(String(o.title).toLowerCase()) ? '' : (eve ? tr('ערב ', 'Eve of ') : '') + o.title + ' · ') + tr('מנהלת החלל', 'Space Program Office')))));
+          h('span', { style: { fontSize: 17, color: c, whiteSpace: 'nowrap' } }, quiet ? o.greet : [under, office].filter(Boolean).join(' · ')))));
     }
     /** Yizkor on the home wall: a lit candle and a line under the emblem, all day on a memorial day. */
     memorialCard() {
@@ -1044,7 +1100,9 @@
           D.people.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8, flex: 'none' } }, peopleGrid) : null) : null);
 
       let occ = null;
+      const fest = this.festiveOn(), centerW = 1848 - (right ? 496 : 0) - (showNews ? 496 : 0);
       const center = h('section', { key: 'c', style: { display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0, position: 'relative' } },
+        fest ? this.festiveCenter(fest, centerW) : null,
         h('div', { 'data-w': 'emblem', style: { flex: 1, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 } }, this.emblem(rest, entering ? 'wl' : back ? 'back' : '')),
         this.memorialOn() ? this.memorialCard() : (occ = this.occasionToday()) ? this.occasionCard(occ) : null);
 
@@ -1078,7 +1136,8 @@
         h('div', { style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 3 }, enW('wlFootIn', 1800, 5800)) }, h('span', { style: { fontSize: 18, fontWeight: 700 } }, tr('שיגורים קרובים', 'Upcoming launches')), h('span', { style: { fontSize: 12, color: MUTED, whiteSpace: 'nowrap' } }, tr('שעון ישראל', 'Israel time') + ' · Launch Library')),
         launches.length ? launches : quiet(tr('אין כרגע נתוני שיגורים', 'No launch data right now'), Object.assign({ gridColumn: '2 / -1' }, enW('wlFootIn', 1800, 5900))));
 
-      return stage([h(React.Fragment, { key: 'amb' }, this.ambient()), header, main, tickerBar, footer]);
+      return stage([h(React.Fragment, { key: 'amb' }, this.ambient()), header, main, tickerBar, footer,
+        fest ? this.festiveStage(asm ? [] : [right ? 'r' : '', left ? 'l' : ''].filter(Boolean)) : null]);
     }
     /** The remote's agent's decoration layer (design.decor, app/src/custom-doc.js): a transparent page over the home wall,
      *  under the full-screen moments and the urgent banner, that never takes a click. ?css=0 leaves it out. */

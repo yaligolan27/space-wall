@@ -19,7 +19,7 @@
 import { db, must } from './db.js';
 import { addDays, dayDiff, ilToIso, isoDateIL, nextYearly, shortDate, timeIL } from './dates.js';
 import { endDate } from './newsletter.js';
-import { occasionGreets, occasionLook } from './occasions.js';
+import { occasionGreets, occasionLook, occasionTitle } from './occasions.js';
 import sample from '../app/data/feed.json' with { type: 'json' };
 
 export type Settings = { peopleHorizonDays: number; directorateDays: number; eventsHorizonDays: number; launchCount: number; birthdaysShown: number };
@@ -279,14 +279,14 @@ export async function buildFeed() {
   const days = (e: any) => { const iso = isoDateIL(new Date(e.starts_at)), en = new Date(eventEnd(e)); return { iso, last: timeIL(en) === '00:00' ? addDays(isoDateIL(en), -1) : isoDateIL(en) }; };
   const directorate = eventTiles(dirRows, t, today, cfg).shown.map(e => {
     const d = new Date(e.starts_at), tm = timeIL(d), { iso, last } = days(e), occ = occasionLook(e);
-    return { day: iso.slice(8, 10), dow: dowOf(iso), mon: MON[Number(iso.slice(5, 7)) - 1], time: tm !== '00:00' ? tm : last > iso ? range(iso, last) : '', name: e.title, place: e.place || '',
+    return { day: iso.slice(8, 10), dow: dowOf(iso), mon: MON[Number(iso.slice(5, 7)) - 1], time: tm !== '00:00' ? tm : last > iso ? range(iso, last) : '', name: occasionTitle(e), place: e.place || '',
       start: d.toISOString(), end: new Date(eventEnd(e)).toISOString(), gone: new Date(eventGone(e)).toISOString(), img: e.photo_url || null, ...(occ ? { occ } : {}) };
   });
   // ---- today's occasions: the ones the office kept (edited or not), each on the days the wall greets it
   const occasions = dirRows.flatMap(e => {
     const occ = occasionLook(e), { iso, last } = days(e);
     if (!occ || !occasionGreets(occ.kind, iso, last, today)) return [];
-    return [{ ...occ, id: e.id, title: e.title, first: iso, last }];
+    return [{ ...occ, id: e.id, title: occasionTitle(e), first: iso, last }];
   });
 
   // ---- people: explicit life events + computed birthdays, the panel's six tiles
