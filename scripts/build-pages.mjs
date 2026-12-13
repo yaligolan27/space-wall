@@ -15,6 +15,10 @@ rmSync(OUT, { recursive: true, force: true });
 cpSync('app', OUT, { recursive: true });
 writeFileSync(join(OUT, '.nojekyll'), '');            // serve every file as is
 
+// Each deploy's own scripts and styles carry ?v=<commit>, so a reload (F5, or the wall's own) always gets the new code:
+// GitHub Pages lets browsers keep a file for 10 minutes, and F5 alone used last deploy's wall.js from the cache.
+const V = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 12);
+const bust = (html) => html.replace(/((?:src|href)=")(\/(?:src|remote)\/[^"?]+\.(?:js|css)|\/styles\.css)"/g, `$1$2?v=${V}"`);
 const TEXT = new Set(['.html', '.js', '.css', '.webmanifest', '.json']);
 function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -22,7 +26,7 @@ function walk(dir) {
     if (statSync(p).isDirectory()) { if (name !== 'vendor' && name !== 'rakia-weekly') walk(p); continue; }   // the newsletter's pages are served as sent
     if (!TEXT.has(extname(name))) continue;
     const before = readFileSync(p, 'utf8');
-    const after = before
+    const after = (extname(name) === '.html' ? bust(before) : before)
       .replace(/(["'(`])\/api\//g, `$1${API}/api/`)
       .replace(/(["'(`])\/(assets|src|vendor|remote|data)\//g, `$1${BASE}/$2/`)
       .replace(/(["'(`])\/(styles\.css|manifest\.webmanifest)/g, `$1${BASE}/$2`)
