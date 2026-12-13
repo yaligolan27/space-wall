@@ -200,6 +200,10 @@
   // Hanukkah goes by "חג אורים" on the wall (lib/occasions.ts has the same; this covers the event as it was added before
   // the name changed, and a server not yet redeployed). An event the office renamed keeps the office's name.
   const FESTIVE_KEY = 'hanukkah', FESTIVE_NAMES = { 'חנוכה': 'חג אורים', Hanukkah: 'Festival of Lights' };
+  // The remote's "חג אורים ושלג" button (to show the wall dressed for the holiday on any day): it sets the decoration
+  // layer (design.decor) to a page carrying this marker, which the wall reads as "Hanukkah today" and never draws.
+  const FESTIVE_DEMO = 'data-festive-demo';
+  const festiveDemo = (live) => { const d = live && live.design && live.design.decor; return !!(d && typeof d.html === 'string' && d.html.includes(FESTIVE_DEMO)); };
   const festiveNames = (data) => {
     for (const o of data.occasions || []) if (o && o.key === FESTIVE_KEY && FESTIVE_NAMES[o.title]) o.title = FESTIVE_NAMES[o.title];
     for (const d of data.directorate) if (d && d.occ && d.occ.key === FESTIVE_KEY && FESTIVE_NAMES[d.name]) d.name = FESTIVE_NAMES[d.name];
@@ -678,7 +682,7 @@
       // remote's agent built a screen scheduled for today: then that one is the day's screen, never two.
       if (due.c) {
         const L = this.state.live, built = L && L.design && Array.isArray(L.design.scenes) && L.design.scenes.some((x) => x.schedule && x.schedule.from <= T.iso && T.iso <= x.schedule.to);
-        const o = !built && (D.occasions || []).find((x) => x.kind === 'holiday' || x.kind === 'national' || x.kind === 'space'), P = [...(o ? [o] : []), ...this.celebratable(T.iso)], k = due.c.k, pick = P[k % P.length];
+        const o = !built && (this.festiveDemoOcc() || (D.occasions || []).find((x) => x.kind === 'holiday' || x.kind === 'national' || x.kind === 'space')), P = [...(o ? [o] : []), ...this.celebratable(T.iso)], k = due.c.k, pick = P[k % P.length];
         due.c = null;
         if (pick === o && o) return this.setState({ ov: { kind: 'occasion', id: now, occ: o, until: now + Math.max(20, S.celebrate.secs) * 1000 } });
         if (pick) return this.setState({ ov: { kind: 'celebrate', id: now, person: pick, until: now + S.celebrate.secs * 1000 } });
@@ -884,7 +888,16 @@
     }
     occasionToday() {
       const D = this.D, list = (D && D.occasions) || [];
-      return list.find((o) => o.key === CFG.occ) || list.find((o) => o.kind !== 'memorial') || null;
+      return list.find((o) => o.key === CFG.occ) || this.festiveDemoOcc() || list.find((o) => o.kind !== 'memorial') || null;
+    }
+    /** With the remote's "חג אורים ושלג" on: the holiday as on its last night (all eight candles), today, whatever the
+     *  date; the feed's own Hanukkah when it has one. null when the button is off. */
+    festiveDemoOcc() {
+      if (!festiveDemo(this.state.live)) return null;
+      const D = this.D, real = ((D && D.occasions) || []).find((o) => o.key === FESTIVE_KEY);
+      const today = this.ilParts(serverNow()).iso, d = new Date(Date.parse(today + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+      return Object.assign({ key: FESTIVE_KEY, kind: 'holiday', icon: '🕎', color: '#ffc84a', deep: '#0a1430', id: 'festive-demo',
+        title: tr('חג אורים', 'Festival of Lights'), greet: tr('חג אורים שמח', 'Happy Hanukkah') }, real || {}, { first: d, last: today, demo: true });
     }
     occasionCard(o) {
       const today = this.ilParts(serverNow()).iso, lit = this.festiveLit(o), dressed = !!this.festiveOn(), k = [CFG.lang, CFG.ambientFx, o.key, o.title, o.greet, o.first, o.last, today, lit, dressed].join('|');
@@ -1143,7 +1156,7 @@
      *  under the full-screen moments and the urgent banner, that never takes a click. ?css=0 leaves it out. */
     decorLayer() {
       const L = this.state.live, d = L && L.design && L.design.decor;
-      if (!d || !d.html || CFG.noCss || !window.customDoc) return null;
+      if (!d || !d.html || CFG.noCss || !window.customDoc || festiveDemo(L)) return null;
       const k = d.id + '|' + CFG.lang + '|' + (L.store || '');
       if (this._decK !== k) { this._decK = k; this._decDoc = window.customDoc(d.html, { store: L.store, lang: CFG.lang, transparent: true }); }
       return h('iframe', { key: d.id, srcDoc: this._decDoc, sandbox: 'allow-scripts', title: 'decorations', tabIndex: -1, 'data-w': 'decor',
