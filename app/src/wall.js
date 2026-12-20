@@ -70,8 +70,19 @@
     emblem: 'emblem', traffic: 'traffic', rate: 'launchRate', sats: 'maxSats', stack: 'stackSize', quality: 'quality',
     music: 'music', musicStyle: 'musicStyle', musicVol: 'musicVol', musicHours: 'musicHours' };
   const MUSIC_HOURS = { work: [8, 18], day: [7, 20], all: [0, 24] };
+  /** The language a delegation hosted now is greeted in (guests.js: the remote's button, else a planned visit; ?host= for
+   *  a demo), or '': while it is hosted the whole wall is in that language, whatever the remote's language switch says. */
+  const todayIL = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+  function guestLang(decor) {
+    const W = window.wallGuests;
+    if (!W) return '';
+    const code = q.has('host') ? CFG.host : W.hosted(decor, todayIL()), c = code && W.COUNTRIES[code];
+    return (c && c.lang) || '';
+  }
   function applyDesign(d) {
     let changed = false;
+    const gl = guestLang(d.decor);
+    if (gl) d = Object.assign({}, d, { lang: gl });
     for (const k in DESIGN_KEYS) {
       if (q.has(k) || d[k] === undefined) continue;
       if (CFG[DESIGN_KEYS[k]] !== d[k]) { CFG[DESIGN_KEYS[k]] = d[k]; changed = true; }
@@ -115,10 +126,15 @@
     document.head.insertBefore(el, agent || null);
   }
   videoWallLayer();
+  // a visit planned for today: in its language from the first frame, before the remote's design arrives
+  if (!q.has('lang') && guestLang(null)) CFG.lang = guestLang(null);
   window.wallLang = CFG.lang;
   // English (CFG.lang 'en'): the wall's own words here; what changes comes translated from /api/feed?lang=en.
   const EN = () => CFG.lang === 'en';
   const tr = (he, en) => (EN() ? en : he);
+  // …and what the server left in Hebrew (its translator's key rejected, or a text too new) is finished here: english.js.
+  const has = (s) => typeof s === 'string' && /[\u0590-\u05FF]/.test(s);   // Hebrew letters in it
+  const inEnglish = (kind, v) => (EN() && window.wallEnglish ? window.wallEnglish[kind](v) : v);
 
   // ---- time, fetches, reloads --------------------------------------------------------------------
   // The server's clock (from /api/live's `at`): a kiosk whose own clock drifts still opens and closes moments on time.
@@ -245,6 +261,7 @@
     // ---- lifecycle ----------------------------------------------------------------------------
     componentDidMount() {
       this.t0 = Date.now();
+      if (window.wallEnglish) window.wallEnglish.onChange = () => this.moreEnglish();
       this.fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); if (s > 0) this.setState({ scale: s }); };
       this.fit(); addEventListener('resize', this.fit); this.fitRetry = setTimeout(this.fit, 800);
       this.tick = setInterval(() => { this.setState({ now: serverNow() }); try { this.schedule(); } catch (e) { console.warn('schedule failed', e); } try { this.musicSync(); } catch (e) { console.warn('music failed', e); } }, 1000);
@@ -310,7 +327,8 @@
         this._newBuild = L.build && L.build !== this._build ? (this._newBuild || 0) + 1 : 0;
         // Not during a welcome's entrance: its emblem lands in the slot of the layout it started with (applied after it).
         if (L.design) { if (isWelcome(this.state.ov) && this.state.ov.leaving) this._pendingDesign = L.design; else { this._pendingDesign = null; this.design(L.design); } }
-        this.setState({ live: L, now: serverNow() }, () => this.syncTakeover());
+        // (after the design, which may have changed the language: the live words in the wall's language)
+        this.setState({ live: inEnglish('live', L), now: serverNow() }, () => this.syncTakeover());
       } catch (e) { /* liveOk lapses by itself */ } finally { this._liveBusy = false; }
     }
     /** The remote's design (applyDesign), with what it changes drawn anew. True when the language changed. */
@@ -546,8 +564,9 @@
         const body = await this.fetchText(CFG.sample ? '/data/feed.json' : CFG.occ ? CFG.feed + (CFG.feed.includes('?') ? '&' : '?') + 'occ=' + encodeURIComponent(CFG.occ) : CFG.feed, 20e3);
         // The language changed while this was on its way: ask again in the new one.
         if (lang !== CFG.lang) { wait = 0; return; }
-        // English with some text still being translated (it shows in Hebrew meanwhile): look again soon.
-        if (EN() && /"missing":[1-9]/.test(body)) wait = Math.min(wait, 15);
+        // English with some text still being translated (it shows in Hebrew meanwhile): look again soon. Not when the
+        // server's translator is out (an error): then english.js finishes the text here and asking often changes nothing.
+        if (EN() && /"missing":[1-9]\d*,"error":""/.test(body)) wait = Math.min(wait, 15);
         if (body !== this._lastBody) {
           const data = JSON.parse(body);
           if (!Array.isArray(data.news) || !Array.isArray(data.people)) throw new Error('feed is not in the v4 shape');
@@ -555,9 +574,8 @@
           data.issue = data.issue || {}; data.catColor = data.catColor || {}; data.catImage = data.catImage || {};
           festiveNames(data);
           this._lastBody = body;
-          // Not while the welcome's emblem is landing in its slot: the layout (and the slot) must hold still until then.
-          if (isWelcome(this.state.ov) && this.state.ov.leaving) this._pendingData = data;
-          else { this._pendingData = null; this.resetCaches(); this.setState({ data }); }
+          this._raw = data;
+          this.showData(inEnglish('feed', data));
           // Once: the realistic globe's textures and the wordmark's font, so a welcome's emblem appears without waiting.
           if (!this._preloaded && !CFG.preview) { this._preloaded = true; setTimeout(() => {
             ['earth_atmos_2048.jpg', 'earth_normal_2048.jpg', 'earth_lights_2048.png', 'earth_clouds_1024.png', 'earth_specular_2048.jpg'].forEach((f) => { new Image().src = '/assets/textures/' + f; });
@@ -576,6 +594,14 @@
         if (CFG.demo !== 'off' && !this._demoDone) { this._demoDone = true; this.setState({}, () => this.demo(CFG.demo)); }
       }
     }
+    /** The feed onto the wall. Not while the welcome's emblem is landing in its slot: the layout (and the slot) must hold
+     *  still until then. */
+    showData(data) {
+      if (isWelcome(this.state.ov) && this.state.ov.leaving) this._pendingData = data;
+      else { this._pendingData = null; this.resetCaches(); this.setState({ data }); }
+    }
+    /** english.js learned more English (its dictionary loaded, a translation arrived): the same feed again, with it. */
+    moreEnglish() { if (EN() && this._raw) this.showData(inEnglish('feed', this._raw)); }
     resetCaches() { this._feat = this._list = this._tick = this._spot = this._trk = this._typ = null; this._featK = this._listS = this._spotI = undefined; }
     async sample() { return this._sample || (this._sample = JSON.parse(await this.fetchText('/data/feed.json', 20e3))); }
 
@@ -1008,8 +1034,9 @@
           h('div', { style: { position: 'absolute', top: 12, [EN() ? 'left' : 'right']: 12, display: 'flex', gap: 6 } }, chip(n.cat, col), n.il ? chip(tr('ישראל', 'Israel'), '#d4f25c', true) : null),
           h('span', { dir: 'ltr', style: { position: 'absolute', top: 14, [EN() ? 'right' : 'left']: 14, fontFamily: "'Lexend',sans-serif", fontSize: 13, color: '#e6f1ff', letterSpacing: '.08em' } }, String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0'))),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 18px 16px', marginTop: -26, position: 'relative' } },
-          h('span', { style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: MUTED } }, n.date + ' · ' + n.src),
-          h('h3', { style: { margin: 0, fontSize: 25, fontWeight: 700, lineHeight: 1.22, textWrap: 'pretty' } }, n.title),
+          h('span', { style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, n.date + ' · ' + n.src),
+          // (an English headline runs longer than its Hebrew: a long one a step smaller, so the card keeps its height)
+          h('h3', { style: { margin: 0, fontSize: EN() && n.title.length > 64 ? 22 : 25, fontWeight: 700, lineHeight: 1.22, textWrap: 'pretty' } }, n.title),
           h('p', { style: { margin: 0, fontSize: 16, color: '#b3c2dc', fontWeight: 300, lineHeight: 1.4, textWrap: 'pretty' } }, n.dek),
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, paddingTop: 4 } },
             h('div', { style: { flex: 1, height: 3, borderRadius: 3, background: 'rgba(150,190,240,.14)', overflow: 'hidden' } }, h('div', { style: { height: '100%', background: `linear-gradient(${EN() ? 90 : 270}deg,#d4f25c,#6fd6ea)`, transformOrigin: EN() ? 'left' : 'right', animation: `grow ${sec}s linear both` } })),
@@ -1154,7 +1181,7 @@
 
       const peopleGrid = D.people.map((p, i) => { const on = p === cur; return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 14, background: on ? 'rgba(111,214,234,.1)' : 'rgba(8,16,34,.35)', border: `1px solid ${on ? p.color : 'rgba(150,190,240,.1)'}`, transition: 'all .6s ease', minWidth: 0 } },
         h('img', { src: window.wallAvatar(96, p.photo, p.name), alt: '', style: { width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', flex: 'none', border: `1.5px solid ${p.color}` } }),
-        h('div', { style: { display: 'flex', flexDirection: 'column', minWidth: 0 } }, h('span', { style: { fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.name), h('span', { style: { fontSize: 12, color: p.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.type))); });
+        h('div', { style: { display: 'flex', flexDirection: 'column', minWidth: 0 } }, h('span', { style: EN() && !has(p.name) ? { fontSize: 13, fontWeight: 500, lineHeight: 1.15, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : { fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.name), h('span', { style: { fontSize: 12, color: p.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.type))); });
 
       const panelHead = (title, meta) => h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         h('span', { style: { fontSize: 20, fontWeight: 700 } }, title), h('span', { style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: MUTED, letterSpacing: '.08em' } }, meta));
