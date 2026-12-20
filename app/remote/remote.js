@@ -25,7 +25,8 @@
 
   const ICE = '#9fdcff', LIME = '#d4f25c', WARM = '#e9b872', RED = '#ff7a6b', OFF = 'rgba(150,190,240,.2)';
   // The "חג אורים ושלג" button's decoration (app/src/wall.js FESTIVE_DEMO): the wall reads the marker and never draws the page.
-  const FESTIVE_DEMO_NAME = 'חג אורים ושלג', FESTIVE_DEMO_HTML = '<div data-festive-demo></div>';
+  // FESTIVE_DOWN: presses that were taken down from the code (wall.js has the same list and the story): shown as off here.
+  const FESTIVE_DEMO_NAME = 'חג אורים ושלג', FESTIVE_DEMO_HTML = '<div data-festive-demo></div>', FESTIVE_DOWN = ['dc0657429b'];
   const PALETTE = ['#9fdcff', '#e9b872', '#d4f25c', '#c9a7ff', '#7fe0c4', '#f4b6c8'];
   const DOWS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
   const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -1183,10 +1184,20 @@
         { label: 'סיום שידור השיגור', sub: (lst.mode === 'full' ? 'על כל המסך' : 'בפינת חדשות החלל') + ' · ' + lst.title, dot: '#ff5a4f', bg: 'rgba(255,90,79,.10)', border: 'rgba(255,120,110,.55)', go: () => this.streamCtl(false) }].filter(Boolean);
       // "חג אורים ושלג": the wall dressed for Hanukkah on any day (snow, lights, hanukkiah, the tree; wall.js festiveDemoOcc),
       // kept in the decoration layer under a name of its own; the same button takes it off.
-      const festOn = !!(design.decor && design.decor.name === FESTIVE_DEMO_NAME);
+      const festDown = !!(design.decor && design.decor.name === FESTIVE_DEMO_NAME && FESTIVE_DOWN.includes(design.decor.id));
+      const festOn = !!(design.decor && design.decor.name === FESTIVE_DEMO_NAME) && !festDown;
       const festItem = { label: festOn ? 'כיבוי חג אורים ושלג' : 'חג אורים ושלג ❄', sub: festOn ? 'השלג והקישוטים בצג עכשיו · לחיצה מורידה אותם' : 'שלג, חנוכייה, סופגניות ועץ בצג הבית, בכל יום, עד שמכבים',
         dot: '#ffc84a', bg: festOn ? 'rgba(255,200,74,.16)' : 'rgba(255,200,74,.08)', border: festOn ? 'rgba(255,200,74,.7)' : 'rgba(255,200,74,.4)',
         go: () => (festOn ? this.run('setDecor', { html: '' }, 'חג אורים ושלג כבו בצג') : this.run('setDecor', { name: FESTIVE_DEMO_NAME, html: FESTIVE_DEMO_HTML }, 'חג אורים ושלג בצג')).catch(() => {}) };
+      // A delegation's welcome on the home wall (app/src/guests.js: both flags, the greeting, a garland): on from this
+      // button until it is pressed again, or by itself on the days of a visit planned there (then the button turns it
+      // off for those days). Kept in the decoration layer as a marker, like the button above.
+      const WG = window.wallGuests, gCode = 'in', gC = WG && WG.COUNTRIES[gCode], gMark = WG ? WG.marker(design.decor) : null, gPlan = WG ? WG.planned(ti) : null;
+      const gOn = !!gC && WG.hosted(design.decor, ti) === gCode, gAuto = gOn && !gMark;
+      const guestItem = !gC ? null : { label: gOn ? 'כיבוי קבלת הפנים ל' + gC.fromHe : gC.fromHe + ' · קבלת פנים', sub: gOn ? 'דגלי ישראל ו' + gC.he + ', ברכה וזר פרחים בצג עכשיו · לחיצה מורידה' + (gAuto ? ' · יורד לבד אחרי ' + dm(gPlan.to) : '') : 'דגלי ישראל ו' + gC.he + ', "נמסטה" וזר פרחים בצג הבית, עד שמכבים',
+        dot: '#ff9a4a', bg: gOn ? 'rgba(255,154,74,.16)' : 'rgba(255,154,74,.08)', border: gOn ? 'rgba(255,154,74,.7)' : 'rgba(255,154,74,.4)',
+        go: () => (gOn ? (gPlan && gPlan.code === gCode ? this.run('setDecor', { name: WG.nameOf('off'), html: WG.html('off'), until: gPlan.to }, 'קבלת הפנים למשלחת ירדה מהצג')
+          : this.run('setDecor', { html: '' }, 'קבלת הפנים למשלחת ירדה מהצג')) : this.run('setDecor', { name: WG.nameOf(gCode), html: WG.html(gCode) }, 'קבלת הפנים ל' + gC.fromHe + ' בצג')).catch(() => {}) };
       // The agent's own screens, decorations and buttons (lib/remote-ops.ts design.scenes, design.decor, design.shortcuts).
       const mine = [
         ...(design.shortcuts || []).map((b, i) => ({ label: b.label, sub: 'כפתור של הסוכן · ' + b.prompt.slice(0, 50), dot: '#c9a7ff', bg: 'rgba(201,167,255,.08)', border: 'rgba(201,167,255,.4)',
@@ -1197,14 +1208,14 @@
             dot: '#c9a7ff', bg: up ? 'rgba(201,167,255,.16)' : 'rgba(14,28,58,.55)', border: up ? 'rgba(201,167,255,.7)' : 'rgba(150,190,240,.16)',
             go: () => (up ? this.endTk() : this.run('showScene', { id: sc.id, minutes: 5 }, 'על כל המסך: ' + sc.name).catch(() => {})) };
         }),
-        ...(design.decor && !festOn ? [{ label: 'הסרת הקישוטים', sub: 'בצג עכשיו: ' + design.decor.name + (design.decor.until ? ' · עד ' + new Date(Date.parse(design.decor.until) - 1).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' }) : ''), dot: '#c9a7ff', bg: 'rgba(14,28,58,.55)', border: 'rgba(150,190,240,.16)',
+        ...(design.decor && !festOn && !festDown && !gMark ? [{ label: 'הסרת הקישוטים', sub: 'בצג עכשיו: ' + design.decor.name + (design.decor.until ? ' · עד ' + new Date(Date.parse(design.decor.until) - 1).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' }) : ''), dot: '#c9a7ff', bg: 'rgba(14,28,58,.55)', border: 'rgba(150,190,240,.16)',
           go: () => window.confirm('להסיר את "' + design.decor.name + '" מהצג? אפשר להחזיר בהיסטוריה.') && this.run('setDecor', { html: '' }, 'הקישוטים הוסרו').catch(() => {}) }] : []),
       ];
       const upB = this.upcomingBdays();
       const cerItem = { label: 'טקס גזירת הסרט',sub: cerPh === 'go' ? 'הפתיחה רצה בצג עכשיו' : cerPh === 'standby' ? 'מסך ההמתנה בצג · כאן מתחילים את הפתיחה' : 'מסך המתנה, ספירה לאחור, גזירת הסרט, סרטון התדמית וכניסה לצג',
             dot: '#ff6b6b', bg: cerPh ? 'rgba(255,107,107,.14)' : 'rgba(255,107,107,.08)', border: cerPh ? 'rgba(255,107,107,.7)' : 'rgba(255,107,107,.4)', go: () => this.openCeremony() };
       const actGroups = [
-        { title: 'להציג עכשיו על כל המסך', items: [...streamItems, ...memItems, ...(cerPh ? [cerItem] : []), festItem,
+        { title: 'להציג עכשיו על כל המסך', items: [...streamItems, ...memItems, ...(cerPh ? [cerItem] : []), ...(guestItem ? [guestItem] : []), festItem,
           { label: tkK === 'welcome' ? 'כניסה לצג הבית ✦' : 'ברוכים הבאים', sub: tkK === 'welcome' ? 'מסך הפתיחה מוצג · לחיצה מכניסה לצג באנימציה' : 'מסך פתיחה מרשים לביקור משלחת', dot: '#e6f1ff', bg: tkK === 'welcome' ? 'rgba(212,242,92,.16)' : 'rgba(230,241,255,.08)', border: tkK === 'welcome' ? 'rgba(212,242,92,.7)' : 'rgba(230,241,255,.35)', go: () => (tkK === 'welcome' ? this.endTk() : this.openSheet('welcome', { guest: '' })) },
           { label: tkK === 'news' ? 'חזרה מהחדשות' : 'חדשות החלל', sub: tkK === 'news' ? 'מוצג עכשיו' : 'הידיעה המרכזית הבאה מהניוזלטר' + (mo.news.on ? ' · עולה לבד כל ' + minLbl(mo.news.every) : ''), dot: '#6fd6ea', bg: 'rgba(111,214,234,.09)', border: 'rgba(111,214,234,.4)', go: () => (tkK === 'news' ? this.endTk() : this.showNews()) },
           { label: tkK === 'noon' ? 'עצירת הסרטון' : 'סרטון תדמית', sub: tkK === 'noon' ? 'מוצג עכשיו' : design.noon ? 'עולה לבד ב-' + mo.noon.at : 'האוטומציה כבויה', dot: LIME, bg: 'rgba(212,242,92,.09)', border: 'rgba(212,242,92,.4)', go: () => (tkK === 'noon' ? this.endTk() : this.showNoon()) },
