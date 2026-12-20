@@ -86,3 +86,5 @@ a{color:#9fdcff;text-decoration:none}a:hover{color:#e6f1ff}
 @keyframes cerOut{to{opacity:0}}
 @keyframes cerRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes cerFloat{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+/* a delegation's welcome (guests.js): the garland's hanging strings sway */
+@keyframes gstSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}

@@ -35,6 +35,7 @@
     listSeconds: Math.min(10, Math.max(2, num('list', 4))),
     ambientFx: bool('fx', true),
     festive: bool('festive', true),                // the festival of lights' snow and decorations on the home wall (festive.js); 0 leaves them out
+    host: (q.get('host') || '').toLowerCase(),     // ?host=in: a delegation's country (guests.js) greeted on the wall whatever the day (demos); 0 never
     videoWall: bool('vw', false),                  // the lobby's 3×3 wall of TVs: bigger, bolder text (the remote's switch)
     // Quiet background music made in the browser (app/src/music.js): on/off, a style, volume 5–100, and in which hours
     // (all: always, the default; work 08–18; day 07–20). Silent in the remote's preview, under a moment with its own sound and on a memorial day.
@@ -202,8 +203,14 @@
   const FESTIVE_KEY = 'hanukkah', FESTIVE_NAMES = { 'חנוכה': 'חג אורים', Hanukkah: 'Festival of Lights' };
   // The remote's "חג אורים ושלג" button (to show the wall dressed for the holiday on any day): it sets the decoration
   // layer (design.decor) to a page carrying this marker, which the wall reads as "Hanukkah today" and never draws.
-  const FESTIVE_DEMO = 'data-festive-demo';
-  const festiveDemo = (live) => { const d = live && live.design && live.design.decor; return !!(d && typeof d.html === 'string' && d.html.includes(FESTIVE_DEMO)); };
+  // FESTIVE_DOWN: presses of that button that were taken down from here, by the decoration's id (20.12.2026, at the office's
+  // request, when the server's database was out of reach: the button was still on a week after the holiday). The remote
+  // shows them as off; a new press gets a new id and works as ever.
+  const FESTIVE_DEMO = 'data-festive-demo', FESTIVE_DOWN = ['dc0657429b'];
+  const festiveDemo = (live) => { const d = live && live.design && live.design.decor; return !!(d && typeof d.html === 'string' && d.html.includes(FESTIVE_DEMO) && !FESTIVE_DOWN.includes(d.id)); };
+  // A delegation hosted at the office (app/src/guests.js): the remote's button keeps a marker page in the decoration layer.
+  const guestMark = (live) => { const d = live && live.design && live.design.decor; return window.wallGuests ? window.wallGuests.marker(d) : null; };
+  const isGuestOcc = (o) => !!o && o.kind === 'guest';
   const festiveNames = (data) => {
     for (const o of data.occasions || []) if (o && o.key === FESTIVE_KEY && FESTIVE_NAMES[o.title]) o.title = FESTIVE_NAMES[o.title];
     for (const d of data.directorate) if (d && d.occ && d.occ.key === FESTIVE_KEY && FESTIVE_NAMES[d.name]) d.name = FESTIVE_NAMES[d.name];
@@ -617,7 +624,7 @@
       if (kind === 'memorial') { const t = serverNow(); return this.setState({ ov: { kind: 'memorial', id: t, demo: true, until: t + (num('leaveAfter', 0) > 0 ? num('leaveAfter', 0) * 1000 : 3600e3) } }); }
       // ?demo=occasion (&occ=<key>) or O: today's occasion on the whole wall, else the next one in the events panel.
       if (kind === 'occasion') {
-        const D = this.D, o = this.occasionToday() || (D && (D.directorate.find((d) => d.occ && d.occ.kind !== 'memorial' && d.occ.kind !== 'remember') || {}).occ), t = serverNow();
+        const D = this.D, o = this.guestOcc() || this.occasionToday() || (D && (D.directorate.find((d) => d.occ && d.occ.kind !== 'memorial' && d.occ.kind !== 'remember') || {}).occ), t = serverNow();
         if (o) this.setState({ ov: { kind: 'occasion', id: t, demo: true, occ: Object.assign({ title: o.title || '' }, o), until: t + (num('leaveAfter', 0) > 0 ? num('leaveAfter', 0) * 1000 : 30e3) } });
         return;
       }
@@ -676,8 +683,13 @@
       // the board of upcoming birthdays: every `every` minutes from ten past (so not on the greetings' or the news' minute)
       const bs = !mem && S.bdays.on && (D.birthdays || []).length && slot(S.bdays.every, 10);
       if (bs && due.bSlot !== bs) { due.bSlot = bs; due.b = now; }
-      for (const k of ['c', 'n', 'b']) if (due[k] && now - (due[k].at || due[k]) > 120e3) due[k] = null;
+      // a delegation's greeting (guests.js): every ten minutes from seven past, between the others' minutes, with the
+      // celebrations' switch
+      const go = !mem && S.celebrate.on && this.guestOcc(), gs = go && slot(10, 7);
+      if (gs && due.gSlot !== gs) { due.gSlot = gs; due.g = now; }
+      for (const k of ['c', 'n', 'b', 'g']) if (due[k] && now - (due[k].at || due[k]) > 120e3) due[k] = null;
       if (ov) return;
+      if (due.g) { due.g = null; if (go) return this.setState({ ov: { kind: 'occasion', id: now, occ: go, until: now + Math.max(24, S.celebrate.secs) * 1000 } }); }
       // Today's holiday, national day or day of space takes a turn in the celebrations, first (lib/occasions.ts), unless the
       // remote's agent built a screen scheduled for today: then that one is the day's screen, never two.
       if (due.c) {
@@ -707,7 +719,7 @@
     overlay() {
       const ov = this.state.ov, toast = this.state.toast, wl = this.wl, wlUp = isWelcome(ov);
       const k = (ov ? ov.kind + (wlUp ? this._wlKey : ov.id) + (ov.out ? '|out' : '') + '|' + M().fx : '') + '|' + (toast ? toast.until : '')
-        + (wlUp ? '|' + [ov.guest, ov.leaving || 0, wl && wl.woke, wl && wl.embShown, wl && wl.mode, wl && wl.target && wl.target.tx + ',' + wl.target.ty + ',' + wl.target.s, CFG.ambientFx, CFG.lang].join('|') : '')
+        + (wlUp ? '|' + [this.guestOn() || '', ov.guest, ov.leaving || 0, wl && wl.woke, wl && wl.embShown, wl && wl.mode, wl && wl.target && wl.target.tx + ',' + wl.target.ty + ',' + wl.target.s, CFG.ambientFx, CFG.lang].join('|') : '')
         + (isMemorial(ov) ? '|' + [ov.leaving || 0, CFG.ambientFx, CFG.lang, this.memorialKey()].join('|') : '')
         + (isCeremony(ov) ? '|' + this.cerStage(ov).join('|') + '|' + [ov.end || 0, CFG.lang, JSON.stringify(ov.texts || null), ov.video].join('|') : '');
       if (this._ovK === k) return this._ov; this._ovK = k;
@@ -723,10 +735,11 @@
       if (ov && ov.kind === 'noon') el = h(O.NoonShow, { key: mk, src: CFG.preview && ov.live ? '' : (this.D && this.D.promoVideo) || '/assets/ceremony/promo-v9b-1080.mp4', logo: '/assets/logo-mark.png', muted: CFG.preview, onDone: () => this.closeOv() });
       if (ov && ov.kind === 'event') el = h(O.EventTakeover, { key: mk, event: ov.event, until: ov.until });
       // Keyed per welcome scene, not per remote press: new words for a welcome already up keep its emblem.
-      if (wlUp) el = h(O.Welcome, { key: 'welcome' + this._wlKey, guest: ov.guest, fx: CFG.ambientFx, preview: CFG.preview, leaving: ov.leaving || 0, woke: !!(wl && wl.woke), embShown: !!(wl && wl.embShown),
+      if (wlUp) el = h(O.Welcome, { key: 'welcome' + this._wlKey, host: this.guestOn(), guest: ov.guest, fx: CFG.ambientFx, preview: CFG.preview, leaving: ov.leaving || 0, woke: !!(wl && wl.woke), embShown: !!(wl && wl.embShown),
         mode: (wl && wl.mode) || '', target: wl && wl.target, attrs: this._wlAttrs, onReveal: this.onWlReveal, onHeroGone: this.onWlHeroGone });
       if (isMemorial(ov)) el = h(O.Memorial, { key: mk, which: this.memorialKey(), fx: CFG.ambientFx, preview: CFG.preview, leaving: ov.leaving || 0, target: this.memTarget, onDone: () => this.onMemDone(ov.id) });
-      if (isOccasion(ov)) el = h(O.OccasionMoment, { key: mk, occ: ov.occ, fx: CFG.ambientFx && !CFG.preview, lit: this.festiveLit(ov.occ) });
+      if (isOccasion(ov)) el = isGuestOcc(ov.occ) ? h(this.G().Moment, { key: mk, code: ov.occ.code, fx: CFG.ambientFx && !CFG.preview })
+        : h(O.OccasionMoment, { key: mk, occ: ov.occ, fx: CFG.ambientFx && !CFG.preview, lit: this.festiveLit(ov.occ) });
       if (ov && ov.kind === 'image') el = h(O.ImageMoment, { key: mk, url: ov.url, caption: (EN() && ov.captionEn) || ov.caption });
       // The remote's preview (often a phone) shows a card for a stream instead of loading the video player.
       if (ov && ov.kind === 'stream') el = h(O.LiveStream, { key: mk, videoId: ov.videoId, title: ov.title, preview: CFG.preview });
@@ -849,7 +862,7 @@
     /** The occasion the wall dresses up for (Hanukkah, while the wall greets it), or null: never on a day of mourning or
      *  with the Yizkor candle on the wall, and not with ?festive=0. */
     festiveOn() {
-      if (!CFG.festive || !window.makeWallFestive || this.memorialOn()) return null;
+      if (!CFG.festive || !window.makeWallFestive || this.memorialOn() || this.guestOn()) return null;
       const D = this.D, list = (D && D.occasions) || [];
       if (list.some((o) => o.kind === 'memorial' || o.kind === 'remember')) return null;
       const o = this.occasionToday();
@@ -885,6 +898,50 @@
       return (this._fs = h('div', { key: 'festive-stage', 'data-w': 'festive', style: { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, zIndex: 31, pointerEvents: 'none' } },
         sides.includes('r') ? cap('cr', 'insetInlineStart') : null, sides.includes('l') ? cap('cl', 'insetInlineEnd') : null,
         h(F.Snow, { key: 'snow', n: 42, fx })));
+    }
+    // ---- a delegation from abroad (app/src/guests.js) -----------------------------------------------------
+    G() { return window.__wallGuests || (window.__wallGuests = window.makeWallGuests(React)); }   // (one for the page: overlays.js Welcome uses it too)
+    /** The country whose delegation the wall greets now (its code, "in"), or null: the remote's button, else a visit
+     *  planned in guests.js for today, else nobody; ?host= decides for a demo. Never on a day of mourning or with the
+     *  Yizkor candle on the wall. */
+    guestOn() {
+      const W = window.wallGuests;
+      if (!W || !window.makeWallGuests || this.memorialOn()) return null;
+      const D = this.D, list = (D && D.occasions) || [];
+      if (list.some((o) => o.kind === 'memorial' || o.kind === 'remember')) return null;
+      if (q.has('host')) return W.COUNTRIES[CFG.host] ? CFG.host : null;
+      const L = this.state.live;
+      return W.hosted(L && L.design && L.design.decor, this.ilParts(serverNow()).iso);
+    }
+    /** The delegation as the day's occasion, for its turn on the whole screen. */
+    guestOcc() { const c = this.guestOn(); return c ? (this._go && this._go.code === c ? this._go : (this._go = { kind: 'guest', key: 'guest:' + c, code: c, title: '' })) : null; }
+    /** In the emblem's column, behind the emblem: the garland across its top with strings of flowers down its sides (a pin
+     *  and no string over the emblem's tip), the host's flag in one bottom corner and the guests' in the other (the host's
+     *  on the viewer's left), each flying toward the greeting card between them. `w` is the column's width. The flags
+     *  stand a little in from the corners: on the lobby's 3×3 wall of TVs the seams between the screens run down the
+     *  stage at 640 and 1280, and this keeps them off the star and the wheel. */
+    guestCenter(code, w) {
+      const fx = CFG.ambientFx, k = [code, w, fx].join('|');
+      if (this._gc && this._gcK === k) return this._gc;
+      this._gcK = k;
+      const G = this.G(), box = (key, style, el) => h('div', { key, style: Object.assign({ position: 'absolute', zIndex: 0, pointerEvents: 'none', animation: 'fstIn 1.4s ease both' }, style) }, el);
+      return (this._gc = h(React.Fragment, { key: 'guest' },
+        box('gg', { left: 0, top: -8, width: w, height: 0 }, h(G.Garland, { w, spans: 4, drop: 26, drops: [150, 88, 0, 88, 150], fx })),
+        box('gl', { left: 64, bottom: -2, animationDelay: '.3s' }, h(G.FlagPole, { code: 'il', H: 116, pole: 306, fx })),
+        box('gr', { right: 64, bottom: -2, animationDelay: '.6s' }, h(G.FlagPole, { code, H: 116, pole: 306, fx, dir: -1 }))));
+    }
+    /** Over the whole home wall: a few marigold petals drifting down. */
+    guestStage() {
+      const fx = CFG.ambientFx;
+      if (this._gs && this._gsK === fx) return this._gs;
+      this._gsK = fx;
+      return (this._gs = h('div', { key: 'guest-stage', 'data-w': 'guest-stage', style: { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, zIndex: 31, pointerEvents: 'none' } }, h(this.G().Petals, { n: 16, fx })));
+    }
+    guestCard(code) {
+      const k = [code, CFG.lang, CFG.ambientFx].join('|');
+      if (this._gk && this._gkK === k) return this._gk;
+      this._gkK = k;
+      return (this._gk = h(this.G().Card, { key: 'gcard', code, fx: CFG.ambientFx }));
     }
     occasionToday() {
       const D = this.D, list = (D && D.occasions) || [];
@@ -1113,11 +1170,11 @@
           D.people.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8, flex: 'none' } }, peopleGrid) : null) : null);
 
       let occ = null;
-      const fest = this.festiveOn(), centerW = 1848 - (right ? 496 : 0) - (showNews ? 496 : 0);
+      const guest = this.guestOn(), fest = guest ? null : this.festiveOn(), centerW = 1848 - (right ? 496 : 0) - (showNews ? 496 : 0);
       const center = h('section', { key: 'c', style: { display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0, position: 'relative' } },
-        fest ? this.festiveCenter(fest, centerW) : null,
+        guest ? this.guestCenter(guest, centerW) : fest ? this.festiveCenter(fest, centerW) : null,
         h('div', { 'data-w': 'emblem', style: { flex: 1, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 } }, this.emblem(rest, entering ? 'wl' : back ? 'back' : '')),
-        this.memorialOn() ? this.memorialCard() : (occ = this.occasionToday()) ? this.occasionCard(occ) : null);
+        guest ? this.guestCard(guest) : this.memorialOn() ? this.memorialCard() : (occ = this.occasionToday()) ? this.occasionCard(occ) : null);
 
       const left = !showNews ? null : h('section', { key: 'l', 'data-w': 'news', style: Object.assign({}, PANEL, { minHeight: 0, border: `1px solid ${hi(1)}`, padding: '18px 18px 0', display: 'flex', flexDirection: 'column', gap: 14 }, enW('wlPanelIn', 2600, leftFirst)) },
         this.sheen(3, 9), seam('insetInlineStart', 8400), edgeFlash(8450),
@@ -1150,13 +1207,13 @@
         launches.length ? launches : quiet(tr('אין כרגע נתוני שיגורים', 'No launch data right now'), Object.assign({ gridColumn: '2 / -1' }, enW('wlFootIn', 1800, 5900))));
 
       return stage([h(React.Fragment, { key: 'amb' }, this.ambient()), header, main, tickerBar, footer,
-        fest ? this.festiveStage(asm ? [] : [right ? 'r' : '', left ? 'l' : ''].filter(Boolean)) : null]);
+        guest ? this.guestStage() : fest ? this.festiveStage(asm ? [] : [right ? 'r' : '', left ? 'l' : ''].filter(Boolean)) : null]);
     }
     /** The remote's agent's decoration layer (design.decor, app/src/custom-doc.js): a transparent page over the home wall,
      *  under the full-screen moments and the urgent banner, that never takes a click. ?css=0 leaves it out. */
     decorLayer() {
       const L = this.state.live, d = L && L.design && L.design.decor;
-      if (!d || !d.html || CFG.noCss || !window.customDoc || festiveDemo(L)) return null;
+      if (!d || !d.html || CFG.noCss || !window.customDoc || d.html.includes(FESTIVE_DEMO) || guestMark(L)) return null;
       const k = d.id + '|' + CFG.lang + '|' + (L.store || '');
       if (this._decK !== k) { this._decK = k; this._decDoc = window.customDoc(d.html, { store: L.store, lang: CFG.lang, transparent: true }); }
       return h('iframe', { key: d.id, srcDoc: this._decDoc, sandbox: 'allow-scripts', title: 'decorations', tabIndex: -1, 'data-w': 'decor',

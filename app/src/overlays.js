@@ -339,6 +339,8 @@ window.makeWallOverlays = (React) => {
    *  frozen at mount), onReveal(R, ok, hero element), onHeroGone(). */
   const Welcome = (props) => {
     const { guest, fx, preview, leaving, woke, embShown, mode, target } = props;
+    // a delegation's country hosted today (app/src/guests.js): its flag beside Israel's under the title, and its hello
+    const HG = props.host && window.makeWallGuests ? (window.__wallGuests || (window.__wallGuests = window.makeWallGuests(React))) : null;
     const skyFx = fx && !preview;                          // the remote's preview draws one still sky
     const A = useRef(props.attrs).current;
     const [phase, setPhase] = useState('load');            // 'load' → 'intro' at R (one commit carries every intro and idle animation)
@@ -398,7 +400,7 @@ window.makeWallOverlays = (React) => {
       run(r.clockA, [{ opacity: 1 }, { opacity: 0 }], 0, 250);
       run(r.clockB, [{ opacity: 0 }, { opacity: 1 }], 250, 350);
       run(r.caption, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }], 500, 700, 'ease-in');
-      [['eyebrowO', 600], ['line1O', 750], ['glowO', 825], ['line2O', 900], ['guestO', 1100], ['heO', 1200]].forEach(([n, T]) => run(r[n], WL_OUT, T, 2400, WL_OUT_EASE));
+      [['eyebrowO', 600], ['line1O', 750], ['glowO', 825], ['line2O', 900], ['guestO', 1100], ['heO', 1200], ['hostO', 1300]].forEach(([n, T]) => run(r[n], WL_OUT, T, 2400, WL_OUT_EASE));
       run(r.ruleO, [{ transform: 'none', opacity: 1 }, { transform: 'scaleX(0)', opacity: 0 }], 1000, 900, 'cubic-bezier(.55,0,.85,.35)', 'left center');
       if (r.rigFloat) { const cur = getComputedStyle(r.rigFloat).transform; r.rigFloat.style.animation = 'none'; r.rigFloat.style.transform = cur === 'none' ? '' : cur; run(r.rigFloat, [{ transform: cur === 'none' ? 'none' : cur }, { transform: 'none' }], 1000, 1200, 'ease-in-out'); }
       if (!skyFx) run(r.skyO, [{ transform: 'none' }, { transform: 'translateX(-120px)' }], 1000, 7200, 'cubic-bezier(.42,0,.18,1)');   // a still sky moves as one
@@ -555,7 +557,12 @@ window.makeWallOverlays = (React) => {
           h('div', { style: on && guest !== r.g0 ? intro('wlRiseIn', 700, 0) : intro('wlRiseIn', 1200, 4100) },
             h('div', { dir: 'auto', style: Object.assign({ fontFamily: "'Lexend', Heebo, sans-serif", fontSize: guestSize, fontWeight: 400, lineHeight: 1.25, letterSpacing: '.03em', color: '#d4f25c', textShadow: '0 0 24px rgba(212,242,92,.30)', unicodeBidi: 'plaintext', textAlign: 'left' }, fx ? idle('wlGuest 9s ease-in-out -6.5s infinite') : {}) }, guest))) : null,
         EN0 ? null : h('div', { ref: set('heO'), style: { marginTop: guest ? 12 : 22 } },
-          h('div', { dir: 'rtl', style: Object.assign({ fontFamily: 'Heebo', fontSize: 30, fontWeight: 300, lineHeight: '40px', color: '#b3c8e6', letterSpacing: '.04em', textAlign: 'left' }, intro('wlRiseIn', 1200, 4400)) }, 'ברוכים הבאים למנהלת החלל'))),
+          h('div', { dir: 'rtl', style: Object.assign({ fontFamily: 'Heebo', fontSize: 30, fontWeight: 300, lineHeight: '40px', color: '#b3c8e6', letterSpacing: '.04em', textAlign: 'left' }, intro('wlRiseIn', 1200, 4400)) }, 'ברוכים הבאים למנהלת החלל')),
+        HG && HG.COUNTRIES[props.host] ? h('div', { key: 'host', ref: set('hostO'), style: { marginTop: 34 } },
+          h('div', { style: Object.assign({ display: 'flex', alignItems: 'center', gap: 20 }, intro('wlRiseIn', 1200, 4700)) },
+            h(HG.Flag, { code: 'il', H: 80, fx: fx && !preview }), h(HG.Flag, { code: props.host, H: 80, fx: fx && !preview }),
+            h('span', { style: { width: 1.5, height: 54, marginLeft: 6, background: 'rgba(255,190,120,.45)' } }),
+            h(HG.Hindi, { k: 'namaste', s: 60, fill: '#ffc56b', glow: 14 }))) : null),
       // L5 HUD: a clock top right, a caption bottom left
       h('div', { key: 'clock', ref: set('clockO'), style: { position: 'absolute', right: 128, top: 56 } },
         h('div', { style: Object.assign({ position: 'relative', display: 'flex', alignItems: 'center', gap: 14, fontFamily: MONO, fontSize: 15, letterSpacing: '.24em', whiteSpace: 'nowrap' }, intro('wlIn', 1600, 4800, 'ease')) },
