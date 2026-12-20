@@ -1194,7 +1194,7 @@
       // off for those days). Kept in the decoration layer as a marker, like the button above.
       const WG = window.wallGuests, gCode = 'in', gC = WG && WG.COUNTRIES[gCode], gMark = WG ? WG.marker(design.decor) : null, gPlan = WG ? WG.planned(ti) : null;
       const gOn = !!gC && WG.hosted(design.decor, ti) === gCode, gAuto = gOn && !gMark;
-      const guestItem = !gC ? null : { label: gOn ? 'כיבוי קבלת הפנים ל' + gC.fromHe : gC.fromHe + ' · קבלת פנים', sub: gOn ? 'דגלי ישראל ו' + gC.he + ', ברכה וזר פרחים בצג עכשיו · לחיצה מורידה' + (gAuto ? ' · יורד לבד אחרי ' + dm(gPlan.to) : '') : 'דגלי ישראל ו' + gC.he + ', "נמסטה" וזר פרחים בצג הבית, עד שמכבים',
+      const guestItem = !gC ? null : { label: gOn ? 'כיבוי קבלת הפנים ל' + gC.fromHe : gC.fromHe + ' · קבלת פנים', sub: gOn ? 'דגלי ישראל ו' + gC.he + ', ברכה וזר פרחים, והצג כולו באנגלית · לחיצה מורידה ומחזירה לעברית' + (gAuto ? ' · יורד לבד אחרי ' + dm(gPlan.to) : '') : 'דגלי ישראל ו' + gC.he + ', "נמסטה" וזר פרחים, והצג כולו באנגלית, עד שמכבים',
         dot: '#ff9a4a', bg: gOn ? 'rgba(255,154,74,.16)' : 'rgba(255,154,74,.08)', border: gOn ? 'rgba(255,154,74,.7)' : 'rgba(255,154,74,.4)',
         go: () => (gOn ? (gPlan && gPlan.code === gCode ? this.run('setDecor', { name: WG.nameOf('off'), html: WG.html('off'), until: gPlan.to }, 'קבלת הפנים למשלחת ירדה מהצג')
           : this.run('setDecor', { html: '' }, 'קבלת הפנים למשלחת ירדה מהצג')) : this.run('setDecor', { name: WG.nameOf(gCode), html: WG.html(gCode) }, 'קבלת הפנים ל' + gC.fromHe + ' בצג')).catch(() => {}) };

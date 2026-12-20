@@ -15,7 +15,8 @@
 // everything stands still.
 window.wallGuests = (() => {
   const COUNTRIES = {
-    in: { he: 'הודו', en: 'India', fromHe: 'משלחת מהודו', fromEn: 'Delegation of India', toHe: 'למשלחת מהודו' },
+    // lang: while this delegation is hosted the whole wall is in that language (wall.js guestLang), whatever the remote's switch says
+    in: { he: 'הודו', en: 'India', lang: 'en', fromHe: 'משלחת מהודו', fromEn: 'Delegation of India', toHe: 'למשלחת מהודו' },
   };
   /** Visits known ahead: the country and its days (Israel time, both included). */
   const VISITS = [{ code: 'in', from: '2026-12-20', to: '2026-12-21' }];
