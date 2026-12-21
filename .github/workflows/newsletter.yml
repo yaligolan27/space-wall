@@ -3,13 +3,15 @@
 # publish:  a pull request from a branch of this repository that changes nothing but issue files
 #           (newsletter/issues/<date>.json) is checked and merged by itself, and the site is rebuilt, so the weekly
 #           issue goes live with nobody pressing a button. A pull request that touches anything else is left alone
-#           and waits for a person, as always. The checks run from main (pull_request_target), so a pull request
-#           cannot change its own rules; only its issue files are read, as data.
+#           and waits for a person, as always. The scripts and checks are taken from main and only the pull
+#           request's issue files are read, as data. (It runs on pull_request, not pull_request_target: GitHub
+#           does not start pull_request_target on a public repository unless an Actions policy allows it. A
+#           pull request from a fork gets a read-only token and is skipped by the job's condition anyway.)
 # watchdog: every Sunday morning, if no issue came out for this week, opens a GitHub issue assigned to the owner
 #           (GitHub then sends an email), so a missed week is noticed.
 name: Newsletter
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: ['newsletter/issues/**']
   schedule:
@@ -25,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -74,7 +76,7 @@ jobs:
           # a merge made by this workflow does not start the site's own workflow, so start it here
           gh workflow run pages.yml --repo "$REPO" --ref main
   watchdog:
-    if: github.event_name != 'pull_request_target'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
