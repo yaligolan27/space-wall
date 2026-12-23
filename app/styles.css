@@ -11,22 +11,28 @@ a{color:#9fdcff;text-decoration:none}a:hover{color:#e6f1ff}
 @keyframes scrollXL{from{transform:translateX(0)}to{transform:translateX(-50%)}}  /* the ticker in English (left to right) */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes sheen{0%,70%{transform:translateX(130%) skewX(-18deg)}100%{transform:translateX(-230%) skewX(-18deg)}}
-@keyframes scan{0%{transform:translateY(-10px);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translateY(1090px);opacity:0}}
+/* a glass card's edge: a hairline lit from above, with a glint that runs along its top now and then */
+.glass{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;padding:1px;background:linear-gradient(180deg,rgba(196,224,255,.5),rgba(150,190,240,.16) 26%,rgba(150,190,240,.09) 74%,rgba(150,190,240,.2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);overflow:hidden}
+.glass.lime{background:linear-gradient(180deg,rgba(226,250,130,.85),rgba(212,242,92,.3) 45%,rgba(212,242,92,.22))}
+.glass>i{position:absolute;top:0;left:0;width:34%;height:60px;background:radial-gradient(closest-side,rgba(230,245,255,.95),rgba(159,220,255,0));transform:translate(330%,-50%);animation:glint 16s cubic-bezier(.5,0,.4,1) infinite}
+@keyframes glint{0%,62%{transform:translate(330%,-50%)}100%{transform:translate(-120%,-50%)}}
+/* a picture's edge, over the picture */
+.shot::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(210,230,255,.13)}
+/* the ticker's words come and go softly at both ends */
+.fadeX{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent)}
 @keyframes blip{0%{opacity:1;transform:scale(1.5)}55%,100%{opacity:.12;transform:scale(1)}}
 @keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,20px) scale(1.08)}}
 @keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 @keyframes zoomBg{from{transform:scale(1.02)}to{transform:scale(1.14)}}
 @keyframes ovIn{from{opacity:0}to{opacity:1}}
+@keyframes ovOut{from{opacity:1}to{opacity:0}}
 @keyframes popIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes flash{from{opacity:.9}to{opacity:0}}
 @keyframes countPop{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(.96)}}
 @keyframes liftoff{from{transform:scaleY(0);opacity:1}to{transform:scaleY(1);opacity:.2}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 @keyframes parallaxB{from{transform:translate(0,0)}to{transform:translate(-60px,18px)}}
-@keyframes flare{0%,100%{opacity:.35;transform:translateX(0) scaleX(1)}50%{opacity:.7;transform:translateX(40px) scaleX(1.15)}}
 /* the welcome screen (overlays.js Welcome): intro (applied at the reveal), idle breathing (9 s), and the wall's entrance after it */
 @keyframes wlIn{from{opacity:0}to{opacity:1}}
 @keyframes wlScaleIn{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
@@ -91,3 +97,6 @@ a{color:#9fdcff;text-decoration:none}a:hover{color:#e6f1ff}
 @keyframes gstDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 @keyframes gstFly{0%{offset-distance:0%;opacity:0}8%{opacity:1}70%{opacity:1}78%,100%{offset-distance:100%;opacity:0}}
 @keyframes gstSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.pplBox{container-type:size}
+.pplRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@container (max-height:212px){.pplRow{position:absolute;visibility:hidden}}   /* (not display:none: it would restart their fade) */
