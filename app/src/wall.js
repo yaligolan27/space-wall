@@ -715,7 +715,7 @@
       if (gs && due.gSlot !== gs) { due.gSlot = gs; due.g = now; }
       for (const k of ['c', 'n', 'b', 'g']) if (due[k] && now - (due[k].at || due[k]) > 120e3) due[k] = null;
       if (ov) return;
-      if (due.g) { due.g = null; if (go) return this.setState({ ov: { kind: 'occasion', id: now, occ: go, until: now + Math.max(24, S.celebrate.secs) * 1000 } }); }
+      if (due.g) { due.g = null; if (go) return this.setState({ ov: { kind: 'occasion', id: now, occ: go, until: now + Math.max(60, S.celebrate.secs) * 1000 } }); }
       // Today's holiday, national day or day of space takes a turn in the celebrations, first (lib/occasions.ts), unless the
       // remote's agent built a screen scheduled for today: then that one is the day's screen, never two.
       if (due.c) {
@@ -941,8 +941,7 @@
     }
     /** The delegation as the day's occasion, for its turn on the whole screen. */
     guestOcc() { const c = this.guestOn(); return c ? (this._go && this._go.code === c ? this._go : (this._go = { kind: 'guest', key: 'guest:' + c, code: c, title: '' })) : null; }
-    /** In the emblem's column, behind the emblem: the garland across its top with strings of flowers down its sides (a pin
-     *  and no string over the emblem's tip), the host's flag in one bottom corner and the guests' in the other (the host's
+    /** In the emblem's column, behind the emblem: the garland across its top with a string of flowers down each side, the host's flag in one bottom corner and the guests' in the other (the host's
      *  on the viewer's left), each flying toward the greeting card between them. `w` is the column's width. The flags
      *  stand a little in from the corners: on the lobby's 3×3 wall of TVs the seams between the screens run down the
      *  stage at 640 and 1280, and this keeps them off the star and the wheel. */
@@ -952,16 +951,9 @@
       this._gcK = k;
       const G = this.G(), box = (key, style, el) => h('div', { key, style: Object.assign({ position: 'absolute', zIndex: 0, pointerEvents: 'none', animation: 'fstIn 1.4s ease both' }, style) }, el);
       return (this._gc = h(React.Fragment, { key: 'guest' },
-        box('gg', { left: 0, top: -8, width: w, height: 0 }, h(G.Garland, { w, spans: 4, drop: 26, drops: [150, 88, 0, 88, 150], fx })),
+        box('gg', { left: 0, top: -8, width: w, height: 0 }, h(G.Garland, { w, spans: 4, drop: 24, drops: [128, 0, 0, 0, 128], fx })),
         box('gl', { left: 64, bottom: -2, animationDelay: '.3s' }, h(G.FlagPole, { code: 'il', H: 116, pole: 306, fx })),
         box('gr', { right: 64, bottom: -2, animationDelay: '.6s' }, h(G.FlagPole, { code, H: 116, pole: 306, fx, dir: -1 }))));
-    }
-    /** Over the whole home wall: a few marigold petals drifting down. */
-    guestStage() {
-      const fx = CFG.ambientFx;
-      if (this._gs && this._gsK === fx) return this._gs;
-      this._gsK = fx;
-      return (this._gs = h('div', { key: 'guest-stage', 'data-w': 'guest-stage', style: { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, zIndex: 31, pointerEvents: 'none' } }, h(this.G().Petals, { n: 16, fx })));
     }
     guestCard(code) {
       const k = [code, CFG.lang, CFG.ambientFx].join('|');
@@ -1234,7 +1226,7 @@
         launches.length ? launches : quiet(tr('אין כרגע נתוני שיגורים', 'No launch data right now'), Object.assign({ gridColumn: '2 / -1' }, enW('wlFootIn', 1800, 5900))));
 
       return stage([h(React.Fragment, { key: 'amb' }, this.ambient()), header, main, tickerBar, footer,
-        guest ? this.guestStage() : fest ? this.festiveStage(asm ? [] : [right ? 'r' : '', left ? 'l' : ''].filter(Boolean)) : null]);
+        fest ? this.festiveStage(asm ? [] : [right ? 'r' : '', left ? 'l' : ''].filter(Boolean)) : null]);
     }
     /** The remote's agent's decoration layer (design.decor, app/src/custom-doc.js): a transparent page over the home wall,
      *  under the full-screen moments and the urgent banner, that never takes a click. ?css=0 leaves it out. */
