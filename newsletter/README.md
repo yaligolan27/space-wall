@@ -43,7 +43,9 @@ The server is not touched by any of this. The issue page keeps the markup `lib/n
   forces, NASA, ESA, an agency or the company itself hands out.
 - **Pictures are links, not files**, with a `credit` always: who made it, and in a few words what it shows when that is not
   the event itself ("ISRO · הטיל Vikram-I על הכן", "Iridium · הדמיה"). About 1,200 pixels wide is enough, 600 is too
-  little. The site build asks each picture of the newest issue and drops one that is gone; when a picture does not load on
+  little. The site build asks each picture of the newest issue, drops one that is gone, and names in its log
+  (`gh api repos/yaligolan27/space-wall/actions/jobs/<id>/logs`) what it dropped and which sites turned it away, so look there
+  after publishing and replace those; when a picture does not load on
   the phone, the globe tells the story alone, and the wall has a still of the scene from `app/rakia-weekly/assets/art/`.
   For NASA pictures, WebFetch on
   `https://images-api.nasa.gov/search?q=<words>&media_type=image` gives each picture's description and photographer,
