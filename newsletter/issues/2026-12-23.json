@@ -1,0 +1,505 @@
+{
+  "date": "2026-12-23",
+  "range": "1 עד 23 בדצמבר 2026",
+  "kicker": "מהדורה מיוחדת",
+  "intro": "סטארשיפ 16 חזרה הביתה שלמה: המגדל בטקסס תפס את המאיץ ביום שני ואת החללית ביום שלישי, בפעם הראשונה באותה משימה. בגיליון גם לווייני התרעה לסעודיה ב-12 מיליארד דולר, ניסוי סיני בטיל ששוגר מלוויין, סיכום השנה של הודו בחלל, ומאות הלוויינים שישראל מתכננת.",
+  "hero": "https://images-assets.nasa.gov/image/iss073e0425936/iss073e0425936~large.jpg",
+  "stats": [
+    {
+      "n": "2",
+      "label": "שלבים של סטארשיפ נתפסו במגדל באותה משימה, בפעם הראשונה"
+    },
+    {
+      "n": "24",
+      "label": "לווייני Starlink V3 שוחררו במסלול בטיסה הזאת"
+    },
+    {
+      "n": "2032",
+      "label": "השנה שעד אליה תפעל תחנת החלל הבינלאומית, לפי החוק שאושר בסנאט"
+    }
+  ],
+  "lead": {
+    "cat": "SpaceX",
+    "il": false,
+    "date": "22.12",
+    "src": "Starlust",
+    "title": "היסטוריה בטקסס: סטארשיפ 16 חזרה שלמה, והמגדל תפס גם את המאיץ וגם את החללית",
+    "teaser": "ביום שלישי 22.12 בסביבות 21:47 שעון ישראל נתפסה החללית Ship 43 בזרועות המגדל בסטארבייס, אחרי כ-22 שעות וחצי במסלול. יממה קודם נתפס שם המאיץ. זאת הפעם הראשונה ששני השלבים של טיל מסלולי חוזרים מאותה משימה. בדרך שחררה החללית 24 לווייני Starlink V3.",
+    "more": [
+      "סטארשיפ 16 המריאה ביום שני 21.12 ב-23:13 שעון ישראל. המאיץ Booster 23 חזר ונתפס כשש וחצי דקות אחרי ההמראה. החללית נשארה במסלול, שחררה את כל 24 הלוויינים, ולמחרת הציתה מנועים, נכנסה לאטמוספרה ונתפסה באותו אתר.",
+      "אילון מאסק כתב ששני הכלים במצב טוב ויטוסו שוב. לפי SpaceX החללית איבדה כשני אריחים של מגן החום בעלייה, וזה לא סיכן את החזרה.",
+      "חללית של סטארשיפ כבר נתפסה פעם אחת, ב-14 בנובמבר בסוף הטיסה ה-15, אבל אז המאיץ אבד. החידוש הפעם הוא ששני השלבים חזרו.",
+      "הטיסה הבאה, ה-17, מתוכננת לא לפני ינואר 2027, ואמורה להיות השיגור הראשון של סטארשיפ מפלורידה."
+    ],
+    "url": "https://starlust.org/spacex-starship-flight-16-the-holy-grail-of-rocketry-is-finally-achieved/",
+    "image": "https://images-assets.nasa.gov/image/iss072e220043/iss072e220043~large.jpg",
+    "credit": "NASA/Don Pettit · סטארשיפ 6 מתחנת החלל, 2024",
+    "means": {
+      "title": "מה זה אומר",
+      "points": [
+        {
+          "head": "שימוש חוזר מלא.",
+          "text": "עד היום חזר לשימוש רק השלב הראשון של טילים כמו פאלקון 9, והשלב העליון אבד. עכשיו הוכח שאפשר להחזיר את שני השלבים. המבחן הבא הוא להטיס אותם שוב, במהירות ובזול. זה עוד לא קרה."
+        },
+        {
+          "head": "קצב שיגורים.",
+          "text": "פלורידה היא האתר הבא. המאיץ Booster 24 כבר עמד על כן 39A ועבר תדלוק ראשון ב-20.12. ה-FAA אישר עד 44 שיגורי סטארשיפ בשנה מהכן הזה, וקצב כזה אפשרי רק אם הכלים חוזרים שלמים."
+        },
+        {
+          "head": "הירח וארטמיס.",
+          "text": "סטארשיפ היא נחתת הירח של נאס״א. לפני נחיתה מאוישת SpaceX צריכה להדגים העברת דלק בין שתי חלליות במסלול, וזה דורש שיגורים תכופים. סין מכוונת לנחיתה מאוישת על הירח לפני 2030."
+        },
+        {
+          "head": "ומה זה אומר לישראל.",
+          "text": "גם לוויינים ישראליים משוגרים על טילים זרים, ומחיר השיגור הוא חלק גדול מעלות כל תוכנית. אם השימוש החוזר יוזיל את השיגור, זה ישנה את החשבון של קונסטלציות גדולות, כמו אלה שמערכת הביטחון הציגה החודש."
+        }
+      ]
+    },
+    "en": {
+      "title": "History in Texas: Starship Flight 16 came back whole, with both the booster and the ship caught by the tower",
+      "teaser": "On Tuesday, Dec. 22 at around 21:47 Israel time, Ship 43 was caught by the tower arms at Starbase after about 22 and a half hours in orbit. The booster had been caught there a day earlier. It is the first time both stages of an orbital rocket have been recovered from the same mission. On the way, the ship deployed 24 Starlink V3 satellites."
+    }
+  },
+  "news": [
+    {
+      "cat": "חלל ביטחוני",
+      "il": true,
+      "date": "2–4.12",
+      "src": "The Defense Post",
+      "title": "מערכת הביטחון: מאות לוויינים בשנים הקרובות ופיקוד חלל בצה״ל",
+      "teaser": "בשבוע הדיפנס-טק באוניברסיטת תל אביב אמר ראש מנהלת החלל במשרד הביטחון, אבי ברגר, שישראל תפרוס מאות לוויינים בשנים הקרובות. מנכ״ל משרד הביטחון אמיר ברעם דיבר על השקעה של עשרות מיליארדי שקלים בחלל, והרמטכ״ל אייל זמיר אמר שמערך החלל של צה״ל יהפוך בעתיד לפיקוד בראשות אלוף.",
+      "more": [
+        "הדברים נאמרו בשבוע הדיפנס-טק (DefenseTech Week) שנערך באוניברסיטת תל אביב ב-2 עד 4 בדצמבר. לפי הדיווחים, ההזמנות יתפרסו על פני העשור הקרוב ויכללו קונסטלציות של לווייני תצפית שיאפשרו כיסוי מסביב לשעון."
+      ],
+      "url": "https://thedefensepost.com/2026/12/02/israel-to-grow-military-space-division-into-top-level-command/",
+      "image": "https://images-assets.nasa.gov/image/iss073e0425936/iss073e0425936~large.jpg",
+      "credit": "Roscosmos/NASA · הכינרת וים המלח מתחנת החלל",
+      "en": {
+        "title": "Israel's defense establishment: hundreds of satellites in the coming years and an IDF Space Command",
+        "teaser": "At DefenseTech Week at Tel Aviv University, Avi Berger, head of the Space Program Office at the Ministry of Defense, said Israel will deploy hundreds of satellites in the next few years. Ministry Director General Amir Baram spoke of investing tens of billions of shekels in space, and IDF Chief of Staff Eyal Zamir said the IDF's space division will in time become a command led by a major general."
+      }
+    },
+    {
+      "cat": "גאופוליטיקה",
+      "il": false,
+      "date": "22.12",
+      "src": "Israel Hayom",
+      "title": "ארה״ב אישרה לסעודיה לווייני התרעה מטילים ב-12 מיליארד דולר",
+      "teaser": "מחלקת המדינה האמריקאית אישרה מכירה אפשרית של לוויינים שמזהים שיגור טילים בליסטיים, מערכת תקשורת לוויינית ותחנות קרקע. המחיר המשוער הוא 12 מיליארד דולר. מספר הלוויינים ומועד האספקה לא פורסמו, והקבלן הראשי ייבחר במכרז.",
+      "more": [
+        "העסקה כוללת גם ציוד הצפנה, הכשרה לצוותים סעודיים ותמיכה אמריקאית. הקונגרס קיבל הודעה רשמית ביום שישי. אישור כזה הוא שלב בדרך לעסקה ולא חוזה חתום.",
+        "ההקשר הוא מתקפות של החות׳ים על סעודיה. לפי הדיווח, מתקפה על שדה התעופה בריאד באוקטובר העלתה שאלות על זמן ההתרעה."
+      ],
+      "url": "https://www.israelhayom.com/2026/12/22/us-approves-12-billion-missile-warning-satellites-saudi-arabia",
+      "image": "https://images-assets.nasa.gov/image/iss072e445326/iss072e445326~large.jpg",
+      "credit": "NASA · ריאד בלילה מתחנת החלל",
+      "en": {
+        "title": "US approves a $12 billion sale of missile warning satellites to Saudi Arabia",
+        "teaser": "The US State Department approved a possible sale of satellites that detect ballistic missile launches, a satellite communications system and ground stations. The estimated price is $12 billion. The number of satellites and the delivery date were not published, and the prime contractor will be chosen in a tender."
+      }
+    },
+    {
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "22.12",
+      "src": "Reuters / Kathmandu Post",
+      "title": "הפנטגון מאשר: סין שיגרה טיל מלוויין במסלול",
+      "teaser": "לפי רויטרס, הלוויין הסיני Shiyan-33 שיגר באוקטובר טיל מהמסלול, והוא נשרף באטמוספרה בלי לפגוע במטרות הניסוי. הפנטגון אישר שמדובר בניסוי של מערכת הגנה מטילים מוצבת חלל. סין לא הודתה בניסוי ואומרת שהיא מתנגדת לחימוש החלל.",
+      "more": [
+        "ארה״ב מתכננת ניסוי דומה בשנה הבאה, במסגרת תוכנית ״כיפת הזהב״ בהיקף 185 מיליארד דולר. מנכ״ל True Anomaly, אוון רוג׳רס, שהחברה שלו מפתחת מיירטים לתוכנית, כינה את הניסוי הסיני ״רגע ספוטניק״.",
+        "התקציב הוא המכשול הגדול: לפי הדיווח, הדמוקרטים, שמקבלים את השליטה בקונגרס ב-2027, לא התחייבו לתמוך בתוכנית."
+      ],
+      "url": "https://kathmandupost.com/world/2026/12/22/chinese-satellite-weapon-test-marks-sputnik-moment-in-new-space-race",
+      "image": "https://images-assets.nasa.gov/image/iss065e013034/iss065e013034~large.jpg",
+      "credit": "NASA · בייג׳ינג וטיאנג׳ין מתחנת החלל",
+      "en": {
+        "title": "Pentagon confirms: China fired a missile from a satellite in orbit",
+        "teaser": "According to Reuters, the Chinese satellite Shiyan-33 fired a missile from orbit in October, and it burned up in the atmosphere without hitting the test targets. The Pentagon confirmed it was a test of a space-based missile defense system. China has not acknowledged the test and says it opposes the weaponization of space."
+      }
+    },
+    {
+      "cat": "גאופוליטיקה",
+      "il": false,
+      "date": "23.12",
+      "src": "India Strategic",
+      "title": "הודו מסכמת שנה: טיל פרטי ראשון למסלול, NavIC חזרה לפעול ולוויין צילום חדש",
+      "teaser": "סוכנות החלל ההודית ISRO סיכמה את 2026. חברת Skyroot שיגרה ביולי את Vikram-I, השיגור המסלולי הפרטי הראשון מאדמת הודו. מערכת הניווט NavIC חזרה לספק שירות עם ארבעה לוויינים, והלוויין EOS-05 הוא לוויין הצילום ההודי הראשון במסלול גאוסינכרוני.",
+      "more": [
+        "בתוכנית הטיסות המאוישות גגניאן נערכו השנה ניסויי מצנחים וניסויי הפרדה, לקראת הטיסה הלא מאוישת הראשונה G1.",
+        "בהצהרה המשותפת של הודו וישראל מ-26 בפברואר 2026 בירכו ראשי הממשלות על שיתוף הפעולה בין ISRO לסוכנות החלל הישראלית, ועודדו מיזמים משותפים בין חברות חלל משתי המדינות."
+      ],
+      "url": "https://www.indiastrategic.in/department-of-space-year-end-review-2026",
+      "image": "https://images-assets.nasa.gov/image/iss073e0685684/iss073e0685684~large.jpg",
+      "credit": "NASA · ניו דלהי בלילה מתחנת החלל",
+      "en": {
+        "title": "India sums up its year: a first private orbital rocket, NavIC back in service and a new imaging satellite",
+        "teaser": "India's space agency ISRO reviewed 2026. In July Skyroot launched Vikram-I, the first private orbital launch from Indian soil. The NavIC navigation system is providing service again with four satellites, and EOS-05 is India's first imaging satellite designed for geosynchronous orbit."
+      }
+    },
+    {
+      "cat": "החלל החדש",
+      "il": true,
+      "date": "12.12",
+      "src": "הידען",
+      "title": "המדינה תסבסד ניסויים בחלל לחברות ישראליות, וההגשה נסגרת ב-24.12",
+      "teaser": "רשות החדשנות וסוכנות החלל הישראלית פתחו את תוכנית ״הנגשה לחלל״ (XS2Space) בתקציב של 60 מיליון שקל. עד 15 חברות יקבלו סבסוד של 35 אחוזים לפחות מעלות השיגור של מטען ניסוי. את התוכנית מפעילה Creation Space ממצפה רמון, וההגשה פתוחה עד 24.12 בשעה 12:00.",
+      "more": [
+        "התוכנית מיועדת לתאגידים תעשייתיים ישראליים שהמטען שלהם הגיע לרמת בשלות טכנולוגית TRL 4 לפחות, כלומר נבדק במעבדה אבל עוד לא הוכח בתנאי חלל. ההטבה ניתנת כשובר לשירותי מעבדה, וההגשה נעשית דרך מסלול השוברים של רשות החדשנות. שבוע החלל הישראלי הבא יתקיים ב-24 עד 28 בינואר 2027."
+      ],
+      "url": "https://www.hayadan.org.il/israel-space-experiments-subsidy-xs2space-call-2026",
+      "image": "https://images-assets.nasa.gov/image/KSC-20220408PH-KLS01_0031/KSC-20220408PH-KLS01_0031~large.jpg",
+      "credit": "NASA/Kim Shiflett · שיגור Ax-1 עם איתן סטיבה, 2022",
+      "en": {
+        "src": "Hayadan",
+        "title": "Israel will subsidize in-space experiments for Israeli companies; applications close on Dec. 24",
+        "teaser": "The Israel Innovation Authority and the Israel Space Agency opened the \"Access to Space\" (XS2Space) program with a budget of 60 million shekels. Up to 15 companies will get at least 35 percent off the cost of launching an experiment payload. The program is run by Creation Space from Mitzpe Ramon, and applications are open until Dec. 24 at 12:00."
+      }
+    },
+    {
+      "cat": "מדיניות",
+      "il": false,
+      "date": "18.12",
+      "src": "US State Department",
+      "title": "ארה״ב מקלה על ייצוא טכנולוגיות חלל",
+      "teaser": "מחלקת המדינה פרסמה כללים חדשים שמוציאים פריטי חלל רבים מרשימת הנשק המפוקחת ITAR, ובהם מערכות להפרדת לוויינים, עגינה וטיפול בלוויינים במסלול, וחלק מלווייני החישה מרחוק והמכ״ם. חלק מהפריטים יעברו לפיקוח הקל יותר של משרד המסחר.",
+      "more": [
+        "אלה כללי ביניים שפורסמו אחרי מהלך של 90 יום. ההודעה לא מפרטת מה ישתנה למדינה מסוימת. חברות ישראליות שקונות רכיבי חלל אמריקאיים צריכות לבדוק כל פריט לפי הנוסח המלא."
+      ],
+      "url": "https://www.miragenews.com/us-updates-space-export-controls-for-munitions-1797679/",
+      "image": "https://images-assets.nasa.gov/image/iss072e403381/iss072e403381~large.jpg",
+      "credit": "NASA · אסטרונאוט עם משגר לוויינים קטנים",
+      "en": {
+        "title": "US eases export controls on space technology",
+        "teaser": "The State Department issued new rules that remove many space items from the ITAR munitions list, including satellite separation systems, docking, in-space servicing, and certain remote sensing and radar satellites. Some items will move to the lighter controls of the Commerce Department."
+      }
+    },
+    {
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "17.12",
+      "src": "Airbus",
+      "title": "גרמניה הזמינה שני לווייני התרעה מטילים",
+      "teaser": "צבא גרמניה חתם עם Airbus על שני לוויינים שיזהו טילים בליסטיים לפי החום שהם פולטים, ממסלול גאוסטציונרי. החברה OHB היא קבלנית המשנה. היכולת הראשונית מתוכננת לתחילת שנות ה-30, ולפי Airbus זאת הפעם הראשונה שלגרמניה ולאירופה תהיה יכולת מבצעית כזאת.",
+      "more": [
+        "הלוויינים אמורים להשתלב ברשתות לאומיות ושל בעלות ברית, למשל ביוזמה הצרפתית-גרמנית JEWEL. שווי החוזה לא פורסם."
+      ],
+      "url": "https://www.airbus.com/en/newsroom/press-releases/2026-12-german-armed-forces-awards-contract-to-airbus-for-space-based-missile-detection-satellites",
+      "image": "https://images-assets.nasa.gov/image/iss066e116300/iss066e116300~large.jpg",
+      "credit": "NASA · ברלין והים הבלטי מתחנת החלל",
+      "en": {
+        "title": "Germany orders two missile warning satellites",
+        "teaser": "The German Armed Forces signed with Airbus for two satellites that will detect ballistic missiles by their heat from geostationary orbit. OHB is the subcontractor. Initial capability is planned for the early 2030s, and Airbus says it will be the first operational capability of its kind for Germany and Europe."
+      }
+    },
+    {
+      "cat": "טכנולוגיות פורצות דרך",
+      "il": false,
+      "date": "23.12",
+      "src": "Rocket Lab",
+      "title": "שוגר לוויין שיבדוק איך מתדלקים בחלל",
+      "teaser": "Rocket Lab שיגרה הבוקר מניו זילנד את LOXSAT של Eta Space ונאס״א. הלוויין יבדוק במשך תשעה חודשים איך לאחסן ולהעביר חמצן נוזלי בחוסר משקל. המטרה היא תחנת דלק במסלול, ש-Eta Space מתכננת לתחילת 2030.",
+      "more": [
+        "השיגור היה ב-07:16 שעון ישראל למסלול בגובה 450 קילומטר. קודם ייבדקו מערכות הלוויין, ואחר כך יתחיל הניסוי. חמצן נוזלי הוא חלק מהדלק של רוב הטילים הגדולים, ולכן אחסון שלו לאורך זמן הוא תנאי לטיסות ארוכות לירח ולמאדים."
+      ],
+      "url": "https://rocketlabcorp.com/updates/mission-success-rocket-lab-delivers-loxsat-launch-and-spacecraft-mission-for-eta-space-and-nasa/",
+      "image": "https://images-assets.nasa.gov/image/KSC-20230507-PH-RLS01_0001-reupload/KSC-20230507-PH-RLS01_0001-reupload~large.jpg",
+      "credit": "Rocket Lab/NASA · שיגור Electron קודם, 2023",
+      "en": {
+        "title": "A satellite that will test refueling in space is in orbit",
+        "teaser": "Rocket Lab launched LOXSAT for Eta Space and NASA from New Zealand this morning. For nine months the satellite will test how to store and move liquid oxygen in weightlessness. The goal is a propellant depot in orbit, which Eta Space plans for early 2030."
+      }
+    },
+    {
+      "cat": "SpaceX",
+      "il": false,
+      "date": "17.12",
+      "src": "New Space Economy",
+      "title": "מאיץ ראשון של סטארשיפ הוצב על כן השיגור בפלורידה",
+      "teaser": "SpaceX הציבה את Booster 24 על כן 39A במרכז החלל קנדי, הכן שממנו שוגרו משימות אפולו. המאיץ עדיין בלי מנועים, והוא שם לבדיקות של הכן ולתרגול תדלוק. אחריהן הוא יחזור למבנה ההרכבה להתקנת 33 מנועי Raptor. SpaceX מדברת על שיגור סטארשיפ ראשון מפלורידה בתחילת 2027.",
+      "more": [
+        "המאיץ הגיע לקנדי בדוברה והועבר למבנה ההרכבה (Gigabay) ב-13 בדצמבר. ההובלה לכן התחילה ב-17.12 מעט אחרי חצות וחצי בשעון החוף המזרחי, ולפני הצהריים המאיץ כבר עמד על הכן. לפי CBS, בתרגול הראשון מתוכננת טעינה של כשמונה מיליון ליברות דלק.",
+        "עדכון: ב-20 בדצמבר הושלם תרגול התדלוק הראשון. המאיץ יחזור למבנה ההרכבה להתקנת המנועים, ובינואר מתוכננת הצתה סטטית."
+      ],
+      "url": "https://newspaceeconomy.ca/2026/12/18/spacex-super-heavy-booster-24-pad-39a-florida/",
+      "image": "https://images-assets.nasa.gov/image/NHQ20261217_admin_0005/NHQ20261217_admin_0005~large.jpg",
+      "credit": "NASA/John Kraus · Booster 24 בדרך לכן 39A",
+      "en": {
+        "title": "A first Starship booster stands on the launch pad in Florida",
+        "teaser": "SpaceX placed Booster 24 on Pad 39A at Kennedy Space Center, the pad the Apollo missions launched from. The booster has no engines yet; it is there for pad checks and propellant loading practice. Afterwards it returns to the assembly building to get its 33 Raptor engines. SpaceX talks of a first Starship launch from Florida in early 2027."
+      }
+    },
+    {
+      "cat": "מדיניות",
+      "il": false,
+      "date": "18.12",
+      "src": "SpacePolicyOnline",
+      "title": "הסנאט אישר: תחנת החלל תפעל עד 2032, ונאס״א תחזור לתוכנית הדגימות ממאדים",
+      "teaser": "הסנאט האמריקאי אישר פה אחד את חוק ההסמכה של נאס״א ושלח אותו לחתימת הנשיא. החוק מאריך את הפעלת תחנת החלל הבינלאומית עד סוף ספטמבר 2032 לפחות, ומורה לנאס״א להקים משימה שתחזיר דגימות ממאדים. הוא ממליץ על 26 מיליארד דולר ב-2027, אבל לא מקצה כסף.",
+      "more": [
+        "בית הנבחרים אישר את החוק קודם ברוב של 413 מול 10. החוק תומך גם בחזרה לירח לפני סין ובהקמת בסיס ירח. את התקציב עצמו קובע הקונגרס בחוק נפרד."
+      ],
+      "url": "https://spacepolicyonline.com/news/senate-clears-nasa-authorization-now-to-the-president/",
+      "image": "https://images-assets.nasa.gov/image/PIA25681/PIA25681~large.jpg",
+      "credit": "NASA/JPL-Caltech/MSSS · הרובר Perseverance ומבחנות הדגימה",
+      "en": {
+        "title": "Senate approves: space station to run until 2032, and NASA returns to the Mars samples program",
+        "teaser": "The US Senate unanimously passed the NASA authorization act and sent it to the president. It extends International Space Station operations through at least the end of September 2032 and directs NASA to set up a mission to return samples from Mars. It recommends $26 billion for 2027 but does not provide the money."
+      }
+    },
+    {
+      "cat": "מדיניות",
+      "il": false,
+      "date": "15.12",
+      "src": "SpacePolicyOnline",
+      "title": "אירופה מתחילה להכין חללית מאוישת משלה",
+      "teaser": "המדינות החברות בסוכנות החלל האירופית החליטו ברומא להתחיל בהכנות ליכולת אירופית עצמאית להטיס אסטרונאוטים למסלול נמוך ובחזרה. 260 מיליון יורו הוסטו מתוכניות קיימות: 100 מיליון למחקרי חללית מאוישת על בסיס אריאן 6, 100 מיליון למשימות רובוטיות לירח ו-60 מיליון למודולי השירות של חללית אוריון.",
+      "more": [
+        "ההחלטה התקבלה במפגש ביניים של השרים ב-15 בדצמבר, בהחלטה ששמה ״חיזוק חקר החלל האירופי״. זה עדיין לא אישור לתוכנית הפיתוח המלאה: ההכרעה על התוכנית ועל התקציב שלה נדחתה למועצת השרים של 2028. מנכ״ל הסוכנות, יוזף אשבכר, כינה את ההחלטה היסטורית."
+      ],
+      "url": "https://spacepolicyonline.com/news/esa-makes-historic-decision-for-future-spaceflight/",
+      "image": "https://images-assets.nasa.gov/image/iss072e757530/iss072e757530~large.jpg",
+      "credit": "NASA/Don Pettit · אריאן 6 מתחנת החלל, 2025",
+      "en": {
+        "title": "Europe starts preparing a crewed spacecraft of its own",
+        "teaser": "ESA member states decided in Rome to start preparing an independent European capability to fly astronauts to low Earth orbit and back. 260 million euros were moved from existing programs: 100 million for crew transport studies based on Ariane 6, 100 million for robotic lunar missions and 60 million for the service modules of the Orion spacecraft."
+      }
+    },
+    {
+      "cat": "החלל החדש",
+      "il": false,
+      "date": "17.12",
+      "src": "Breaking Defense",
+      "title": "Rocket Lab השלימה את רכישת Iridium",
+      "teaser": "חברת השיגורים Rocket Lab הודיעה שהשלימה את רכישת מפעילת לווייני התקשורת Iridium. היא מקבלת קונסטלציה של 66 לוויינים במסלול נמוך, זכויות בתדרי L וחוזה תקשורת לוויינית ארוך טווח עם חיל החלל האמריקאי. Iridium תמשיך לפעול בשמה, כ-״Iridium, a Rocket Lab Company״.",
+      "more": [
+        "מייסד Rocket Lab ומנכ״ל החברה, פיטר בק, אמר שהרכישה מחזקת את היכולת של החברה לבנות את הדור הבא של תשתיות החלל. תדרי L משמשים את משרד ההגנה האמריקאי לניווט ותזמון, לתקשורת ישירה למכשירים ולחיבור לאינטרנט. בנובמבר קיבלה החברה הלוואה ממשלתית של 150 מיליון דולר להגדלת קצב הטיסות של הטיל הבינוני Neutron."
+      ],
+      "url": "https://breakingdefense.com/2026/12/rocket-lab-wraps-up-iridium-buy-solidifying-vertical-integration-push/",
+      "image": "https://images-assets.nasa.gov/image/KSC-20230518-PH-RKL01_0001/KSC-20230518-PH-RKL01_0001~large.jpg",
+      "credit": "Rocket Lab/NASA · Electron על הכן, 2023",
+      "en": {
+        "title": "Rocket Lab completes its acquisition of Iridium",
+        "teaser": "Launch company Rocket Lab announced it has completed the acquisition of satellite communications operator Iridium. It gets a constellation of 66 satellites in low Earth orbit, L-band spectrum rights and a long-term satellite communications contract with the US Space Force. Iridium keeps its name, as \"Iridium, a Rocket Lab Company\"."
+      }
+    },
+    {
+      "cat": "החלל החדש",
+      "il": false,
+      "date": "7.12",
+      "src": "GeekWire",
+      "title": "Blue Origin גייסה יותר מ-10 מיליארד דולר בגיוס החיצוני הראשון שלה",
+      "teaser": "חברת החלל של ג׳ף בזוס גייסה לראשונה כסף ממשקיעים חיצוניים, יותר מ-10 מיליארד דולר לפי שווי של יותר מ-140 מיליארד. בין המשקיעים: אמזון, Nvidia ו-OpenAI. הכסף מיועד להגדלת קצב השיגורים של New Glenn, לרשת התקשורת TeraWave ולמרכזי נתונים במסלול.",
+      "more": [
+        "את הסבב הובילה קרן Coatue יחד עם בזוס עצמו, שלפי הוול סטריט ג׳ורנל השקיע 2 מיליארד דולר. מנכ״ל Blue Origin, דייב לימפ, אמר שהיעד בהמשך הדרך הוא הנפקה בבורסה. הטיל New Glenn לא טס מאז תקלה באפריל, והחזרה לטיסות מתוכננת לסוף ינואר."
+      ],
+      "url": "https://www.geekwire.com/2026/blue-origin-raises-10b-in-its-first-outside-funding-round-with-amazon-among-the-investors/",
+      "image": "https://images-assets.nasa.gov/image/KSC-20251113-PH-BLU01_0008/KSC-20251113-PH-BLU01_0008~large.jpg",
+      "credit": "Blue Origin/NASA · New Glenn, נובמבר 2025",
+      "en": {
+        "title": "Blue Origin raises more than $10 billion in its first outside funding round",
+        "teaser": "Jeff Bezos's space company raised money from outside investors for the first time: more than $10 billion at a valuation of more than $140 billion. The investors include Amazon, Nvidia and OpenAI. The money is meant for flying New Glenn more often, for the TeraWave communications network and for data centers in orbit."
+      }
+    },
+    {
+      "cat": "גאופוליטיקה",
+      "il": false,
+      "date": "13.12",
+      "src": "SpacePolicyOnline",
+      "title": "קזחסטן, המדינה שבה נמצא קוסמודרום בייקונור, הצטרפה להסכמי ארטמיס",
+      "teaser": "קזחסטן חתמה במיאמי, בשולי פסגת ה-G20, על הסכמי ארטמיס של נאס״א והייתה למדינה ה-79 שחתומה עליהם ול-20 שהצטרפה השנה. קזחסטן מארחת את בייקונור, שרוסיה חוכרת מאז 1991, וחתומה מ-2024 גם על תחנת הירח שמובילות סין ורוסיה.",
+      "more": [
+        "לפי SpacePolicyOnline, קזחסטן היא אחת מארבע מדינות שחתומות גם על הסכמי ארטמיס וגם על תחנת המחקר הבינלאומית על הירח (ILRS), יחד עם סנגל, סרביה ותאילנד. השיחות על ההצטרפות התחילו ביולי, כשמנהל נאס״א ג׳ארד אייזקמן ביקר בבייקונור."
+      ],
+      "url": "https://spacepolicyonline.com/news/kazakhstan-joins-the-artemis-accords/",
+      "image": "https://images-assets.nasa.gov/image/NHQ202511270068/NHQ202511270068~large.jpg",
+      "credit": "NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025",
+      "en": {
+        "title": "Kazakhstan, home of the Baikonur Cosmodrome, joins the Artemis Accords",
+        "teaser": "Kazakhstan signed NASA's Artemis Accords in Miami, on the sidelines of the G20 summit, becoming the 79th signatory and the 20th to join this year. Kazakhstan hosts Baikonur, which Russia has leased since 1991, and since 2024 it has also been signed up to the lunar station led by China and Russia."
+      }
+    }
+  ],
+  "launches": [
+    {
+      "id": "3cdb9dee-b5cb-406c-bbd1-06a219930fb7",
+      "net": "2026-12-23T20:02:00Z",
+      "status": "Go",
+      "title": "פאלקון 9 עם 27 לווייני Starlink",
+      "text": "שיגור נוסף להרחבת רשת האינטרנט הלוויינית של SpaceX, מחוף קליפורניה.",
+      "meta": "פאלקון 9 · SpaceX · ונדנברג, קליפורניה",
+      "url": "https://www.spacelaunchschedule.com/"
+    },
+    {
+      "id": "0825dab9-0f0f-4855-818e-3e88038d5799",
+      "net": "2026-12-28T01:48:00Z",
+      "status": "Go",
+      "title": "פאלקון 9 עם משימת USSF-494 של חיל החלל האמריקאי",
+      "text": "משימה מסווגת. לפי לוח השיגורים היא נושאת לווייני Starshield לרשת התקשורת הצבאית.",
+      "meta": "פאלקון 9 · SpaceX · ונדנברג, קליפורניה",
+      "url": "https://www.spacelaunchschedule.com/"
+    },
+    {
+      "id": "56ca6058-7ccc-4ec0-b1b0-fb49f3bfee49",
+      "net": "2027-01-03T08:50:00Z",
+      "status": "TBC",
+      "title": "פאלקון 9 עם לווייני ביון של ה-NRO",
+      "text": "הקבוצה ה-17 של קונסטלציית המודיעין האמריקאית שבונות SpaceX ונורתרופ גראמן.",
+      "meta": "פאלקון 9 · SpaceX · ונדנברג, קליפורניה",
+      "url": "https://www.spacelaunchschedule.com/"
+    },
+    {
+      "id": "21561fba-dc41-41b3-9d18-e13339fc3396",
+      "net": "2027-01-10T23:00:00Z",
+      "status": "Go",
+      "title": "H3 עם לוויין תצפית אופטי של יפן",
+      "text": "לוויין ממשלתי יפני לצורכי ביטחון ולמעקב אחרי אסונות טבע.",
+      "meta": "H3-30 · מיצובישי · טנגשימה, יפן",
+      "url": "https://www.spacelaunchschedule.com/"
+    },
+    {
+      "id": "07e945c1-2ec6-4d29-a500-1afbe920440f",
+      "net": "2027-01-19T19:35:00Z",
+      "status": "TBC",
+      "title": "סטארליינר 1: טיסת מטען לתחנת החלל",
+      "text": "טיסה לא מאוישת של החללית של בואינג, שנועדה לבדוק את השדרוגים במערכות שלה.",
+      "meta": "אטלס V · ULA · קייפ קנוורל, פלורידה",
+      "url": "https://www.spacelaunchschedule.com/"
+    }
+  ],
+  "opps": [
+    {
+      "chip": "מענק",
+      "deadline": "הגשה עד 24.12",
+      "title": "סבסוד ניסויים בחלל לחברות ישראליות (XS2Space)",
+      "text": "רשות החדשנות וסוכנות החלל הישראלית מסבסדות 35 אחוזים לפחות מעלות השיגור של מטען ניסוי, לעד 15 חברות. מתאים לתאגידים תעשייתיים ישראליים עם מטען ברמת בשלות TRL 4 ומעלה. ההגשה עד 24.12 בשעה 12:00 דרך אתר רשות החדשנות.",
+      "url": "https://innovationisrael.org.il/kol_kore/vouchers-xs2space-rd-labs/",
+      "cta": "לפרטים והגשה",
+      "en": {
+        "title": "Subsidy for in-space experiments by Israeli companies (XS2Space)"
+      }
+    }
+  ],
+  "oppsExtra": [
+    {
+      "chip": "מענק",
+      "title": "עד 1.5 מיליון דולר למו״פ משותף עם חברה אמריקאית מקרן BIRD",
+      "meta": "תקציר עד 18.5.2027 · הקרן מממנת עד מחצית מתקציב הפרויקט · הצעה מלאה עד 14.7.2027",
+      "url": "https://www.birdf.com/bird_programs/bird-general-program/",
+      "en": {
+        "title": "BIRD Foundation: up to $1.5 million for joint R&D with a US company"
+      }
+    },
+    {
+      "chip": "האצה",
+      "title": "ASTRA: תוכנית ההאצה של התעשייה האווירית ו-Starburst לחלל ולהגנה",
+      "meta": "הגשה מתגלגלת, בלי מועד סגירה · שבעה חודשים · גישה למהנדסים ולמקבלי החלטות בתעשייה האווירית",
+      "url": "https://starburst.aero/astra/apply-now/",
+      "en": {
+        "title": "ASTRA: the IAI and Starburst accelerator for space and defense"
+      }
+    },
+    {
+      "chip": "האצה",
+      "title": "EXPAND של Creation Space: השקעה של 300 אלף דולר לסטארט-אפים בשלב מוקדם",
+      "meta": "בלי מועד נקוב · בשיתוף NVIDIA · לחברות בשלב טרום סיד עד סיד עם אב טיפוס · בוטקאמפ במצפה רמון",
+      "url": "https://www.creation-space.com/expand/",
+      "en": {
+        "title": "EXPAND by Creation Space: a $300,000 investment for early-stage startups"
+      }
+    }
+  ],
+  "events": [
+    {
+      "when": "12–14.1.2027",
+      "title": "SpaceCom 2027",
+      "place": "אורלנדו, פלורידה",
+      "note": "כנס החלל המסחרי שנערך בשיתוף נאס״א",
+      "url": "https://commercialspaceweek.com/spacecom",
+      "en": {
+        "title": "SpaceCom 2027",
+        "place": "Orlando, Florida"
+      }
+    },
+    {
+      "when": "24–28.1.2027",
+      "title": "שבוע החלל הישראלי 2027",
+      "place": "ישראל",
+      "note": "סוכנות החלל הישראלית",
+      "url": "https://www.space.gov.il/kolkore/134975",
+      "en": {
+        "title": "Israel Space Week 2027",
+        "place": "Israel"
+      }
+    },
+    {
+      "when": "26–27.1.2027",
+      "title": "הכנס האירופי לחלל",
+      "place": "בריסל",
+      "note": "כנס הדגל של מדיניות החלל האירופית",
+      "url": "https://spaceconference.eu/",
+      "en": {
+        "title": "European Space Conference",
+        "place": "Brussels"
+      }
+    },
+    {
+      "when": "9–11.2.2027",
+      "title": "SmallSat Symposium 2027",
+      "place": "מאונטיין ויו, קליפורניה",
+      "note": "לוויינים קטנים ושווקי חלל מסחריים",
+      "url": "https://smallsatshow.com/",
+      "en": {
+        "title": "SmallSat Symposium 2027",
+        "place": "Mountain View, California"
+      }
+    },
+    {
+      "when": "24–25.2.2027",
+      "title": "Space-Comm Expo Europe 2027",
+      "place": "לונדון",
+      "note": "תערוכת החלל הבריטית לקניינים ממשלתיים, ביטחוניים ומסחריים",
+      "url": "https://www.space-comm.co.uk/",
+      "en": {
+        "title": "Space-Comm Expo Europe 2027",
+        "place": "London"
+      }
+    },
+    {
+      "when": "8–11.3.2027",
+      "title": "SATELLITE 2027",
+      "place": "וושינגטון",
+      "note": "תערוכת הלוויינים המסחרית הגדולה בעולם",
+      "url": "https://www.satshow.com/",
+      "en": {
+        "title": "SATELLITE 2027",
+        "place": "Washington"
+      }
+    },
+    {
+      "when": "31.3–1.4.2027",
+      "title": "Paris Space Week 2027",
+      "place": "פריז",
+      "note": "תערוכת עסקים ופגישות לתעשיית החלל",
+      "url": "https://www.paris-space-week.com/",
+      "en": {
+        "title": "Paris Space Week 2027",
+        "place": "Paris"
+      }
+    },
+    {
+      "when": "12–15.4.2027",
+      "title": "Space Symposium 2027",
+      "place": "קולורדו ספרינגס",
+      "note": "כנס החלל הגדול בעולם",
+      "url": "https://www.spacesymposium.org/",
+      "en": {
+        "title": "Space Symposium 2027",
+        "place": "Colorado Springs"
+      }
+    }
+  ],
+  "en": {
+    "מענק": "Grant",
+    "האצה": "Accelerator"
+  }
+}
