@@ -19,7 +19,7 @@ window.wallGuests = (() => {
     in: { he: 'הודו', en: 'India', lang: 'en', fromHe: 'משלחת מהודו', fromEn: 'Delegation of India', toHe: 'למשלחת מהודו' },
   };
   /** Visits known ahead: the country and its days (Israel time, both included). */
-  const VISITS = [{ code: 'in', from: '2026-12-20', to: '2026-12-21' }];
+  const VISITS = [{ code: 'in', from: '2026-12-20', to: '2026-12-21' }, { code: 'in', from: '2026-12-23', to: '2026-12-23' }];
   // The marker is kept under a name of its own too: the remote is told a decoration's name, not its page.
   const html = (code) => `<div data-guest="${code}"></div>`;
   const OFF_NAME = 'קבלת הפנים למשלחת · כבויה', nameOf = (code) => (COUNTRIES[code] ? 'קבלת פנים · ' + COUNTRIES[code].fromHe : OFF_NAME);
