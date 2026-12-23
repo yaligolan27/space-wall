@@ -61,6 +61,12 @@ for (const issue of issues) {
   check(`${tag}: categories the wall knows`, all.every((n: any) => CATS.includes(n.cat)));
 }
 
+// Six stories get a screen of their own, the rest are headlines; the wall still gets a sentence and a picture for each.
+for (const issue of issues) {
+  const html = renderIssue(issue), n = issue.news.length;
+  check(`issue ${issue.date}: a screen for each of the first six stories`, (html.match(/class="(?:lead-)?card scene story"/g) || []).length === Math.min(6, n + 1) && (html.match(/class="card brief"/g) || []).length === Math.max(0, n - 5));
+}
+
 // The archive lists every issue and the newest one wins, the legacy pages included.
 const list = [...LEGACY.filter((l: any) => !issues.some((i) => i.date === l.date)), ...issues];
 const newest = list.map((i: any) => i.date).sort().pop();
@@ -79,6 +85,15 @@ if (issues.length) {
   check('catches HTML in the text', broken((x) => { x.lead.title = 'כותרת <b>מודגשת</b> לבדיקה'; }).length > 0);
   check('catches a range the wall cannot shorten', broken((x) => { x.range = 'השבוע האחרון של השנה'; }).length > 0);
   check('catches a date that does not match the file', validateIssue(JSON.parse(base), '2020-01-01').length > 0);
+  check('catches a long title', broken((x) => { x.news[0].title = 'כותרת ארוכה מאוד '.repeat(5).trim(); }).length > 0);
+  check('catches a long text', broken((x) => { x.news[0].teaser = 'משפט ארוך מדי לידיעה אחת. '.repeat(6).trim(); }).length > 0);
+  check('catches paragraphs under a story', broken((x) => { x.lead.more = ['עוד פסקה שלמה של טקסט שאף אחד לא יקרא.']; }).length > 0);
+  check('catches a story without a place', broken((x) => { delete x.news[0].place; }).length > 0);
+  check('catches a place off the map', broken((x) => { x.news[0].place = { name: 'ישראל', lon: 31.6, lat: 134.9 }; }).length > 0);
+  check('a story from orbit needs only a name', broken((x) => { x.news[0].place = { name: 'מסלול' }; }).length === 0);
+  check('catches an unknown effect', broken((x) => { x.lead.fx = 'fireworks'; }).length > 0);
+  check('catches too many stories', broken((x) => { x.news = Array.from({ length: 9 }, (_, i) => ({ ...x.news[0], title: `ידיעה ישראלית מספר ${i}`, url: `https://example.com/${i}` })); }).length > 0);
+  check('catches an Israeli story after the world', broken((x) => { x.news.push(x.news.shift()); }).length > 0);
   check('catches a duplicated story', broken((x) => { x.news[1].url = x.news[0].url; }).length > 0);
 }
 
