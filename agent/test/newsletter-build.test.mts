@@ -68,6 +68,11 @@ for (const issue of issues) {
   const count = (re: RegExp) => (html.match(re) || []).length;
   check(`issue ${issue.date}: a screen for each story, a row for each brief`, count(/class="(?:lead-)?card scene story[ "]/g) === all.length - briefs && count(/class="card brief[ "]/g) === briefs, `${all.length - briefs} + ${briefs}`);
   check(`issue ${issue.date}: a picture on the wall for every story`, all.every((n: any) => /^https:\/\//.test(wallPicture(n) || '')), all.filter((n: any) => !wallPicture(n)).map((n: any) => n.title.slice(0, 30)).join('; '));
+  if (issue.date >= '2026-12-23') {
+    check(`issue ${issue.date}: the article's own picture on every story, with its credit`, all.every((n: any) => n.image && html.includes(n.credit.replace(/&/g, '&amp;').split(',')[0])), all.filter((n: any) => !n.image).map((n: any) => n.title.slice(0, 30)).join('; '));
+    check(`issue ${issue.date}: figures or a quote on every story's screen`, count(/class="(?:facts|quote) glance"/g) === all.length - briefs);
+    check(`issue ${issue.date}: every quote is on the page`, all.every((n: any) => !n.deep?.quote || html.includes(`<q>${n.deep.quote.text.replace(/"/g, '&quot;')}</q>`)));
+  }
   check(`issue ${issue.date}: the depth of a story opens on a tap`, count(/<details class="deep"/g) === all.filter((n: any) => n.deep).length);
 }
 
@@ -95,6 +100,11 @@ if (issues.length) {
   check('catches a story without its depth', broken((x) => { delete x.news[0].deep; }).length > 0);
   check('catches depth that runs on', broken((x) => { x.lead.deep.points[0].text = 'משפט ארוך מדי להרחבה אחת. '.repeat(12).trim(); }).length > 0);
   check('catches depth with one point', broken((x) => { x.lead.deep.points.length = 1; }).length > 0);
+  check('catches a story without its picture', broken((x) => { delete x.news[2].image; }).length > 0);
+  check('catches a picture without its credit', broken((x) => { delete x.news[2].credit; }).length > 0);
+  check('catches a quote without its speaker', broken((x) => { x.lead.deep.quote = { text: 'משפט שמישהו אמר השבוע' }; }).length > 0);
+  check('catches quote marks around a quote', broken((x) => { x.lead.deep.quote = { text: '״משפט שמישהו אמר״', by: 'מישהו' }; }).length > 0);
+  check('catches a screen with neither figures nor a quote', broken((x) => { delete x.lead.deep.facts; delete x.lead.deep.quote; }).length > 0);
   check('catches an issue without its numbers', broken((x) => { delete x.numbers; }).length > 0);
   check('catches a number that is not a number', broken((x) => { x.numbers[0].n = 'הרבה'; }).length > 0);
   check('catches a story without a place', broken((x) => { delete x.news[0].place; }).length > 0);

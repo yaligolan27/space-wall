@@ -35,18 +35,19 @@ The server is not touched by any of this. The issue page keeps the markup `lib/n
   Forum, with a date and a link from the Forum itself. If none is verified, leave `forum` out.
 - **Every Hebrew text the wall shows needs English** (`en`), because the wall also runs in English for guests. The
   test fails when one is missing.
-- **A picture shows the thing itself, or there is no picture.** The owner disliked the archive pictures of earlier
-  issues. So `image` is only for a picture of this very event or object (this booster, this satellite, this crew), taken
-  for it. Everything else has none: the globe tells the story with its place and its effect (`fx`), and the wall gets a
-  still of the same scene from `app/rakia-weekly/assets/art/`. Most issues have one to three pictures.
-- **Pictures are links, not files.** A direct `https` address from an official or free source (NASA, ESA, SpaceX's own
-  press pictures, Wikimedia Commons, an agency's site), with its `credit`. The site build asks each picture of the newest
-  issue and drops one that does not answer. Never a picture from a news agency or a paper. When the sandbox blocks the
-  picture sites: WebFetch on
+- **Every story has the picture from its article**, briefs included. The owner asked for it. The picture that article runs
+  shows the story itself (this rocket, this satellite, the person who said it), so do not swap it for a general picture
+  of space: the owner disliked those. WebFetch on the article with "full URLs of the article's images, with credit and
+  what each shows" gives the address. When the article's picture belongs to a news agency (AP, Reuters, AFP, Getty) or the
+  site does not open, take the picture another outlet or the official source ran with the same story: what the armed
+  forces, NASA, ESA, an agency or the company itself hands out.
+- **Pictures are links, not files**, with a `credit` always: who made it, and in a few words what it shows when that is not
+  the event itself ("ISRO · הטיל Vikram-I על הכן", "Iridium · הדמיה"). About 1,200 pixels wide is enough, 600 is too
+  little. The site build asks each picture of the newest issue and drops one that is gone; when a picture does not load on
+  the phone, the globe tells the story alone, and the wall has a still of the scene from `app/rakia-weekly/assets/art/`.
+  For NASA pictures, WebFetch on
   `https://images-api.nasa.gov/search?q=<words>&media_type=image` gives each picture's description and photographer,
-  and `https://images-api.nasa.gov/asset/<nasa_id>` lists its sizes; use the `~large.jpg` one, with `https`. The
-  `credit` is shown under the story, so write who took it and what it shows
-  ("NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025"), above all when it is not a picture of the event itself.
+  and `https://images-api.nasa.gov/asset/<nasa_id>` lists its sizes; use the `~large.jpg` one, with `https`.
 - **No private information.** The repository and the page are public. Only what was published in the open.
 
 ## Writing an issue
@@ -73,9 +74,12 @@ an earlier version because it went on and on. A story on the screen is a title a
 most). Choose, do not collect. If a story would not make someone in the office stop, leave it out.
 
 **Deep, but only on a tap.** The next version came back as not deep enough and with too few stories. So each story has
-`deep`, which opens over the globe when the reader asks for it: two or three facts in figures, and two to four points of
-one or two sentences (what exactly happened, why it matters, what is still unknown, what comes next, what it means for
-Israel). It must say things the screen does not. The limits below are enforced, and the week should sit under them.
+`deep`, which opens over the globe when the reader asks for it: two or three facts in figures, a short `quote` when
+someone said it well, and two to four points of one or two sentences (what exactly happened, why it matters, what is still unknown, what comes next, what it means for
+Israel). It must say things the screen does not. The figures also stand on the
+story's own screen, and where there are fewer than two, the quote does: a story with a screen needs one or the other. A
+quote is a faithful translation of words the source prints in quote marks, with the speaker's name and role. Words that were
+said in Hebrew and reached us only in English are not translated back into a quote; tell them in a point. The limits below are enforced, and the week should sit under them.
 
 What goes in, most important first:
 
@@ -123,7 +127,7 @@ English (`en`): a real translation of the title and the teaser, natural English,
 | `range` | the days covered, exactly like `"13 עד 20 בדצמבר 2026"` or `"27 בדצמבר עד 3 בינואר 2027"` |
 | `intro` | the week in one sentence, 40 to 160 characters; shown in the archive and when the link is shared |
 | `lead` | a news item (below) |
-| `news[]` | 14 to 24: those with a screen, then the briefs, Israeli ones first in each part. `cat` (one of: חלל ביטחוני, גאופוליטיקה, SpaceX, מדיניות, החלל החדש, טכנולוגיות פורצות דרך, שיגורים, חקר החלל, מדע), `il` (true for an Israeli item), `date` ("20.12", "13–19.12"), `src`, `title` (up to 60 characters, about 35 is best), `teaser` (30 to 85 characters; the wall shows it too), `url`, `place: { "name", "lon", "lat" }` (east and north are positive; a name alone for a story from orbit), optional `fx` (`launch`, `swarm`, `strike`, `watch`, `track`, `jam`, `links`), optional `image` + `credit`, optional `brief: true` and `until` ("2026-12-24", briefs only), `deep: { "title", "facts": [{ "n": "100", "text": "…" }], "points": [{ "head": "המחיר", "text": "…" }] }` (`title` optional; up to three facts, `n` up to 8 characters, `text` up to 36; two to four points, `head` up to 22, `text` 30 to 210). No English is needed for `deep`: the wall does not show it. `en: { "title", "teaser" }` (and `en.src` when `src` is in Hebrew) |
+| `news[]` | 14 to 24: those with a screen, then the briefs, Israeli ones first in each part. `cat` (one of: חלל ביטחוני, גאופוליטיקה, SpaceX, מדיניות, החלל החדש, טכנולוגיות פורצות דרך, שיגורים, חקר החלל, מדע), `il` (true for an Israeli item), `date` ("20.12", "13–19.12"), `src`, `title` (up to 60 characters, about 35 is best), `teaser` (30 to 85 characters; the wall shows it too), `url`, `place: { "name", "lon", "lat" }` (east and north are positive; a name alone for a story from orbit), optional `fx` (`launch`, `swarm`, `strike`, `watch`, `track`, `jam`, `links`), `image` + `credit` (up to 80 characters), optional `brief: true` and `until` ("2026-12-24", briefs only), `deep: { "title", "facts": [{ "n": "100", "text": "…" }], "points": [{ "head": "המחיר", "text": "…" }] }` (`title` optional; up to three facts, `n` up to 8 characters, `text` up to 36; optional `quote: { "text", "by" }`, 8 to 110 characters without quote marks around it, `by` up to 48; two to four points, `head` up to 22, `text` 30 to 210). No English is needed for `deep`: the wall does not show it. `en: { "title", "teaser" }` (and `en.src` when `src` is in Hebrew) |
 | `numbers[]` | 3 or 4. `n` (digits, up to 3), `text` (8 to 64 characters), `url` |
 | `launches[]` | up to 5. `id` (Launch Library uuid), `net` (UTC, `2026-12-22T00:36:00Z`), `status` (Go, TBC, TBD, Hold, Success, Failure, Partial, In Flight), `title` ("לווייני ביון של ארה״ב"), `meta` (rocket and place: "פאלקון 9 · קליפורניה"), `pad: [lon, lat]` (the globe turns to it; Vandenberg is `[-120.6, 34.7]`, Cape Canaveral `[-80.6, 28.5]`, Starbase `[-97.16, 26.0]`), `url` |
 | `forum[]` | `when` ("שלישי-חמישי · 17–19.11" or with hours "יום שלישי · 13.10 · 09:30–15:00"), `title`, `place`, optional `text` (one sentence), `url`, `en: { "title", "place" }` |
@@ -136,7 +140,11 @@ English (`en`): a real translation of the title and the teaser, natural English,
 One screen at a time, over a living Earth. The globe is drawn on the reader's phone (`app/rakia-weekly/assets/earth.js`,
 WebGL, no library): real day and night at this moment, city lights, clouds, aurora. `issue.js` flies it: swipe, and it
 turns to where the next story happened and plays that story (`fx`): a satellite's beam follows an aircraft, interference
-spreads over Japan, a rocket climbs. A story with a picture of its own opens it out of that point instead. A tap opens
+spreads over Japan, a rocket climbs. After about three seconds (`HOLD`) the picture from the article opens out of that point
+like a curtain of light, comes out of the Forum's colours into its own, and paints the whole screen: sharp above, a soft dark
+wash of its colours under the text. The globe shrinks into the circle beside the headline and goes on playing there. Until then
+the picture waits in that circle, and a tap on it, or on the picture, swaps the two. The owner loves the animation, so a
+picture never replaces it, only follows it. The same happens above the sheet of a brief. A tap on "לעומק" opens
 the depth in a sheet over the globe, with the next story and a share button for this one (`#s3` in the address opens it).
 "השבוע בדקה" plays the stories by itself. In the middle, the week's numbers; after the stories, the shelves of headlines,
 the nearest launch with a countdown, the nearest dates, and the sources. The button at the top left lists the whole issue.

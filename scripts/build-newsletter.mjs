@@ -29,6 +29,8 @@ export const CATS = ['חלל ביטחוני', 'גאופוליטיקה', 'SpaceX'
 export const FX = ['swarm', 'launch', 'strike', 'watch', 'track', 'jam', 'links'];
 /** Issues from this day on carry a layer of depth under every story. */
 const DEEP_SINCE = '2026-12-23';
+/** Issues from this day on carry a picture from the article on every story. */
+const PICTURES_SINCE = '2026-12-23';
 /** The headline screens, by category. */
 const SHELVES = [['ביטחון ומדיניות', ['חלל ביטחוני', 'גאופוליטיקה', 'מדיניות']], ['תעשייה ושיגורים', ['SpaceX', 'החלל החדש', 'שיגורים']], ['מדע וטכנולוגיה', ['טכנולוגיות פורצות דרך', 'חקר החלל', 'מדע']]];
 const STATUSES = ['Go', 'TBC', 'TBD', 'Hold', 'Success', 'Failure', 'Partial', 'In Flight'];
@@ -107,7 +109,8 @@ export function validateIssue(issue, name = '') {
     if (n.until != null && !realDate(n.until)) bad(`${w}.until: היום האחרון שהידיעה נכונה, YYYY-MM-DD`);
     if (n.until != null && !n.brief) bad(`${w}.until: רק לכותרת (brief)`);
     url(n.url, `${w}.url`);
-    if (n.image != null && n.image !== '') { url(n.image, `${w}.image`); opt(n.credit, `${w}.credit`, 2, 80); }
+    if (n.image != null && n.image !== '') { url(n.image, `${w}.image`); opt(n.credit, `${w}.credit`, 2, 80); if (!n.credit && issue.date >= PICTURES_SINCE) bad(`${w}.credit: חסר הקרדיט של התמונה`); }
+    else if (issue.date >= PICTURES_SINCE) bad(`${w}.image: חסרה תמונה מהכתבה`);
     if (!n.place || typeof n.place !== 'object') bad(`${w}.place: חסר המקום שאליו כדור הארץ מסתובב: {name, lon, lat}, או רק name לסיפור מהמסלול`);
     else { str(n.place.name, `${w}.place.name`, 2, 26); if (n.place.lon != null || n.place.lat != null) point([n.place.lon, n.place.lat], `${w}.place`); }
     if (n.fx != null && !FX.includes(n.fx)) bad(`${w}.fx: אחד מ-${FX.join(', ')}, או בלי`);
@@ -121,6 +124,8 @@ export function validateIssue(issue, name = '') {
     const facts = arr(n.deep.facts), pts = arr(n.deep.points);
     if (facts.length > 3) bad(`${w}.deep.facts: עד 3 מספרים`);
     facts.forEach((f, k) => { str(f?.n, `${w}.deep.facts[${k}].n`, 1, 8); str(f?.text, `${w}.deep.facts[${k}].text`, 2, 36); });
+    if (n.deep.quote != null) { str(n.deep.quote.text, `${w}.deep.quote.text`, 8, 110); str(n.deep.quote.by, `${w}.deep.quote.by`, 3, 48); if (/^["״“]|["״”]$/.test(n.deep.quote.text || '')) bad(`${w}.deep.quote.text: בלי מרכאות מסביב, הדף מוסיף אותן`); }
+    if (deep && !n.brief && issue.date >= PICTURES_SINCE && facts.length < 2 && !n.deep.quote) bad(`${w}.deep: למסך צריך שני מספרים לפחות (facts) או ציטוט (quote)`);
     if (pts.length < 2 || pts.length > 4) bad(`${w}.deep.points: 2 עד 4 נקודות (יש ${pts.length})`);
     pts.forEach((p, k) => { str(p?.head, `${w}.deep.points[${k}].head`, 2, 22); str(p?.text, `${w}.deep.points[${k}].text`, 30, 210); });
   });
@@ -182,7 +187,7 @@ export function loadIssues(dir = ISSUES_DIR) {
 
 // ---- the pages -------------------------------------------------------------------------------------------
 // The issue is a flight around a living Earth (assets/earth.js draws it, assets/issue.js flies it): one screen a story,
-// the globe turns to where it happened and the picture opens out of that point. Everything speaks the Israel Space
+// the globe turns to where it happened, tells the story, and the article's picture opens out of that point. Everything speaks the Israel Space
 // Forum's language: black and off-white, Almoni with Space Grotesk numerals, one blue-to-green light, and the logo's
 // shooting star, which leads from story to story. Without scripts it is a plain page of pictures and sentences.
 const A = '../assets';
@@ -229,7 +234,7 @@ const link = (u) => `href="${esc(u)}" target="_blank" rel="noopener"`;
 const where = (n) => (n.place && n.place.lat != null ? ` data-at="${n.place.lon},${n.place.lat}"` : '') + (n.fx ? ` data-fx="${n.fx}"` : '');
 const place = (n) => `<div class="place"><span>${esc(n.place?.name || (n.il ? 'ישראל' : ''))}</span><i class="orb"></i></div>`;
 /** Date and source. The span closes its row: lib/newsletter.ts reads it there. */
-const from = (n) => `<div class="from">${n.image && n.credit ? `<span class="shot">צילום: ${tx(n.credit)}</span>` : ''}<span class="src">${tx(n.date)} · <a ${link(n.url)}>${esc(n.src)}</a></span></div>`;
+const from = (n) => `<div class="from">${n.image && n.credit ? `<span class="shot">תמונה: ${tx(n.credit)}</span>` : ''}<span class="src">${tx(n.date)} · <a ${link(n.url)}>${esc(n.src)}</a></span></div>`;
 
 /** What the wall shows with a story: its picture, or else our own globe, drawn over that part of the world (assets/art). */
 const REGIONS = { israel: [35, 31.5], gulf: [47, 25], europe: [10, 49], russia: [55, 57], china: [108, 34], india: [79, 18], japan: [137, 36], usa: [-90, 36], pacific: [170, -36] };
@@ -242,34 +247,41 @@ export function wallPicture(n) {
   return f ? `${SITE}/assets/art/${f}.jpg` : null;
 }
 const picture = (n, cls, hidden) => { const u = wallPicture(n); return u || !hidden ? `<span${hidden ? ' hidden' : ''} class="${cls}"${u ? ` style="background-image:url('${cssUrl(u)}')"` : ''}></span>` : ''; };
-/** A story's own picture opens on its screen. Without one the globe tells the story, and only the wall gets a picture. */
+/** The drawn scene, which stands in for the globe when there is no WebGL and the picture does not load. */
+const still = (n) => { const u = wallPicture({ ...n, image: null }); return u ? ` data-still="${cssUrl(u)}"` : ''; };
+/** The article's picture opens on the story's screen after the globe told it. Without one the globe tells it alone, and only the wall gets a picture. */
 const pic = (n, cls) => (n.image ? `<div class="pic">${picture(n, cls)}</div>` : picture(n, cls, true));
 
+const factList = (l, cls) => `
+      <ul class="${cls}">${l.map((f) => `<li><b>${tx(f.n)}</b> ${tx(f.text)}</li>`).join('')}</ul>`;
+const quoted = (q, cls) => `
+      <blockquote class="${cls}"><q>${tx(q.text)}</q> <cite>${tx(q.by)}</cite></blockquote>`;
+/** What a story's screen says beyond its sentence: the numbers, or else the quote. */
+const glance = (n) => { const f = arr(n.deep?.facts), q = n.deep?.quote; return f.length > 1 ? factList(f, 'facts glance') : q ? quoted(q, 'quote glance') : ''; };
 /** The depth under a story. issue.js opens it as a sheet over the globe; without scripts it unfolds in place. */
 const deepOf = (n, title = 'לעומק') => { const d = n.deep; return !d ? '' : `
-    <details class="deep"><summary>${esc(d.title || title)}</summary><div class="deep-in">${arr(d.facts).length ? `
-      <ul class="facts">${arr(d.facts).map((f) => `<li><b>${tx(f.n)}</b> ${tx(f.text)}</li>`).join('')}</ul>` : ''}
+    <details class="deep"><summary>${esc(d.title || title)}</summary><div class="deep-in">${arr(d.facts).length ? factList(d.facts, 'facts') : ''}${d.quote ? quoted(d.quote, 'quote') : ''}
       <dl>${arr(d.points).map((p) => `<div><dt>${tx(p.head)}</dt><dd>${tx(p.text)}</dd></div>`).join('')}</dl>
     </div></details>`; };
 
 /** The lead. For the parser its first link is the story's, its first "<p" the sentence, and "hidden" comes before class. */
-const leadCard = (n) => `<article class="lead-card scene story${n.image ? '' : ' bare'}" id="s0" data-view="story"${where(n)}>
+const leadCard = (n) => `<article class="lead-card scene story${n.image ? '' : ' bare'}" id="s0" data-view="story"${where(n)}${still(n)}>
   ${pic(n, 'lead-img')}
   <div class="tx">
     ${place(n)}
     <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
-    <p>${tx(n.teaser)}</p>${deepOf(n, 'מה זה אומר')}
+    <p>${tx(n.teaser)}</p>${glance(n)}${deepOf(n, 'מה זה אומר')}
     <span hidden class="chip-inv">${n.il ? 'ישראל' : 'בינ״ל'}</span><span hidden class="chip-line">${esc(n.cat)}</span>
     ${from(n)}
   </div>
 </article>`;
 const card = (n) => `
-  <article class="card scene story${n.image ? '' : ' bare'}" id="${n.id}" data-view="story" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}"${where(n)}>
+  <article class="card scene story${n.image ? '' : ' bare'}" id="${n.id}" data-view="story" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}"${where(n)}${still(n)}>
     ${pic(n, 'card-img')}
     <div class="tx">
       ${place(n)}
       <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
-      <p class="teaser">${tx(n.teaser)}</p>${deepOf(n)}
+      <p class="teaser">${tx(n.teaser)}</p>${glance(n)}${deepOf(n)}
       ${from(n)}
     </div>
   </article>`;
@@ -278,7 +290,7 @@ const brief = (n) => `
       <article class="card brief" id="${n.id}" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}"${where(n)}${n.until ? ` data-until="${n.until}"` : ''}>
         <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
         <p class="teaser">${tx(n.teaser)}</p>${picture(n, 'card-img', true)}${deepOf(n)}
-        <div class="from"><span class="src">${tx(n.date)} · <a ${link(n.url)}>${esc(n.src)}</a></span></div>
+        ${from(n)}
         <span hidden class="at">${esc(n.place?.name || '')}</span>
       </article>`;
 /** The week in numbers. A number that belongs to a story opens that story's depth. */
@@ -415,8 +427,9 @@ ${foot}
 `;
 }
 
-const renderHome = (date) => `<!DOCTYPE html>
+const renderHome = ({ date, intro }) => `<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><title>השבוע בחלל</title>
+<meta property="og:title" content="השבוע בחלל"><meta property="og:description" content="${esc(intro)}"><meta property="og:image" content="${SITE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${SITE}/"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0; url=${date}/"></head>
 <body><a href="${date}/">לגיליון האחרון</a></body></html>
 `;
@@ -431,13 +444,14 @@ export function englishOf(issue) {
   return out;
 }
 
-/** HEAD-checks a picture; false when it does not answer as an image (so the page never shows a broken one). */
+/** Asks for a picture; false when it is gone or is not an image. A site that only turns the build server away still serves
+ *  readers, so that picture stays: the page itself falls back to the globe when a picture does not load. */
 async function pictureOk(u) {
   try {
     const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
     const res = await fetch(u, { method: 'GET', headers: { range: 'bytes=0-2047', 'user-agent': 'space-wall-newsletter/1.0 (site build)' }, signal: ctrl.signal });
     clearTimeout(t);
-    return res.ok && /^image\//.test(res.headers.get('content-type') || '');
+    return res.ok ? /^image\//.test(res.headers.get('content-type') || '') : [401, 403, 405, 429, 503].includes(res.status);
   } catch { return false; }
 }
 
@@ -460,7 +474,7 @@ export async function buildNewsletter(out, { verifyPictures = false } = {}) {
   if (all.length) {
     mkdirSync(join(dir, 'archive'), { recursive: true });
     writeFileSync(join(dir, 'archive', 'index.html'), renderArchive(all));
-    writeFileSync(join(dir, 'index.html'), renderHome(all[all.length - 1].date));
+    writeFileSync(join(dir, 'index.html'), renderHome(all[all.length - 1]));
   }
   // The wall's English dictionary: the shipped one plus the two newest issues (the wall shows only the newest; the
   // one before it covers the morning between publishing and the server's import).

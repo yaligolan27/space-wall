@@ -1,7 +1,8 @@
 // Flies the newsletter (pages built by scripts/build-newsletter.mjs): one screen at a time, the globe (earth.js) turns to
-// where the story happened, the star lands there and the story's picture opens out of that point, while the globe waits
-// small beside the headline; a story without a picture is told on the globe itself (FX). Also the "week in a minute"
-// button, the list of all stories, the sheet with a story's depth, the launch countdown with live times, and the calendar.
+// where the story happened, the star lands there and the globe tells the story (FX). Then the picture from the article opens
+// out of that point and floods the whole screen, while the globe goes on playing in the small circle beside the headline.
+// A tap swaps the two. Also the "week in a minute" button, the list of all stories, the sheet with a story's depth, the
+// launch countdown with live times, and the calendar.
 // Without WebGL the pictures simply cross-fade; with reduced motion nothing flies.
 (function () {
   var $ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
@@ -12,12 +13,16 @@
   var step = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, out = function (t) { return 1 - Math.pow(1 - t, 3); };
   var vec = function (lon, lat, r) { r = r || 1; var c = Math.cos(lat * RAD); return [r * c * Math.sin(lon * RAD), r * Math.sin(lat * RAD), r * c * Math.cos(lon * RAD)]; };
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   var point = function (el) { var a = el && el.getAttribute('data-at'); return a ? a.split(',').map(Number) : null; };
 
   // ---- the scenes ----
   var scenes = $('.scene').map(function (el) {
     var img = el.querySelector('.pic span'), m = img && /url\(["']?([^"')]+)/.exec(img.getAttribute('style') || '');
     return { el: el, tx: el.querySelector('.tx'), view: el.getAttribute('data-view'), at: point(el), fx: el.getAttribute('data-fx'), pic: m ? el.querySelector('.pic') : null, src: m && m[1], ready: false, orb: el.querySelector('.orb') };
+  });
+  scenes.forEach(function (s) {   // the small circle: the picture waits in it while the globe tells the story, and then the globe does
+    if (!s.src || !s.orb) return; var b = s.swap = make('button', 'swap'); b.type = 'button'; b.setAttribute('aria-label', 'להחליף בין התמונה לאנימציה'); s.orb.appendChild(b); b.addEventListener('click', function () { swap(); });
   });
   var focus = null;   // the story open in the sheet, which the globe then shows
   var active = 0, pos = 0, W = 1, H = 1, phone = true;
@@ -26,12 +31,28 @@
     var words = a.textContent.split(' '); a.textContent = '';
     words.forEach(function (w, i) { var s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; a.appendChild(s); if (i < words.length - 1) a.appendChild(document.createTextNode(' ')); });
   });
+  /** Who is telling now: the headline open in the sheet, or the scene on the screen. Each has a picture of its own. */
+  var teller = function () { return focus && focus.tell || scenes[active]; };
   /** Only the pictures around the reader stay unpacked in memory, and the one still closing. */
-  var keepNear = function () { scenes.forEach(function (s, k) { if (s.pic) s.pic.classList.toggle('near', s.ready && (Math.abs(k - active) < 2 || k === shown)); }); };
+  var keepNear = function () { scenes.concat(extra).forEach(function (s, k) { if (s.pic) s.pic.classList.toggle('near', s.ready && (Math.abs(k - active) < 2 && k < scenes.length || s === shown || s === teller())); }); };
+  var extra = [], shown = null;   // extra: headlines whose picture was opened. shown: whose picture lies under the canvas
+  var raise = function (s) { if (shown && shown.pic) shown.pic.classList.remove('up', 'lit'); shown = s; if (s.pic) s.pic.classList.add('up'); keepNear(); };
+  /** The picture, and behind it the same picture as a wash of colour that covers the rest of the screen. */
+  var dress = function (s, ratio) {
+    if (!s.pic) { s.pic = make('div', 'pic strip'); s.pic.appendChild(make('span')).style.backgroundImage = 'url("' + s.src + '")'; reel.insertBefore(s.pic, reel.firstChild); extra.push(s); }
+    s.pic.insertBefore(make('i', 'wash'), s.pic.firstChild).style.backgroundImage = 'url("' + s.src + '")'; s.pic.appendChild(make('i', 'tint'));
+    s.pic.style.setProperty('--ratio', ratio); if (s.swap) s.swap.style.backgroundImage = 'url("' + s.src + '")';
+    s.ready = true; if (s === shown) s.pic.classList.add('up'); keepNear(); wake();
+  };
   /** A picture is fetched when its story is the next one, so the phone doesn't load the whole issue at once. */
   var fetchPic = function (s) {
     if (!s || !s.src || s.asked) return; s.asked = true;
-    var im = new Image(); im.onload = function () { s.ready = true; keepNear(); wake(); }; im.onerror = function () { s.pic = null; s.el.classList.add('bare'); if (live && cam && scenes[active] === s) flyTo(active, performance.now()); };   // the globe tells it instead
+    var im = new Image(); im.onload = function () { dress(s, im.naturalWidth / im.naturalHeight || 1.5); };
+    im.onerror = function () {
+      var still = !live && !earth && s.pic && s.el.getAttribute('data-still');   // no globe either: the drawn scene stands in
+      if (still && still !== s.src) { s.src = still; s.asked = false; s.el.classList.add('bare'); s.pic.querySelector('span').style.backgroundImage = 'url("' + still + '")'; return fetchPic(s); }
+      s.pic = null; s.el.classList.add('bare'); if (live && cam && scenes[active] === s && !focus) flyTo(active, performance.now());   // the globe tells it alone
+    };
     im.src = s.src;
   };
 
@@ -43,7 +64,7 @@
     live = false; earth = null; canvas.style.display = 'none'; root.classList.add('flat');
     scenes.forEach(function (s) {   // the drawn still of the same story stands in for the globe
       var still = s.view === 'story' && !s.pic && s.el.querySelector('.card-img[hidden],.lead-img[hidden]'), m = still && /url\(["']?([^"')]+)/.exec(still.getAttribute('style') || ''); if (!m) return;
-      s.pic = document.createElement('div'); s.pic.className = 'pic'; still.hidden = false; s.pic.appendChild(still); s.el.insertBefore(s.pic, s.el.firstChild); s.src = m[1]; s.asked = false;
+      s.pic = document.createElement('div'); s.pic.className = 'pic'; still.hidden = false; s.pic.appendChild(still); s.el.insertBefore(s.pic, s.el.firstChild); s.src = m[1];
     });
     fetchPic(scenes[active]); fetchPic(scenes[active + 1]);
   };
@@ -86,6 +107,10 @@
     return { r: phone ? small : H * (v === 'end' ? .3 : .34), cx: phone ? W * .5 : W * .27, cy: phone ? 96 + Math.max(small, room * .5) : H * .5, lon: 35, lat: 16, roll: -14, scrim: [0, .3, .6, 0], spin: 1 };
   };
 
+  /** How long the globe tells a story, in seconds, before the picture opens. */
+  var HOLD = { launch: 3.4, swarm: 2.8, strike: 4, watch: 3.6, track: 3.2, jam: 3.2, links: 3 };
+  /** The reader asks for the other one: the picture, or the globe and what moves on it. */
+  var swap = function () { var s = teller(); if (!live || !s.pic || !s.ready) return; stop(); s.wish = open > 0 && s.wish !== 'globe' ? 'globe' : 'picture'; wake(); };
   var cam = null, fromCam = null, toCam = null, fly0 = 0, flyFor = 1, flown = 1, dist = 0, turn = 0, open = 0, pin = null, spin = [0, 0], push = 0;
   var mouth = [0, 0];   // where the picture opens
   var starFrom = null, starTo = null, t0 = performance.now(), born = 0, last = 0, clock = 0;
@@ -98,8 +123,10 @@
     dist = angle([fromCam.lon, fromCam.lat], [toCam.lon, toCam.lat]);
     fly0 = now; flyFor = calm || !cam ? 1 : 850 + 420 * Math.min(1.6, dist); flown = 0; turn = 0;
     if (toCam.words) s.el.style.setProperty('--w', toCam.words.toFixed(3));
-    starFrom = pin; starTo = (focus || s).at || null; pin = null; pulse = 0;
+    starFrom = pin; starTo = (focus || s).at || null; pin = null; pulse = 0; teller().wish = null;
   };
+  /** The camera moves without being seen, because an open picture covers it. */
+  var settle = function () { var dark = cam.scrim; toCam = camera(scenes[active]); toCam.lon = shortest(cam.lon, toCam.lon); cam = copy(toCam); cam.scrim = dark; mouth = [toCam.px || toCam.cx, toCam.py || toCam.cy]; };
   var copy = function (o) { var c = {}; for (var k in o) c[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return c; };
   var matrix = function (lon, lat, roll) {
     var ca = Math.cos(-lon * RAD), sa = Math.sin(-lon * RAD), cb = Math.cos(lat * RAD), sb = Math.sin(lat * RAD), cr = Math.cos(roll * RAD), sr = Math.sin(roll * RAD);
@@ -254,7 +281,7 @@
   var frame = function (now) {
     raf = 0; if (document.hidden) return;
     var real = clamp(now - last, 1, 400), dt = Math.min(60, real); last = now;
-    var s = scenes[active], gap = Math.abs(pos - active);
+    var s = scenes[active], T = teller(), gap = focus ? 0 : Math.abs(pos - active);
     if (playing) play(real);
     if (!earth || !live) { if (playing) wake(); return; }
     if (open === 1 && flown >= 1 && !calm && (skip = !skip)) { last -= dt; return wake(); }   // a picture at rest needs half the frames
@@ -272,19 +299,20 @@
     pulse = clamp(pulse + (pin && flown >= 1 ? dt / 900 : -dt / 200), 0, 1);
     if (toCam.spin) turn += dt * .004; spin[0] += push * dt; if (!held) { push *= Math.pow(.994, dt); if ((focus || s).at) { spin[0] *= Math.pow(.997, dt); spin[1] *= Math.pow(.997, dt); } }
 
-    // the picture: opens when the globe has arrived, closes with the finger as the page moves on
-    var gate = 1 - step(.05, .3, gap), want = s.pic && s.ready && (flown > .97) && shown === active ? gate : 0;
-    if (want > open) open = Math.min(want, open + dt / (calm ? 1 : 1150)); else open = Math.max(want, open - dt / (calm ? 1 : 300));
-    if (open <= .001 && shown !== active) { if (scenes[shown]) scenes[shown].el.classList.remove('shown'); shown = active; s.el.classList.add('shown'); keepNear(); }
-    if (open <= .001 && !focus) mouth = [toCam.px || W / 2, toCam.py || H / 2];
-    var big = clamp(open / .74, 0, 1), small = clamp((open - .74) / .26, 0, 1), front = small > 0, far = Math.hypot(Math.max(mouth[0], W - mouth[0]), Math.max(mouth[1], H - mouth[1])) * 1.12;
+    // the picture: opens after the globe told the story, closes with the finger as the page moves on
+    var gate = 1 - step(.05, .3, gap), ripe = flown >= 1 && T.wish !== 'globe' && (calm || open > 0 || T.wish === 'picture' || clock - began > (HOLD[(focus || s).fx] || 1.2) * (playing ? .8 : 1));
+    var want = T.pic && T.ready && ripe && shown === T ? gate : 0;
+    if (open <= .001) { if (shown !== T) raise(T); if (T.pic) T.pic.classList.toggle('lit', want > 0); if (!focus || !want) mouth = [toCam.px || toCam.cx, toCam.py || toCam.cy]; }
+    if (want > open) open = Math.min(want, open + dt / (calm ? 1 : 1500)); else if (want < open) { open = Math.max(want, open - dt / (calm ? 1 : T.wish === 'globe' && shown === T ? 1000 : 300)); if (open <= .001) began = clock; }
+    if (T.swap) T.swap.classList.toggle('off', open > .5);
+    var big = clamp(open / .76, 0, 1), small = clamp((open - .76) / .24, 0, 1), front = small > 0, far = Math.hypot(Math.max(mouth[0], W - mouth[0]), Math.max(mouth[1], H - mouth[1])) * 1.3;
 
     var g = { cx: cam.cx + mouse[0] * 14, cy: cam.cy + mouse[1] * 10, r: cam.r }, box = front && s.orb && s.orb.getBoundingClientRect();
-    if (box) { g = { cx: box.left + box.width / 2, cy: box.top + box.height / 2, r: box.width / 2 * (1 + 1.5 * Math.pow(1 - small, 2) * small) * out(small) }; }
+    if (front && focus) g.r = 0; else if (box) { g = { cx: box.left + box.width / 2, cy: box.top + box.height / 2, r: box.width / 2 * (1 + 1.5 * Math.pow(1 - small, 2) * small) * out(small) }; }
     var lon = cam.lon + turn + spin[0] - mouse[0] * 5, lat = clamp(cam.lat + spin[1], -80, 80), m = matrix(lon, lat, cam.roll);
 
     n = nv = 0;
-    var glow = front ? small : 1 - step(.0, .35, big), tiny = front;
+    var glow = front ? (focus ? 0 : small) : 1 - step(.0, .35, big), tiny = front;
     if (glow > 0) {
       if (s.view === 'open' && flown < 1 && flyFor > 2000 || s.view === 'open' && flown >= 1) {   // the star comes over the horizon and stops, as in the Forum's mark
         var a0 = phone ? .47 : .7, a1 = phone ? -.24 : -.44, fl = calm ? 1 : clamp((clock - .5) / 2.6, 0, 1), p = function (u) { var an = mix(a0, a1, u); return toWorld(m, 1.012 * Math.sin(an), 1.012 * Math.cos(an), .02); };
@@ -304,13 +332,13 @@
         else if (s.view === 'launch') FX.launch(clock, pulse * glow, tiny, pin);
       }
     }
-    var rim = front ? 0 : Math.min(1, big * 7) * (1 - step(.7, 1, big)), scr = cam.scrim.slice();
-    earth.draw({ t: clock + 20, m: m, cx: g.cx, cy: g.cy, r: g.r, sun: vec(sun[0], sun[1]), pin: pin ? vec(pin[0], pin[1]) : null, pulse: front || FX[(focus || s).fx] ? 0 : pulse, sky: s.view === 'open' && !(shown !== active) ? 0 : 1, front: front, aurora: s.view === 'open' ? 1.7 : 1, stars: 1,
-      drift: [cam.lon * 5 + mouse[0] * 20, pos * 60 - cam.lat * 3], iris: big > 0 ? [mouth[0], mouth[1], far * (big < 1 ? Math.pow(big, 1.7) : 4), rim] : [0, 0, 0, 0], scrim: scr, dots: dots, n: n, mesh: mesh, v: nv });
+    var rim = front ? 0 : Math.min(1, big * 7) * (1 - step(.7, 1, big)), scr = cam.scrim.slice(); scr[0] *= 1 - .7 * big;   // the wash of colour shows through the dark
+    earth.draw({ t: clock + 20, m: m, cx: g.cx, cy: g.cy, r: g.r, sun: vec(sun[0], sun[1]), pin: pin ? vec(pin[0], pin[1]) : null, pulse: front || FX[(focus || s).fx] ? 0 : pulse, sky: s.view === 'open' && shown === s ? 0 : 1, front: front, aurora: s.view === 'open' ? 1.7 : 1, stars: 1,
+      drift: [cam.lon * 5 + mouse[0] * 20, pos * 60 - cam.lat * 3], iris: big > 0 ? [mouth[0], mouth[1], far * (big < 1 ? Math.pow(big, 1.9) : 4), rim] : [0, 0, 0, 0], scrim: scr, dots: dots, n: n, mesh: mesh, v: nv });
     pace(dt);
     if (!calm || flown < 1 || open !== want || pulse < 1 && pin) wake();
   };
-  var raf = 0, shown = 0, wake = function () { if (!raf) raf = requestAnimationFrame(frame); };
+  var raf = 0, wake = function () { if (!raf) raf = requestAnimationFrame(frame); };
   document.addEventListener('visibilitychange', wake);
 
   // ---- moving through it ----
@@ -334,7 +362,7 @@
     scenes.forEach(function (s, k) { s.el.classList.toggle('on', k === i); }); active = i;
     keepNear(); fetchPic(scenes[i]); fetchPic(scenes[i + 1]); idle = 0;
     if (scenes[i].view === 'num') $('.num', scenes[i].el).forEach(tally);
-    if (!live) { scenes.forEach(function (s, k) { s.el.classList.toggle('shown', k === i); }); shown = i; }
+    if (!live) raise(scenes[i]);
     if (live && cam) flyTo(i, performance.now());
   };
   var to = function (i, now) { reel.scrollTo({ top: scenes[clamp(i, 0, scenes.length - 1)].el.offsetTop, behavior: calm || now ? 'instant' : 'smooth' }); };
@@ -350,7 +378,9 @@
 
   // a finger or a mouse sideways turns the globe
   var hold = null;
-  reel.addEventListener('pointerdown', function (e) { if (e.target.closest('a,button,summary')) return; hold = [e.clientX, e.clientY]; });
+  var tap = null;
+  reel.addEventListener('pointerdown', function (e) { tap = null; if (e.target.closest('a,button,summary')) return; hold = [e.clientX, e.clientY]; tap = [e.clientX, e.clientY, e.timeStamp]; });
+  reel.addEventListener('pointerup', function (e) { if (tap && e.timeStamp - tap[2] < 350 && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 8 && scenes[active].view === 'story') swap(); tap = null; });
   addEventListener('pointermove', function (e) {
     if (e.pointerType === 'mouse' && !calm) mouse = [mix(mouse[0], e.clientX / W * 2 - 1, .2), mix(mouse[1], e.clientY / H * 2 - 1, .2)];
     if (!hold || !cam) return; var dx = e.clientX - hold[0], dy = e.clientY - hold[1]; hold = [e.clientX, e.clientY]; held = true;
@@ -359,7 +389,7 @@
   ['pointerup', 'pointercancel'].forEach(function (x) { addEventListener(x, function () { hold = null; held = false; }); });
 
   // ---- the week in a minute ----
-  var playing = false, idle = 0, SECONDS = { open: 1.2, story: 6.4, num: 6 };   // the headlines are for reading, so it ends there
+  var playing = false, idle = 0, SECONDS = { open: 1.2, story: 7.8, num: 6 };   // the headlines are for reading, so it ends there
   var start = document.querySelector('.play'), run = document.querySelector('.run'), word = 'השבוע בדקה';
   var stop = function () { if (!playing) return; playing = false; root.classList.remove('playing'); run.setAttribute('aria-label', word); progress(pos); };
   var play = function (dt) {
@@ -375,13 +405,14 @@
   // ---- a story's depth: a sheet over the globe, which turns to the story and keeps playing above it ----
   var icon = { close: 'M5 5L19 19M19 5L5 19', share: 'M12 15V3M7.5 7L12 2.8L16.5 7M5 12V20.5H19V12' };
   var svg = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
-  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
   $('.brief[data-until]').forEach(function (el) { if (el.getAttribute('data-until') < today) el.remove(); });
   var modal = window.HTMLDialogElement && HTMLDialogElement.prototype.showModal;
   var stories = $('.story,.brief').filter(function (el) { return el.querySelector('.deep'); }).map(function (el) {
     var scene = el.closest('.scene'), a = el.querySelector('h3 a'), src = el.querySelector('.src a'), name = el.querySelector('.place span') || el.querySelector('.at');
-    return { el: el, scene: scenes.findIndex(function (s) { return s.el === scene; }), title: a.textContent, url: a.href, src: src ? src.textContent : '', place: name ? name.textContent : '', at: point(el), fx: el.getAttribute('data-fx') };
+    var own = el.classList.contains('brief') && /url\(["']?([^"')]+)/.exec((el.querySelector('.card-img') || el).getAttribute('style') || ''), i = scenes.findIndex(function (s) { return s.el === scene; });
+    var n = { el: el, scene: i, title: a.textContent, url: a.href, from: src ? src.textContent : '', place: name ? name.textContent : '', at: point(el), fx: el.getAttribute('data-fx'), src: own && !/\/assets\/art\//.test(own[1]) ? own[1] : null };
+    n.tell = el === scene ? scenes[i] : n; return n;
   });
   var dialog = function (cls, label) {
     var d = make('dialog', cls), x = make('button', 'x'); d.setAttribute('aria-label', label); x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); x.innerHTML = svg(icon.close);
@@ -391,15 +422,20 @@
     d.addEventListener('touchend', function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 90 && body.scrollTop <= 0) d.close(); y0 = null; }, { passive: true });
     return d;
   };
-  var sheet = null, list = null, at = -1, aim = function (f) { focus = f; if (live && cam) flyTo(active, performance.now()); };
+  var sheet = null, list = null, at = -1, aim = function (f) {
+    var still = open > .6 && shown === (f && f.tell || scenes[active]); focus = f;   // the same story, and its picture is already open: it stays
+    if (!live) raise(teller()); else if (!cam) return; else if (still) settle(); else flyTo(active, performance.now());
+  };
   var show = function (k) {
     var n = stories[k], b = sheet.body, wasOpen = sheet.open; at = k; b.textContent = '';
     var top = make('div', 'top'), h = make('h3', '', n.title), p = make('p', 'say', n.el.querySelector('.teaser,.tx>p').textContent), deep = n.el.querySelector('.deep-in').cloneNode(true);
     top.appendChild(make('span', '', n.place)); top.appendChild(make('span', 'day', n.el.querySelector('.src').textContent.split(' · ')[0]));
-    var act = make('div', 'act'), read = make('a', 'read', n.src ? 'לכתבה ב-' + n.src : 'לכתבה המלאה'), sh = make('button', 'send'); read.href = n.url; read.target = '_blank'; read.rel = 'noopener';
+    var act = make('div', 'act'), read = make('a', 'read', n.from ? 'לכתבה ב-' + n.from : 'לכתבה המלאה'), sh = make('button', 'send'); read.href = n.url; read.target = '_blank'; read.rel = 'noopener';
     sh.type = 'button'; sh.setAttribute('aria-label', 'לשתף את הסיפור'); sh.innerHTML = svg(icon.share); sh.addEventListener('click', function () { pass(n); });
     act.appendChild(read); act.appendChild(sh);
     [top, h, p, deep, act].forEach(function (e) { b.appendChild(e); });
+    var shot = n.el.querySelector('.shot'); if (shot && !n.el.classList.contains('bare')) b.appendChild(make('p', 'shot', shot.textContent));
+    fetchPic(n.tell); if (stories[k + 1]) fetchPic(stories[k + 1].tell);
     if (stories[k + 1]) { var nx = make('button', 'next'); nx.type = 'button'; nx.appendChild(make('i', '', 'הסיפור הבא')); nx.appendChild(make('b', '', stories[k + 1].title)); nx.addEventListener('click', function () { show(k + 1); }); b.appendChild(nx); }
     if (!wasOpen) sheet.showModal(); b.scrollTop = 0; b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); h.tabIndex = -1; h.focus({ preventScroll: true });
     stop(); root.classList.add('deepen'); if (n.scene !== active) { focus = n; to(n.scene, true); } aim(n);

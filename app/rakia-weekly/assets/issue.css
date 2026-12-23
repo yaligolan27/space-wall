@@ -46,6 +46,20 @@ h2{font-size:clamp(44px,12.4vw,54px);line-height:.92}
 .shot{font-size:13px;opacity:.8}
 .orb{display:none}
 
+/* the numbers on a story's screen, or a quote */
+.glance.facts{margin-top:16px;gap:16px}
+.glance.facts b{font-size:33px;margin-bottom:4px}
+.quote q{display:block;quotes:none;font-size:25px;line-height:1.14;font-weight:500;text-wrap:balance}
+.quote q::before{content:"״";display:block;height:.42em;font-size:62px;line-height:1;color:var(--green)}
+.quote cite{display:block;font-style:normal;font-size:16px;color:var(--dim);margin-top:7px}
+.quote{margin-top:26px}
+.glance.quote{margin-top:14px}
+.glance.quote q{font-size:21px;font-weight:400;color:var(--green)}
+.glance.quote q::before{content:"״";display:inline;height:auto;font-size:inherit;line-height:inherit}.glance.quote q::after{content:"״"}
+.glance.quote cite{font-size:15px;margin-top:3px}
+.sheet .shot{color:var(--dim);margin-top:22px}
+.js .brief .shot{display:none}
+
 .deep{margin-top:16px}
 .deep summary{display:inline-flex;align-items:center;gap:.5em;list-style:none;cursor:pointer;font-size:19px;font-weight:500;line-height:1;padding:.62em 1em .56em;border-radius:99px;border:1px solid rgba(53,208,154,.65)}
 .deep summary::-webkit-details-marker{display:none}
@@ -153,15 +167,24 @@ html:not(.js) .foot{padding-bottom:var(--foot)}
 .js .hint::after{content:"";display:block;width:11px;height:11px;margin:4px auto 0;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);animation:nod 2.2s ease-in-out infinite}
 @keyframes nod{50%{transform:translateY(5px) rotate(45deg)}}
 
-/* a story's picture lies under the canvas, which opens a round window onto it */
-.js .pic{position:fixed;z-index:0;inset:0 0 calc((var(--w,.6) - .27)*100%);overflow:hidden;visibility:hidden}
-.js .pic span{display:none}
-.js .pic.near span{display:block}
-.js .pic::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:170px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.34) 55%,transparent)}
-.js .shown .pic{visibility:visible}
-.js .shown .pic span{animation:drift 16s ease-out both}
-@keyframes drift{from{transform:scale(1.16) translate(1.6%,1%)}to{transform:scale(1.02)}}
-.js .orb{display:block;flex:none;width:92px;height:92px;margin-block-end:-6px}
+/* A story's picture lies under the canvas, which opens a window onto it. Behind it the same picture, soft and dark, colours
+   the whole screen, and as it opens it comes out of the Forum's light into its own colours. */
+.js .pic{position:fixed;z-index:0;inset:0;overflow:hidden;visibility:hidden;--h:calc((1.17 - var(--w,.6))*100vh);--pan:clamp(0px,calc((var(--h)*var(--ratio,1.5) - 100vw)*.2),12vw)}
+.js .pic.up{visibility:visible}
+.js .pic span,.js .pic .wash{display:none}
+.js .pic.near span,.js .pic.near .wash{display:block}
+.js .pic span{position:absolute;inset:0 calc(var(--pan)*-1) auto;width:auto;height:calc((1.17 - var(--w,.6))*100%);background:center 38%/cover;-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
+.wash{position:absolute;inset:-12%;background:center/cover;filter:blur(38px) saturate(1.5) brightness(.5)}
+.js .pic::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:170px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.32) 55%,transparent);transition:opacity .4s}
+.js .pic::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5) calc((var(--w,.6) - .14)*100%),transparent calc((var(--w,.6) + .15)*100%));transition:opacity .4s}
+.tint{position:absolute;inset:0;background:linear-gradient(205deg,var(--blue),var(--teal) 45%,var(--green));mix-blend-mode:color;opacity:.12}
+.lit span{animation:drift 20s cubic-bezier(.2,.5,.4,1) both}
+.lit .tint{animation:develop 2.8s cubic-bezier(.4,0,.3,1) both}
+@keyframes drift{from{transform:translateX(calc(var(--pan)*.4)) scale(1.12)}to{transform:translateX(calc(var(--pan)*-.9)) scale(1.01)}}
+@keyframes develop{from,25%{opacity:1}}
+.js .orb{position:relative;display:block;flex:none;width:92px;height:92px;margin-block-end:-6px}
+.swap{position:absolute;inset:7px;border-radius:50%;background:#0b0f10 center/cover;box-shadow:0 0 0 1px rgba(236,237,237,.5);transition:opacity .5s,transform .5s}
+.swap.off{opacity:0;transform:scale(.6)}
 .js .story .tx>*{transition:opacity .35s}
 .js .story:not(.on) .tx>*{opacity:0}
 .js .story.on .tx>:not(h3){transition:opacity .8s .45s}
@@ -227,12 +250,15 @@ dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7
 .js .bar,.js .orbit{transition:opacity .35s}
 .deepen .bar,.deepen.begun .orbit{opacity:0;pointer-events:none}
 .deepen .scene .tx{opacity:0!important;transition:opacity .25s!important}
+.deepen .pic::before,.deepen .pic::after,.strip::before,.strip::after{opacity:0!important}
+.js .pic span{transition:height .5s cubic-bezier(.16,.84,.24,1)}
+.js.deepen .pic span,.js .strip span{height:calc(29dvh + 90px);background-position:center}
 
 /* without WebGL */
 .flat .pic{visibility:visible;opacity:0;transition:opacity .9s}
-.flat .shown .pic{opacity:1}
-.flat .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000,rgba(0,0,0,.75) 24%,transparent 60%)}
-.flat .orb{height:0}
+.flat .pic.up{opacity:1}
+.flat .pic.up span{animation:drift 20s cubic-bezier(.2,.5,.4,1) both}
+.flat .orb{height:0}.flat .swap{display:none}
 
 /* ---- wide ---- */
 @media (min-width:820px){
@@ -249,7 +275,9 @@ dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7
   .js .open .tx{gap:26px}
   .js .story .tx,.js .list .tx,.js .end .tx{width:min(44vw,760px)}
   .js .list,.js .end{justify-content:center}
-  .js .pic{inset:0}
+  .js .pic{--h:100vh;--pan:clamp(0px,calc((100vh*var(--ratio,1.5) - 64vw)*.2),5vw)}
+  .js .pic span,.js.deepen .pic span,.js .strip span{inset:0 41% 0 calc(var(--pan)*-1);height:100%;background-position:center;-webkit-mask:linear-gradient(to right,#000 56%,transparent);mask:linear-gradient(to right,#000 56%,transparent)}
+  .js .pic::after{background:linear-gradient(to left,rgba(0,0,0,.5) 40%,transparent 68%)}
   .js .orb{width:150px;height:150px}
   .place{font-size:23px}
   .story h3{font-size:clamp(46px,4.5vw,84px);line-height:.98;margin-top:16px}

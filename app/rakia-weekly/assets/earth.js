@@ -113,8 +113,9 @@ void main(){
   vec2 px=gl_FragCoord.xy; vec2 n=px/uRes; vec3 c=vec3(0.); float a=uSky;
   float d=length(px-uIris.xy), hole=0.;
   float an=atan(px.y-uIris.y,px.x-uIris.x);
-  float rad=uIris.z*(1.+.045*sin(an*3.+uT*1.3)+.03*sin(an*5.-uT*1.9));
-  if(uIris.z>0.)hole=smoothstep(rad+1.5*uPx,rad-1.5*uPx,d);
+  vec2 to=(px-uIris.xy)/max(d,.001);                                // the edge flows like a curtain of light
+  float rad=uIris.z*(1.+.035*sin(an*3.+uT*1.3)+.24*(vn(to*1.7+vec2(uT*.5,7.))-.5)+.07*(vn(to*6.+vec2(3.,uT*.9))-.5));
+  if(uIris.z>0.)hole=smoothstep(rad,rad-2.*uPx-.05*uIris.z,d);
   bool open=hole>.999;
   if(!open&&uStars>0.)c=sky(px);
   vec2 q=(px-uC)/uR; float r=length(q);
