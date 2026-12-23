@@ -121,9 +121,10 @@
 [data-w=stage] [style*="color: rgb(179, 194, 220)"]{color:#d2dcec!important}`;
   function videoWallLayer() {
     let el = document.getElementById('wall-vw');
-    if (!CFG.videoWall) { if (el) el.remove(); return; }
-    if (el) return;
-    el = document.createElement('style'); el.id = 'wall-vw'; el.textContent = VW_CSS;
+    if (el && (!CFG.videoWall || el.dataset.ui !== CFG.ui)) { el.remove(); el = null; }
+    if (!CFG.videoWall || el) return;
+    // (the new look's own words are already sized for these TVs)
+    el = document.createElement('style'); el.id = 'wall-vw'; el.dataset.ui = CFG.ui; el.textContent = CFG.ui === 'new' ? VW_CSS.replace(/"\]\{/g, '"]:not(.v8 *){') : VW_CSS;
     const agent = document.getElementById('wall-style');
     document.head.insertBefore(el, agent || null);
   }

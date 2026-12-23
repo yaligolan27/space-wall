@@ -330,7 +330,8 @@ void main(){ vec3 V = normalize(vec3(0., 0., 11.) - P), Nn = normalize(N);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); res(k); };
-        im.onerror = () => { console.warn('window picture failed', file); res(); };
+        im.onerror = () => { im.onerror = () => { console.warn('window picture failed', file); res(); };     // once more, by another way
+          fetch(ASSETS + file).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { im.src = URL.createObjectURL(b); }).catch(() => im.onerror()); };
         im.src = ASSETS + file; });
       const reg = Promise.all([load('tDay', 'region-day.jpg'), load('tNight', 'region-night.jpg', 0, 1), load('tLand', 'region-land.png', 0, 1)]).then((r) => { this._hasReg = r.every(Boolean) ? 1 : 0; });
       const wor = Promise.all([load('wDay', 'world-day.jpg', 1), load('wNight', 'world-night.jpg', 1, 1), load('wLand', 'world-land.png', 1, 1), load('wCloud', 'clouds.jpg', 1, 1)]);
@@ -398,7 +399,7 @@ void main(){ vec3 V = normalize(vec3(0., 0., 11.) - P), Nn = normalize(N);
       ['tDay', 'tNight', 'tLand', 'wDay', 'wNight', 'wLand', 'wCloud'].forEach((n, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[n]); gl.uniform1i(e.u[n], i); });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      if (this.vStars) { e = P.stars; cam(e); gl.uniform1f(e.u.uG, gmst(ms)); gl.uniform1f(e.u.uPx, Math.max(.6, k)); gl.uniform1f(e.u.uDim, 1 - .45 * day); gl.uniform1f(e.u.uTime, fx ? t : 0); gl.bindVertexArray(this.vStars); gl.drawArrays(gl.POINTS, 0, this.nStars); }
+      if (this.vStars) { e = P.stars; cam(e); gl.uniform1f(e.u.uG, gmst(ms)); gl.uniform1f(e.u.uPx, Math.max(.6, k)); gl.uniform1f(e.u.uDim, (1 - .45 * day) * Math.min(1, (k / .6) ** 1.6)); gl.uniform1f(e.u.uTime, fx ? t : 0); gl.bindVertexArray(this.vStars); gl.drawArrays(gl.POINTS, 0, this.nStars); }
       const ns = Math.min(this.nSats, this._num('sats', 24)); if (ns > 0) { e = P.sats; cam(e); gl.uniform1f(e.u.uTime, 900 + t); gl.uniform1f(e.u.uPx, 1); gl.uniform1f(e.u.uN, ns + .5); gl.bindVertexArray(this.vSats); gl.drawArrays(gl.TRIANGLES, 0, this.nSats * 6); }
       if (this._A.emblem > .002) this._emblem(t, k, C, sun, day, fx);
       gl.bindVertexArray(null);

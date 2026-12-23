@@ -144,7 +144,7 @@ window.makeWallV8 = (React) => {
 
   /** The wall as it is this second. `W`: the Wall (wall.js), `K`: its settings and formatters. */
   const render = (W, K) => {
-    const { CFG, now, hm, utc, date, qr, rest, resting } = K, D = W.D, ov = W.state.ov, fx = CFG.ambientFx, t = Date.now() - (W.t0 || Date.now());
+    const { CFG, now, hm, utc, date, qr, rest, resting } = K, D = W.D, ov = W.state.ov, fx = CFG.ambientFx, t = performance.now() - (W._up8 || (W._up8 = performance.now()));   // (not the wall clock, which can be set back)
     const hidden = (k) => CFG.hide.includes(k), up = !!ov && !ov.out && !ov.leaving, V = M.viewFor(ov) || M.viewFor(null), covers = !!ov && !M.viewFor(ov);
     const today = W.ilParts(now).iso, tomorrow = W.ilParts(now + DAY).iso, at = (sec, n) => (n ? Math.floor(t / (sec * 1000)) % n : 0);
     const v = { fx, clock: { time: hm(now), utc: utc(now), date: date(now), headline: (EN() && CFG.headlineEn) || CFG.headline } };
