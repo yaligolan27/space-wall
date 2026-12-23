@@ -42,7 +42,7 @@ The server is not touched by any of this. The issue page keeps the markup `lib/n
   Every item should have one. Where they come from when the sandbox blocks the picture sites: WebFetch on
   `https://images-api.nasa.gov/search?q=<words>&media_type=image` gives each picture's description and photographer,
   and `https://images-api.nasa.gov/asset/<nasa_id>` lists its sizes; use the `~large.jpg` one, with `https`. The
-  `credit` is shown on the picture as its caption, so write who took it and what it shows
+  `credit` is shown on the picture as its caption (on a phone, in a list under the stories), so write who took it and what it shows
   ("NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025"), above all when it is not a picture of the event itself.
 - **No private information.** The repository and the page are public. Only what was published in the open.
 
@@ -58,24 +58,30 @@ releases (NASA, ESA, ISRO, JAXA, CNSA), the companies' own releases, and for Isr
 (space.gov.il), the Innovation Authority, Israel Defense, Hayadan, ynet, Calcalist, Globes, The Times of Israel,
 The Jerusalem Post. Upcoming launches and their ids: `https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=12`.
 
+**Short. This is the rule that matters most.** The reader stands in a lobby or holds a phone, and the owner sent back
+an earlier version because it went on and on. A story is a title and one sentence (two very short ones at most). There
+is no longer text anywhere: whoever wants more opens the link. Choose, do not collect. If a story would not make
+someone in the office stop, leave it out. The limits below are enforced, and the week should sit under them.
+
 What goes in, most important first:
 
-- **lead**: the story of the week, with `means`: 3 to 5 points on what it means (for the industry, for defense, for
-  Israel when there is an honest angle). This is the part readers asked for by name; do not skip it.
-- **news**: 10 to 16 items. The office this wall hangs in is the Ministry of Defense's Space Program Office, so the
-  mix leans to: defense space, launch and SpaceX, geopolitics (China, Russia, India, Europe), policy and budgets,
-  the new space economy, breakthrough technology, and **everything Israeli** (`"il": true`; at least two when the
-  week has them). Science only when it is big.
-- **launches**: 3 to 5 of the coming week's launches worth knowing, with the Launch Library `id` so the page keeps
-  the time current.
-- **opps**: calls, grants, competitions open to Israelis. Re-check each one's deadline every week and drop the
-  closed ones. **events**: world and Israeli space events in the coming months; carry them from the previous issue
-  and re-check dates. **forum**: see above. **stats** (three numbers) and **videos** (YouTube ids) are optional.
+- **lead**: the story of the week, with `means`: exactly three points on what it means (the price, the Moon, Israel…),
+  each one short sentence. This is the part readers asked for by name; do not skip it. The lead's picture fills the
+  top of the page under the curve of the horizon, so a wide picture of Earth, a launch or a spacecraft works best.
+- **news**: 6 to 8 stories, the **Israeli ones first** (`"il": true`; the page shows them large, under "ישראל"), then
+  the world's. The office this wall hangs in is the Ministry of Defense's Space Program Office, so the choice leans to
+  defense space, geopolitics (China, Russia, India, Europe), policy and budgets, launch and SpaceX, breakthrough
+  technology. Science only when it is big.
+- **launches**: 3 to 5 of the coming launches worth knowing, with the Launch Library `id` so the page keeps the time
+  current. The page counts down to the nearest one.
+- **opps**: up to 5 calls, grants, competitions open to Israelis. Re-check each one's deadline every week and drop the
+  closed ones. **events**: the 6 nearest world and Israeli space events; carry them from the previous issue and
+  re-check dates. **forum**: see above.
 
 Every item: what happened, when (the real date, checked against the source), who says so (`src`), and one link to
-the best source (`url`). Numbers and names exactly as the source gives them. If sources disagree, say so. If
-something is a claim or an estimate, write whose. Nothing from memory: a fact that could not be found this week
-stays out.
+the best source (`url`). Numbers and names exactly as the source gives them. If something is a claim or an estimate,
+write whose. Nothing from memory: a fact that could not be found this week stays out. Shortening must not make a
+statement stronger than the source: "approved a possible sale" does not become "sold".
 
 Hebrew: plain, short sentences, no hype, no em-dashes. Hebrew quote marks are ״ and ׳ (מו״פ, ארה״ב, נאס״א).
 Date spans with an en dash, "13–19.12". Company and mission names in Latin letters when that is how they are
@@ -85,26 +91,29 @@ English (`en`): a real translation of the title and the teaser, natural English,
 
 ## The file
 
-`newsletter/issues/<YYYY-MM-DD>.json`. `2026-12-20.json` is a full example. Fields (limits are enforced by
+`newsletter/issues/<YYYY-MM-DD>.json`. `2026-12-23.json` is a full example. Fields (limits are enforced by
 `validateIssue` in `scripts/build-newsletter.mjs`, which says in Hebrew what is wrong):
 
 | field | what |
 |---|---|
 | `date` | the issue's date, the same as the file name |
 | `range` | the days covered, exactly like `"13 עד 20 בדצמבר 2026"` or `"27 בדצמבר עד 3 בינואר 2027"` |
-| `kicker` | optional small line over the title (default "סיכום השבוע") |
-| `intro` | the paragraph under the title: the week in two or three sentences |
-| `hero` | optional picture address for the top of the page |
-| `stats` | optional, exactly three `{ "n": "24", "label": "…" }` |
-| `lead` | a news item (below) plus `means: { "title": "מה זה אומר", "points": [{ "head": "…", "text": "…" }] }` |
-| `news[]` | `cat` (one of: חלל ביטחוני, גאופוליטיקה, SpaceX, מדיניות, החלל החדש, טכנולוגיות פורצות דרך, שיגורים, חקר החלל, מדע), `il` (true for an Israeli item), `date` ("20.12", "13–19.12"), `src`, `title`, `teaser` (what the wall shows under the title, 50 to 420 characters), `more` (a paragraph or a list of paragraphs for the page), `url`, optional `image` + `credit`, `en: { "title", "teaser" }` (and `en.src` when `src` is in Hebrew) |
-| `launches[]` | `id` (Launch Library uuid), `net` (UTC, `2026-12-22T00:36:00Z`), `status` (Go, TBC, TBD, Hold, Success, Failure, Partial, In Flight), `title`, `text`, `meta` ("אריאן 62 · אריאנספייס · גיאנה הצרפתית"), `url` |
-| `forum[]` | `when` ("שלישי-חמישי · 17–19.11" or with hours "יום שלישי · 13.10 · 09:30–15:00"), `title`, `place`, `text`, `url`, optional `image`, `en: { "title", "place" }` |
-| `opps[]` | `chip` (מענק, קול קורא, תחרות, האצה…), `deadline` ("הגשה עד 24.12", shown in green) or the date first in `meta`, `title`, `text` and/or `meta`, `url`, optional `cta`, `en: { "title" }` |
-| `oppsExtra[]` | smaller ones behind "עוד הזדמנויות": `chip`, `title`, `meta` (the date first: "הגשה עד 15.2.2027 · …"), `url`, `en: { "title" }` |
-| `events[]` | `when` ("12–14.1.2027"), `title`, optional `place` and `note`, `url`, `en: { "title", "place" }` |
-| `videos[]` | `youtube` (the 11-character id), `title`, optional `note` |
+| `intro` | the week in one sentence, 40 to 160 characters; shown in the archive and when the link is shared |
+| `lead` | a news item (below) plus `means: { "title": "מה זה אומר", "points": [{ "head": "המחיר", "text": "…" }] }`: three points, `head` up to 16 characters, `text` up to 80 |
+| `news[]` | up to 8, Israeli ones first. `cat` (one of: חלל ביטחוני, גאופוליטיקה, SpaceX, מדיניות, החלל החדש, טכנולוגיות פורצות דרך, שיגורים, חקר החלל, מדע), `il` (true for an Israeli item), `date` ("20.12", "13–19.12"), `src`, `title` (up to 60 characters, about 35 is best), `teaser` (30 to 110 characters; the wall shows it too), `url`, `image` + `credit`, `en: { "title", "teaser" }` (and `en.src` when `src` is in Hebrew) |
+| `launches[]` | up to 5. `id` (Launch Library uuid), `net` (UTC, `2026-12-22T00:36:00Z`), `status` (Go, TBC, TBD, Hold, Success, Failure, Partial, In Flight), `title` ("לווייני ביון של ארה״ב"), `meta` (rocket and place: "פאלקון 9 · קליפורניה"), `url` |
+| `forum[]` | `when` ("שלישי-חמישי · 17–19.11" or with hours "יום שלישי · 13.10 · 09:30–15:00"), `title`, `place`, optional `text` (one sentence), `url`, `en: { "title", "place" }` |
+| `opps[]` | up to 5. `title`, `deadline` ("הגשה עד 24.12") when there is one, `meta` (who, or "הגשה מתגלגלת"), `url`, `en: { "title" }` |
+| `events[]` | up to 6. `when` ("12–14.1.2027"), `title`, optional `place`, `url`, `en: { "title", "place" }` |
 | `en` | extra Hebrew → English pairs the wall may need (a Hebrew source name, a place) |
+
+## The page's design
+
+It speaks the Israel Space Forum's language (israelspaceforum.com and its brand): black and off-white, Almoni with
+Space Grotesk for digits and Latin, one blue-to-green sweep, and the orbit line from the Forum's logo that ends in a
+four-pointed star. Here the orbit is the horizon over the lead's picture. The sweep is used only for numbers that
+count down, the three "what it means" words, the share button and the Forum's own events. Everything is in
+`app/rakia-weekly/assets/issue.css` and `issue.js`; the markup is in `scripts/build-newsletter.mjs`.
 
 The wall takes from an issue: the lead and the news (title, teaser, source, date, category, picture), the six
 "central" stories (the lead, then the Israeli items, then the rest in order, so put the strongest first), and the

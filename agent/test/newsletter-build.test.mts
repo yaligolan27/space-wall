@@ -79,6 +79,11 @@ if (issues.length) {
   check('catches HTML in the text', broken((x) => { x.lead.title = 'כותרת <b>מודגשת</b> לבדיקה'; }).length > 0);
   check('catches a range the wall cannot shorten', broken((x) => { x.range = 'השבוע האחרון של השנה'; }).length > 0);
   check('catches a date that does not match the file', validateIssue(JSON.parse(base), '2020-01-01').length > 0);
+  check('catches a long title', broken((x) => { x.news[0].title = 'כותרת ארוכה מאוד '.repeat(5).trim(); }).length > 0);
+  check('catches a long text', broken((x) => { x.news[0].teaser = 'משפט ארוך מדי לידיעה אחת. '.repeat(6).trim(); }).length > 0);
+  check('catches paragraphs under a story', broken((x) => { x.lead.more = ['עוד פסקה שלמה של טקסט שאף אחד לא יקרא.']; }).length > 0);
+  check('catches too many stories', broken((x) => { x.news = Array.from({ length: 9 }, (_, i) => ({ ...x.news[0], title: `ידיעה ישראלית מספר ${i}`, url: `https://example.com/${i}` })); }).length > 0);
+  check('catches an Israeli story after the world', broken((x) => { x.news.push(x.news.shift()); }).length > 0);
   check('catches a duplicated story', broken((x) => { x.news[1].url = x.news[0].url; }).length > 0);
 }
 
