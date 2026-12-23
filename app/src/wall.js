@@ -7,7 +7,6 @@
 // the urgent banner and full-screen moments through /api/live, polled every few seconds; URL options override the
 // stored design. /api/live also gives the server's clock, which times everything here, and the deployment, so the
 // wall reloads itself after a deploy (and nightly at 04:00) and runs for weeks unattended.
-// ?ui=new is the next look, a window in orbit (v8/): it draws the home wall and most moments, everything else here is shared.
 (() => {
   const h = React.createElement;
   const { useState, useEffect } = React;
@@ -44,7 +43,6 @@
     musicStyle: ['drift', 'stars', 'piano'].includes(q.get('musicStyle')) ? q.get('musicStyle') : 'stars',
     musicVol: Math.min(100, Math.max(5, num('musicVol', 30))),
     musicHours: ['work', 'day', 'all'].includes(q.get('musicHours')) ? q.get('musicHours') : 'all',
-    ui: ['new', 'classic'].includes(q.get('ui')) ? q.get('ui') : 'classic',   // the wall's look: new = a window in orbit (app/src/v8/)
     globeSpeed: Math.min(240, Math.max(20, num('globe', 90))),
     globeStyle: q.get('globeStyle') === 'real' ? 'real' : 'holo',
     cameraSway: bool('sway', true),
@@ -69,7 +67,7 @@
   };
   // Stored design (from the remote) → CFG, except where the URL sets the option explicitly.
   const DESIGN_KEYS = { noon: 'noonShow', qr: 'showQr', feature: 'featureSeconds', list: 'listSeconds', fx: 'ambientFx', globe: 'globeSpeed', globeStyle: 'globeStyle', sway: 'cameraSway', lang: 'lang', vw: 'videoWall',
-    emblem: 'emblem', ui: 'ui', traffic: 'traffic', rate: 'launchRate', sats: 'maxSats', stack: 'stackSize', quality: 'quality',
+    emblem: 'emblem', traffic: 'traffic', rate: 'launchRate', sats: 'maxSats', stack: 'stackSize', quality: 'quality',
     music: 'music', musicStyle: 'musicStyle', musicVol: 'musicVol', musicHours: 'musicHours' };
   const MUSIC_HOURS = { work: [8, 18], day: [7, 20], all: [0, 24] };
   /** The language a delegation hosted now is greeted in (guests.js: the remote's button, else a planned visit; ?host= for
@@ -121,10 +119,9 @@
 [data-w=stage] [style*="color: rgb(179, 194, 220)"]{color:#d2dcec!important}`;
   function videoWallLayer() {
     let el = document.getElementById('wall-vw');
-    if (el && (!CFG.videoWall || el.dataset.ui !== CFG.ui)) { el.remove(); el = null; }
-    if (!CFG.videoWall || el) return;
-    // (the new look's own words are already sized for these TVs)
-    el = document.createElement('style'); el.id = 'wall-vw'; el.dataset.ui = CFG.ui; el.textContent = CFG.ui === 'new' ? VW_CSS.replace(/"\]\{/g, '"]:not(.v8 *){') : VW_CSS;
+    if (!CFG.videoWall) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('style'); el.id = 'wall-vw'; el.textContent = VW_CSS;
     const agent = document.getElementById('wall-style');
     document.head.insertBefore(el, agent || null);
   }
@@ -168,7 +165,7 @@
     try {
       if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
       const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-      const n = qr.getModuleCount(), size = 120, cell = size / n;
+      const n = qr.getModuleCount(), cell = 8, size = n * cell;   // (whole pixels a module: sharp at any size)
       const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
       g.fillStyle = '#0b1430'; g.fillRect(0, 0, size, size); g.fillStyle = '#e6f1ff';
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) {
@@ -183,13 +180,15 @@
   const fmtUTC = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false });
   const fmtDateHe = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long' });
   const fmtDateEn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtDayHe = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long' }), fmtDayEn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long' });
   const fmtWhen = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
   const fmtParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
-  // Shared panel look (the glass cards).
-  const PANEL = { position: 'relative', overflow: 'hidden', borderRadius: 26, background: 'linear-gradient(180deg,rgba(40,62,104,.42) 0%,rgba(12,22,44,.6) 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px rgba(0,0,0,.35)', transition: 'border-color 1s ease' };
-  const PILL = { borderRadius: 999, background: 'rgba(14,26,50,.7)', border: '1px solid rgba(150,190,240,.14)' };
-  const MUTED = '#8b9dbd';
+  // Shared panel look (the glass cards): nearly solid, so no star shines through the words; the lit edge is styles.css .glass.
+  const GLASS = 'radial-gradient(ellipse 76% 210px at 50% 0%,rgba(130,185,255,.13),rgba(130,185,255,0)),linear-gradient(180deg,rgba(30,48,86,.94) 0%,rgba(18,31,60,.95) 34%,rgba(11,21,44,.96) 100%)';
+  const PANEL = { position: 'relative', overflow: 'hidden', borderRadius: 26, background: GLASS, boxShadow: '0 2px 6px rgba(0,0,0,.22),0 28px 56px -12px rgba(0,0,0,.5)' };
+  const LEX = "'Lexend',sans-serif";
+  const MUTED = '#9aabc9';
   // The welcome screen's way out (overlays.js Welcome), in ms from its start (T0): the wall wakes under the still-opaque
   // welcome (WAKE), its emblem starts again on the welcome emblem's clock (EMB_WAKE) and shows under it (EMB_SHOW), the
   // entrance animations end (SETTLE) and the overlay goes (DONE). A leave starts no earlier than MIN_AFTER_REVEAL after the
@@ -241,6 +240,32 @@
   // sequence on its own clock (`start`, performance.now() of its second 0) that ends by itself on the home wall.
   const isCeremony = (ov) => !!ov && ov.kind === 'ceremony';
   const cerGo = (ov) => isCeremony(ov) && ov.phase === 'go';
+
+  /** A summary's opening: whole sentences while they fit in `max` letters, and always the first. */
+  function firstWords(text, max) {
+    const parts = String(text || '').match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?]+(?=\S)[^.!?]*)*[.!?]*\s*/g) || [];
+    let out = '';
+    for (const x of parts) { if (out && (out + x).trim().length > max) break; out += x; }
+    return out.trim();
+  }
+  /** A list twice over, moved up one row every `sec` seconds and resting in between; a row that does not fit whole is clear. */
+  function Steps({ sec, children }) {
+    const ref = React.useRef(null);
+    useEffect(() => {
+      const el = ref.current, box = el.parentElement, rows = () => Array.from(el.children); let i = 0;
+      const place = (move) => {
+        const R = rows(), y = R[i] ? R[i].offsetTop : 0, H = box.clientHeight;
+        el.style.transition = move ? 'transform .9s cubic-bezier(.65,0,.2,1)' : 'none'; el.style.transform = `translateY(${-y}px)`;
+        R.forEach((r, k) => { r.style.opacity = k >= i && r.offsetTop - y + r.offsetHeight <= H + 6 ? 1 : 0; });
+      };
+      const step = () => { const n = rows().length / 2; if (n < 2 || !box.clientHeight) return; if (i >= n) { i -= n; place(false); void el.offsetHeight; } i++; place(true); };
+      place(false);
+      const t = setInterval(step, sec * 1000), ro = window.ResizeObserver ? new ResizeObserver(() => place(false)) : null;
+      if (ro) ro.observe(box);
+      return () => { clearInterval(t); if (ro) ro.disconnect(); };
+    }, []);
+    return h('div', { ref, style: { willChange: 'transform' } }, children);
+  }
 
   class Wall extends React.Component {
     constructor(p) {
@@ -745,8 +770,6 @@
     cerStage(ov) { const n = performance.now(), go = cerGo(ov); return [!go || n < ov.start, go && !!ov.since && n < ov.start + 1800]; }
     /** The welcome's way-out state, when it belongs to the welcome on screen. */
     get wl() { const ov = this.state.ov, wl = this.state.wl; return isWelcome(ov) && wl && wl.id === ov.id ? wl : null; }
-    /** The new look's drawing (app/src/v8/home.js), or null with the classic one. */
-    V8() { return CFG.ui === 'new' && window.makeWallV8 ? this._v8 || (this._v8 = window.makeWallV8(React)) : null; }
     overlay() {
       const ov = this.state.ov, toast = this.state.toast, wl = this.wl, wlUp = isWelcome(ov);
       const k = (ov ? ov.kind + (wlUp ? this._wlKey : ov.id) + (ov.out ? '|out' : '') + '|' + M().fx : '') + '|' + (toast ? toast.until : '')
@@ -755,7 +778,7 @@
         + (isCeremony(ov) ? '|' + this.cerStage(ov).join('|') + '|' + [ov.end || 0, CFG.lang, JSON.stringify(ov.texts || null), ov.video].join('|') : '');
       if (this._ovK === k) return this._ov; this._ovK = k;
       if (!window.makeWallOverlays) return (this._ov = null);
-      const V8 = this.V8(), O0 = this._O || (this._O = window.makeWallOverlays(React)), O = !V8 ? O0 : this._O8 || (this._O8 = Object.assign({}, O0, V8.pieces(O0)));
+      const O = this._O || (this._O = window.makeWallOverlays(React));
       // Keyed by the moment alone: a toast coming or going must not start it over (the 12:00 video from the top).
       const mk = ov ? ov.kind + ov.id : '';
       let el = null;
@@ -793,7 +816,7 @@
     ambient() {
       if (this._amb) return this._amb;
       const fx = CFG.ambientFx, s = [];
-      const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+      const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.scale(2, 2);   // (twice its size: round stars at 4K)
       for (let i = 0; i < 260; i++) { const x = (i * 97.7) % 512, y = (i * 61.3 + (i * i) % 37) % 512, r = 0.4 + ((i * 13) % 7) / 10, a = 0.1 + ((i * 7) % 5) * 0.05; g.fillStyle = `rgba(223,231,245,${a})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
       // (moved by transforms on a tile larger than the screen, the same drift as before)
       s.push(h('div', { key: 'far', style: { position: 'absolute', left: 0, top: -512, width: 2432, height: 1592, opacity: .75, animation: fx ? 'tileX 240s linear infinite' : 'none' } },
@@ -806,30 +829,20 @@
       if (fx) s.push(h('div', { key: 'vig', style: { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%)' } }));
       return (this._amb = h('div', { style: { position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' } }, s));
     }
-    /** The ambient extras that blend and blur (flare, grain, scan line): held back while a welcome is up or the wall makes
-     *  its entrance after one, then faded in. */
+    /** A still film grain over the background, one grain a screen pixel: it only keeps the dark gradients from banding on
+     *  the TVs. Held back while a welcome is up or the wall makes its entrance after one, then faded in. */
     ambientFx() {
       if (this._ambFx !== undefined) return this._ambFx;
-      const s = [];
-      if (CFG.ambientFx) {
-        const n = document.createElement('canvas'); n.width = n.height = 256; const ng = n.getContext('2d'), id = ng.createImageData(256, 256);
-        for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } ng.putImageData(id, 0, 0);
-        s.push(h('div', { key: 'flare', style: { position: 'absolute', left: 560, top: 300, width: 800, height: 3, borderRadius: 3, background: 'linear-gradient(90deg, rgba(111,190,255,0), rgba(160,215,255,.55) 45%, rgba(230,245,255,.8) 50%, rgba(160,215,255,.55) 55%, rgba(111,190,255,0))', filter: 'blur(1.5px)', mixBlendMode: 'screen', animation: 'flare 11s ease-in-out infinite' } }));
-        s.push(h('div', { key: 'grain', style: { position: 'absolute', inset: '-10%', backgroundImage: `url(${n.toDataURL()})`, opacity: .045, mixBlendMode: 'overlay', animation: 'grain 1.2s steps(5) infinite' } }));
-        s.push(h('div', { key: 'scan', style: { position: 'absolute', left: 0, right: 0, top: 0, height: 2, background: 'linear-gradient(90deg, rgba(111,214,234,0), rgba(111,214,234,.28) 30%, rgba(212,242,92,.22) 50%, rgba(111,214,234,.28) 70%, rgba(111,214,234,0))', boxShadow: '0 0 18px rgba(111,214,234,.25)', animation: 'scan 22s linear 4s infinite', opacity: 0 } }));
-      }
-      return (this._ambFx = s.length ? h('div', { style: { position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden', animation: 'ovIn 1.6s ease both' } }, s) : null);
+      if (!CFG.ambientFx) return (this._ambFx = null);
+      const n = document.createElement('canvas'); n.width = n.height = 256; const ng = n.getContext('2d'), id = ng.createImageData(256, 256);
+      for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = Math.random() * 9; } ng.putImageData(id, 0, 0);
+      const px = 256 / Math.max(1, (window.devicePixelRatio || 1) * this.state.scale);
+      return (this._ambFx = h('div', { style: { position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden', backgroundImage: `url(${n.toDataURL()})`, backgroundSize: `${px}px ${px}px`, animation: 'ovIn 1.6s ease both' } }));
     }
+    /** A panel's edge: lit from above, with a glint that runs along its top now and then. */
     sheen(k, delay) {
       const key = '_sh' + k; if (this[key]) return this[key];
-      const fx = CFG.ambientFx, c = 'rgba(159,220,255,.55)';
-      const corner = (pos, bw) => h('span', { key: JSON.stringify(pos), style: Object.assign({ position: 'absolute', width: 18, height: 18, borderColor: c, borderStyle: 'solid', borderWidth: bw, pointerEvents: 'none', zIndex: 2 }, pos) });
-      return (this[key] = h(React.Fragment, null,
-        fx ? h('div', { style: { position: 'absolute', top: 0, bottom: 0, left: 0, width: '45%', pointerEvents: 'none', background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(170,215,255,.07) 50%, rgba(255,255,255,0))', animation: `sheen 14s ease-in-out ${delay}s infinite`, zIndex: 0 } }) : null,
-        h('div', { style: { position: 'absolute', top: 0, left: '12%', right: '12%', height: 1, background: 'linear-gradient(90deg, rgba(159,220,255,0), rgba(200,235,255,.7) 50%, rgba(159,220,255,0))', boxShadow: '0 0 14px rgba(159,220,255,.5)', pointerEvents: 'none', animation: fx ? `breathe 6s ease-in-out ${delay}s infinite` : 'none' } }),
-        h('div', { style: { position: 'absolute', inset: 0, borderRadius: 26, background: 'radial-gradient(ellipse 70% 40% at 50% 0%, rgba(120,180,255,.10), rgba(120,180,255,0))', pointerEvents: 'none' } }),
-        corner({ top: 10, right: 10, borderRadius: '0 8px 0 0' }, '1.5px 1.5px 0 0'), corner({ top: 10, left: 10, borderRadius: '8px 0 0 0' }, '1.5px 0 0 1.5px'),
-        corner({ bottom: 10, right: 10, borderRadius: '0 0 8px 0' }, '0 1.5px 1.5px 0'), corner({ bottom: 10, left: 10, borderRadius: '0 0 0 8px' }, '0 0 1.5px 1.5px')));
+      return (this[key] = h('div', { className: 'glass', 'aria-hidden': true }, CFG.ambientFx ? h('i', { style: { animationDelay: delay + 's' } }) : null));
     }
     /** The 3D emblem in its slot. Under a welcome it waits paused and hidden, on the page clock (clock="page"), and wakes
      *  under the welcome's emblem as it lands, drawing the same frame (overlays.js Welcome); it then shows, and the welcome's
@@ -1023,58 +1036,61 @@
       this._featK = k;
       const n = D.news[D.featured[idx]] || D.news[0], col = D.catColor[n.cat] || '#9fdcff', total = D.featured.length;
       const img = n.image || D.catImage[n.cat] || Object.values(D.catImage)[0];
-      const chip = (t, c, fill) => h('span', { style: { padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 500, color: fill ? '#0a1224' : c, background: fill ? c : 'rgba(6,12,26,.6)', border: `1px solid ${c}` } }, t);
-      return (this._feat = h('article', { key: idx, 'data-w': 'featured', style: { position: 'relative', zIndex: 1, borderRadius: 22, overflow: 'hidden', background: 'rgba(8,16,34,.55)', border: '1px solid rgba(150,190,240,.16)', flex: 'none', animation: 'rise .8s ease both' } },
-        h('div', { style: { height: 150, position: 'relative', overflow: 'hidden' } },
-          h('div', { style: { position: 'absolute', inset: 0, backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', animation: `zoomBg ${sec}s linear both` } }),
-          h('div', { style: { position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,12,26,.15) 0%, rgba(6,12,26,.35) 55%, rgba(8,16,34,.98) 100%)' } }),
-          h('div', { style: { position: 'absolute', top: 12, [EN() ? 'left' : 'right']: 12, display: 'flex', gap: 6 } }, chip(n.cat, col), n.il ? chip(tr('ישראל', 'Israel'), '#d4f25c', true) : null),
-          h('span', { dir: 'ltr', style: { position: 'absolute', top: 14, [EN() ? 'right' : 'left']: 14, fontFamily: "'Lexend',sans-serif", fontSize: 13, color: '#e6f1ff', letterSpacing: '.08em' } }, String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0'))),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 18px 16px', marginTop: -26, position: 'relative' } },
-          h('span', { style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, n.date + ' · ' + n.src),
+      const chip = (t, c, fill) => h('span', { style: { padding: '4px 13px', borderRadius: 999, fontSize: 14, fontWeight: 600, lineHeight: 1.35, color: fill ? '#0a1224' : c, background: fill ? c : 'rgba(7,14,31,.82)' } }, t);
+      const side = EN() ? 'left' : 'right', other = EN() ? 'right' : 'left';
+      return (this._feat = h('article', { key: idx, 'data-w': 'featured', style: { position: 'relative', zIndex: 1, flex: 'none', display: 'flex', flexDirection: 'column' } },
+        h('div', { className: 'shot', style: { height: 196, position: 'relative', overflow: 'hidden', borderRadius: 18, background: '#0a1430' } },
+          h('div', { style: { position: 'absolute', inset: 0, backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', animation: `zoomBg ${sec}s linear both, ovIn .9s ease both` } }),
+          h('div', { style: { position: 'absolute', top: 12, [side]: 12, display: 'flex', gap: 6 } }, chip(n.cat, col), n.il ? chip(tr('ישראל', 'Israel'), '#d4f25c', true) : null),
+          CFG.showQr && n.url ? h('img', { src: qrData(n.url), alt: 'QR', style: { position: 'absolute', bottom: 12, [other]: 12, width: 58, height: 58, borderRadius: 12, background: '#0b1430', padding: 5 } }) : null),
+        // one segment a story, the one on screen filling up
+        h('div', { style: { display: 'flex', gap: 5, padding: '12px 2px 0' } }, D.featured.map((_, i) => h('div', { key: i, style: { flex: 1, height: 3, borderRadius: 3, overflow: 'hidden', background: i < idx ? 'rgba(159,220,255,.5)' : 'rgba(150,190,240,.16)' } },
+          i === idx && total > 1 ? h('div', { style: { height: '100%', borderRadius: 3, background: '#d4f25c', transformOrigin: side, animation: `grow ${sec}s linear both` } }) : null))),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 7, padding: '12px 2px 0', animation: 'rise .8s cubic-bezier(.16,1,.3,1) both' } },
+          this.newsMeta(n),
           // (an English headline runs longer than its Hebrew: a long one a step smaller, so the card keeps its height)
-          h('h3', { style: { margin: 0, fontSize: EN() && n.title.length > 64 ? 22 : 25, fontWeight: 700, lineHeight: 1.22, textWrap: 'pretty' } }, n.title),
-          h('p', { style: { margin: 0, fontSize: 16, color: '#b3c2dc', fontWeight: 300, lineHeight: 1.4, textWrap: 'pretty' } }, n.dek),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, paddingTop: 4 } },
-            h('div', { style: { flex: 1, height: 3, borderRadius: 3, background: 'rgba(150,190,240,.14)', overflow: 'hidden' } }, h('div', { style: { height: '100%', background: `linear-gradient(${EN() ? 90 : 270}deg,#d4f25c,#6fd6ea)`, transformOrigin: EN() ? 'left' : 'right', animation: `grow ${sec}s linear both` } })),
-            CFG.showQr && n.url ? h('img', { src: qrData(n.url), alt: 'QR', style: { width: 50, height: 50, borderRadius: 8, background: '#0b1430', padding: 3, border: '1px solid rgba(230,241,255,.22)' } }) : null))));
+          h('h3', { style: { margin: 0, fontSize: EN() && n.title.length > 64 ? 22 : 25, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-.005em', textWrap: 'balance' } }, n.title),
+          h('p', { style: { margin: 0, fontSize: 16, color: '#bccae2', fontWeight: 400, lineHeight: 1.42, textWrap: 'pretty', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, firstWords(n.dek, 135)))));
     }
+    /** When and where a story was published: "22.12 | Israel Hayom". */
+    newsMeta(n, cat) {
+      return h('div', { style: { display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, lineHeight: 1.2, color: MUTED, whiteSpace: 'nowrap', minWidth: 0 } }, cat || null,
+        h('span', { dir: 'ltr', style: { flex: 'none' } }, n.date), h('span', { style: { width: 1, height: 11, flex: 'none', background: 'rgba(150,190,240,.3)' } }),
+        h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, n.src));
+    }
+    /** The other stories, one step at a time: the list rests, moves up a story and rests again, and only whole stories show. */
     newsList(D) {
       const sec = CFG.listSeconds;
       if (this._list && this._listS === sec) return this._list;
       this._listS = sec;
-      const row = (n, i) => h('div', { key: i, style: { display: 'flex', flexDirection: 'column', gap: 5, padding: '12px 4px', borderBottom: '1px solid rgba(150,190,240,.1)' } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 } },
-          h('span', { style: { width: 7, height: 7, borderRadius: '50%', background: D.catColor[n.cat], boxShadow: `0 0 8px ${D.catColor[n.cat]}` } }),
-          h('span', { style: { color: D.catColor[n.cat], fontWeight: 500 } }, n.cat),
-          h('span', { style: { fontFamily: "'IBM Plex Mono',monospace", color: '#6f82a6' } }, n.date + ' · ' + n.src)),
-        h('div', { style: { fontSize: 17, fontWeight: 500, lineHeight: 1.3, textWrap: 'pretty' } }, n.title));
-      return (this._list = h('div', { 'data-w': 'news-list', style: { flex: 1, minHeight: 0, position: 'relative', zIndex: 1, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(180deg,transparent 0,#000 8%,#000 88%,transparent 100%)', maskImage: 'linear-gradient(180deg,transparent 0,#000 8%,#000 88%,transparent 100%)' } },
-        h('div', { style: { animation: `scrollY ${Math.max(1, D.news.length) * sec}s linear infinite` } }, [...D.news, ...D.news].map(row))));
+      const top = new Set(D.featured), rest = D.news.filter((_, i) => !top.has(i)), items = rest.length >= 5 ? rest : D.news;
+      const row = (n, i) => h('div', { key: i, style: { display: 'flex', flexDirection: 'column', gap: 5, padding: '13px 2px', borderTop: '1px solid rgba(150,190,240,.13)', transition: 'opacity .7s ease' } },
+        this.newsMeta(n, h('span', { style: { color: D.catColor[n.cat], fontWeight: 600 } }, n.cat)),
+        h('div', { style: { fontSize: 18, fontWeight: 500, lineHeight: 1.28, textWrap: 'balance' } }, n.title));
+      return (this._list = h('div', { 'data-w': 'news-list', style: { flex: 1, minHeight: 0, position: 'relative', zIndex: 1, overflow: 'hidden' } }, h(Steps, { key: sec, sec }, [...items, ...items].map(row))));
     }
     spotlight(D, idx) {
       if (this._spot && this._spotI === idx) return this._spot;
       this._spotI = idx; const p = D.people[idx];
       if (!p) return (this._spot = null);
-      return (this._spot = h('div', { key: idx, style: { flex: 1, minHeight: 120, position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 18, padding: '10px 16px', borderRadius: 22, background: `radial-gradient(ellipse at 85% 50%, ${p.color}22, rgba(8,16,34,.4) 70%)`, border: '1px solid rgba(150,190,240,.14)', animation: 'rise .8s ease both' } },
-        h('div', { style: { position: 'relative', width: 100, height: 100, flex: 'none' } },
-          h('div', { style: { position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(from 0deg, ${p.color}, rgba(111,214,234,.1) 40%, ${p.color}00 60%, ${p.color})`, animation: 'spin 6s linear infinite' } }),
-          h('div', { style: { position: 'absolute', inset: -8, borderRadius: '50%', border: `1px solid ${p.color}`, animation: 'ping 2.8s ease-out infinite' } }),
-          h('img', { src: window.wallAvatar(240, p.photo, p.name), alt: p.name, style: { position: 'absolute', inset: 4, width: 92, height: 92, borderRadius: '50%', objectFit: 'cover', border: '3px solid #0a1428' } })),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 } },
-          h('span', { style: { alignSelf: 'flex-start', padding: '4px 12px', borderRadius: 999, fontSize: 14, fontWeight: 700, color: '#0a1224', background: p.color } }, p.type),
-          h('span', { style: { fontSize: 26, fontWeight: 700, lineHeight: 1.1 } }, p.name),
-          h('span', { style: { fontSize: 15, color: '#b3c2dc', lineHeight: 1.35, textWrap: 'pretty' } }, p.line),
-          h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 14, color: '#9fdcff' } }, p.date))));
+      return (this._spot = h('div', { key: idx, style: { flex: 1, minHeight: 120, position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 20, padding: '10px 18px', borderRadius: 18, background: `radial-gradient(ellipse 80% 130% at ${EN() ? 12 : 88}% 50%, ${p.color}26, rgba(8,16,34,.42) 72%)`, animation: 'rise .8s cubic-bezier(.16,1,.3,1) both' } },
+        h('div', { style: { position: 'relative', width: 108, height: 108, flex: 'none', filter: `drop-shadow(0 6px 18px ${p.color}33)` } },
+          h('div', { style: { position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(from 0deg, ${p.color}, ${p.color}33 45%, ${p.color}33 60%, ${p.color})`, animation: 'spin 14s linear infinite' } }),
+          h('img', { src: window.wallAvatar(240, p.photo, p.name), alt: p.name, style: { position: 'absolute', inset: 2.5, width: 103, height: 103, borderRadius: '50%', objectFit: 'cover', border: '3.5px solid #0d1933', boxSizing: 'border-box' } })),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 } },
+          h('span', { style: { fontSize: 15, fontWeight: 600, color: p.color } }, p.type),
+          h('span', { style: { fontSize: 27, fontWeight: 700, lineHeight: 1.12, textWrap: 'balance' } }, p.name),
+          h('span', { style: { fontSize: 16, color: '#bccae2', lineHeight: 1.35, textWrap: 'pretty' } }, p.line),
+          p.date ? h('span', { dir: 'ltr', style: { alignSelf: 'flex-start', fontFamily: LEX, fontSize: 15, color: '#9fdcff' } }, p.date) : null)));
     }
     ticker(D) {
       if (this._tick) return this._tick;
-      const item = (e, i) => { const opp = e.kind === 'הזדמנות' || e.kind === 'Opportunity', c = opp ? '#d4f25c' : '#6fd6ea'; return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 12, padding: '0 26px', whiteSpace: 'nowrap', fontSize: 16 } },
-        h('span', { style: { padding: '2px 10px', borderRadius: 999, fontSize: 12, fontWeight: 500, color: c, border: `1px solid ${c}` } }, e.kind),
-        h('span', { style: { fontFamily: "'Lexend',sans-serif", color: '#9fdcff', fontSize: 14 } }, e.date),
-        h('span', null, e.name), h('span', { style: { color: 'rgba(150,190,240,.3)', [EN() ? 'marginLeft' : 'marginRight']: 14 } }, '◆')); };
-      return (this._tick = h('div', { style: { flex: 1, minWidth: 0, overflow: 'hidden', height: '100%', display: 'flex', alignItems: 'center' } },
-        h('div', { style: { display: 'flex', width: 'max-content', animation: `${EN() ? 'scrollXL' : 'scrollX'} ${Math.max(1, D.ticker.length) * 8}s linear infinite` } }, [...D.ticker, ...D.ticker].map(item))));
+      const item = (e, i) => { const opp = e.kind === 'הזדמנות' || e.kind === 'Opportunity', c = opp ? '#d4f25c' : '#6fd6ea'; return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 12, padding: '0 34px', whiteSpace: 'nowrap', fontSize: 17 } },
+        h('span', { style: { padding: '2px 11px', borderRadius: 999, fontSize: 13, fontWeight: 600, color: c, background: c + '1f' } }, e.kind),
+        h('span', { dir: 'ltr', style: { fontFamily: LEX, color: '#9fdcff', fontSize: 15 } }, e.date),
+        h('span', null, e.name)); };
+      return (this._tick = h('div', { className: 'fadeX', style: { flex: 1, minWidth: 0, overflow: 'hidden', height: '100%', display: 'flex', alignItems: 'center' } },
+        h('div', { style: { display: 'flex', width: 'max-content', animation: `${EN() ? 'scrollXL' : 'scrollX'} ${Math.max(1, D.ticker.length) * 9}s linear infinite` } }, [...D.ticker, ...D.ticker].map(item))));
     }
     launchVals(L, now) {
       let nextFound = false; const p = (n) => String(n).padStart(2, '0');
@@ -1086,11 +1102,11 @@
         // Past its time a launch reads as launched only on Launch Library's word; otherwise it probably slipped.
         const flew = gone && (FLOWN[l.code] || goNow(l, now));
         const U = EN() ? { d: 'DAYS', h: 'HRS', m: 'MIN', s: 'SEC' } : { d: 'ימים', h: 'שע׳', m: 'דק׳', s: 'שנ׳' };
-        const segs = !gone ? [{ v: p(dd), u: U.d }, { v: p(hh), u: U.h }, { v: p(mm), u: U.m }, { v: p(ss), u: U.s }]
+        const segs = !gone ? [{ v: p(dd), u: U.d }, { v: p(hh), u: U.h }, { v: p(mm), u: U.m }].concat(isNext ? [{ v: p(ss), u: U.s }] : [])
           : flew ? [{ v: 'T+', u: '' }, { v: p(Math.min(99, Math.floor(a / 3600e3))), u: U.h }, { v: p(mm), u: U.m }] : [{ v: '--', u: U.h }, { v: '--', u: U.m }];
         const status = !gone ? l.status : !flew ? tr('ממתין לעדכון', 'Awaiting update') : l.code === 'Go' ? tr('שוגר', 'Launched') : l.status;
-        const statusColor = gone ? '#6f82a6' : l.code === 'Go' ? '#8fe0b8' : '#e9b872';
-        return Object.assign({}, l, { when, segs, status, statusColor, numColor: gone ? '#6f82a6' : isNext ? '#d4f25c' : '#e6f1ff', border: isNext ? 'rgba(212,242,92,.55)' : 'rgba(150,190,240,.14)', shadow: isNext ? '0 0 24px rgba(212,242,92,.16)' : 'none' });
+        const statusColor = gone ? '#8b9dbd' : l.code === 'Go' ? '#8fe0b8' : '#e9b872';
+        return Object.assign({}, l, { when, segs, status, statusColor, numColor: gone ? '#8b9dbd' : isNext ? '#d4f25c' : '#e6f1ff', next: isNext });
       });
     }
     /** "updated X ago" from the feed's generatedAt; amber when stale, or when the feed itself has stopped answering. */
@@ -1112,8 +1128,6 @@
       // gives everything to the moment (the 12:00 video stuttered with the whole wall still animating beneath it).
       const ov = this.state.ov, wl = this.wl, wlUp = isWelcome(ov);
       const rest = (!!ov && this.state.covered && !(wl && wl.woke) && !(isMemorial(ov) && ov.leaving)) || (!ov && this.state.sCov);
-      const V8 = this.V8();
-      if (V8) return V8.render(this, { CFG, now, rest, resting: this.state.sCov, stream: this.stream(), qr: qrData, hm: (t) => fmtIL.format(new Date(t)).slice(0, 5), utc: (t) => fmtUTC.format(new Date(t)), date: (t) => (EN() ? fmtDateEn : fmtDateHe).format(new Date(t)) });
       // On the welcome's way out the wall wakes under it and assembles around the arriving emblem: the column the Earth
       // crosses first, then the other, header, ticker and launches, then light runs down the panels' inner edges as the
       // emblem docks. All in one commit (the wake), with fixed delays (ms) measured from it.
@@ -1130,22 +1144,24 @@
           h('div', { key: 'wall', style: { display: rest ? 'none' : 'contents' } }, layers, h(React.Fragment, { key: 'decor' }, this.decorLayer()), h(React.Fragment, { key: 'fx' }, !asm && !(wlUp && this.state.covered) ? this.ambientFx() : null)),
           h(React.Fragment, { key: 'sv' }, this.streamLayer()), h(React.Fragment, { key: 'ov' }, this.overlay()), this.liveLayers()));
       const ago = D && this.updatedAgo(D);
-      const dot = ago && h('span', { style: { width: 9, height: 9, borderRadius: '50%', background: ago.stale ? '#e9b872' : '#8fe0b8', boxShadow: `0 0 10px ${ago.stale ? '#e9b872' : '#8fe0b8'}`, animation: 'breathe 2.4s ease-in-out infinite', display: 'inline-block' } });
-      const timeBox = (big, small, extra, smallStyle) => h('div', { 'data-w': 'clock', style: Object.assign({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, borderRadius: 22, background: 'rgba(14,26,50,.7)', border: '1px solid rgba(150,190,240,.14)' }, extra.box) },
-        h('span', { style: Object.assign({ fontSize: 26, letterSpacing: '.03em' }, extra.big) }, big), h('span', { style: Object.assign({ fontSize: 12, color: MUTED }, smallStyle) }, small));
+      const dot = ago && h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: ago.stale ? '#e9b872' : '#8fe0b8', animation: 'breathe 4s ease-in-out infinite', display: 'inline-block' } });
+      const [hh, mm2, ss2] = fmtIL.format(nd).split(':'), dateParts = (EN() ? fmtDateEn : fmtDateHe).formatToParts(nd), weekday = (dateParts.find((x) => x.type === 'weekday') || {}).value || '';
+      const dayMonth = (EN() ? fmtDayEn : fmtDayHe).format(nd), rule = h('span', { style: { width: 1, height: 38, flex: 'none', background: 'linear-gradient(180deg,rgba(150,190,240,0),rgba(150,190,240,.34),rgba(150,190,240,0))' } });
 
-      const header = h('header', { key: 'hdr', 'data-w': 'header', style: Object.assign({ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', padding: '0 36px', position: 'relative', zIndex: 2 }, enW('wlHeadIn', 2000, 5000)) },
+      const header = h('header', { key: 'hdr', 'data-w': 'header', style: Object.assign({ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', padding: '4px 40px 0', position: 'relative', zIndex: 2 }, enW('wlHeadIn', 2000, 5000)) },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 16 } },
           // The mark alone, its emblem centred in the disc: the file also has the name under the emblem (cut off here),
           // and the emblem sits a little right of the file's middle.
-          h('div', { 'data-w': 'logo', style: { position: 'relative', width: 52, height: 52, flex: 'none', borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%,#ffffff 0%,#dfeaf7 60%,#a9c3e2 100%)', boxShadow: '0 0 0 1px rgba(160,200,255,.35),0 0 24px rgba(111,214,234,.35)', overflow: 'hidden' } },
+          h('div', { 'data-w': 'logo', style: { position: 'relative', width: 54, height: 54, flex: 'none', borderRadius: '50%', background: 'linear-gradient(180deg,#ffffff,#dbe6f4)', boxShadow: '0 0 0 4px rgba(159,220,255,.1),0 6px 18px rgba(0,0,0,.35)', overflow: 'hidden' } },
             h('img', { 'data-w': 'logo-img', src: '/assets/logo-mark.png', alt: '', style: { position: 'absolute', left: '50%', top: '50%', width: 54, height: 'auto', marginLeft: -28.4, marginTop: -23.3, clipPath: 'inset(0 0 23% 0)' } })),
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, h('div', { 'data-w': 'title', style: { fontSize: 24, fontWeight: 700, letterSpacing: '-0.01em' } }, tr('צג חלל · מנהלת החלל', 'Space Wall · Space Program Office')))),
-        headline ? h('div', { 'data-w': 'headline', style: { padding: '8px 28px', borderRadius: 999, background: 'rgba(14,26,50,.7)', border: '1px solid rgba(212,242,92,.35)', fontSize: 26, fontWeight: 700, color: '#e6f1ff', whiteSpace: 'nowrap', maxWidth: 820, overflow: 'hidden', textOverflow: 'ellipsis' } }, headline) : h('div'),
-        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, fontFamily: "'Lexend',sans-serif" } },
-          ago ? h('div', { 'data-w': 'updated', style: Object.assign({ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 18px', fontFamily: 'Heebo', fontSize: 14, color: MUTED }, PILL) }, dot, h('span', null, ago.text)) : null,
-          timeBox(fmtIL.format(nd), (EN() ? fmtDateEn : fmtDateHe).format(nd), { box: { padding: '6px 20px' }, big: { fontWeight: 400 } }, { fontFamily: 'Heebo' }),
-          timeBox(fmtUTC.format(nd), 'UTC', { box: { padding: '6px 18px' }, big: { fontWeight: 300, color: '#9fdcff' } }, { letterSpacing: '.12em' })));
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 1 } }, h('div', { 'data-w': 'title', style: { fontSize: 25, fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.01em' } }, tr('מנהלת החלל', 'Space Program Office')),
+            h('div', { style: { fontSize: 15, lineHeight: 1.25, color: MUTED } }, tr('צג חלל', 'Space Wall')))),
+        headline ? h('div', { 'data-w': 'headline', style: { padding: '9px 30px', borderRadius: 999, background: 'rgba(14,26,50,.86)', boxShadow: 'inset 0 0 0 1px rgba(212,242,92,.3)', fontSize: 26, fontWeight: 700, color: '#e6f1ff', whiteSpace: 'nowrap', maxWidth: 820, overflow: 'hidden', textOverflow: 'ellipsis' } }, headline) : h('div'),
+        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 20 } },
+          ago ? h('div', { 'data-w': 'updated', style: { display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, color: ago.stale ? '#e9b872' : MUTED } }, dot, h('span', null, ago.text)) : null, ago ? rule : null,
+          h('div', { 'data-w': 'clock', dir: 'ltr', style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, fontFamily: LEX, lineHeight: 1, color: '#9fdcff' } }, h('span', { style: { fontSize: 24, fontWeight: 300 } }, fmtUTC.format(nd)), h('span', { style: { fontSize: 13, color: MUTED, letterSpacing: '.1em' } }, 'UTC')), rule,
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: 16, lineHeight: 1.25, whiteSpace: 'nowrap' } }, h('span', { style: { fontWeight: 600 } }, weekday), h('span', { style: { color: MUTED } }, dayMonth)),
+          h('div', { 'data-w': 'clock', dir: 'ltr', style: { display: 'flex', alignItems: 'baseline', fontFamily: LEX, lineHeight: 1 } }, h('span', { style: { fontSize: 46, fontWeight: 500, letterSpacing: '-.01em' } }, hh + ':' + mm2), h('span', { style: { width: 34, fontSize: 21, fontWeight: 300, paddingLeft: 7, color: '#9fdcff' } }, ss2))));
       const quiet = (text, extra) => h('span', { style: Object.assign({ fontSize: 15, color: MUTED, lineHeight: 1.4 }, extra) }, text);
 
       // No feed yet: the emblem, the clock and a calm word. Nothing invented; full-screen moments from the remote still show.
@@ -1159,41 +1175,43 @@
       }
 
       const fsec = CFG.featureSeconds, fIdx = D.featured.length ? Math.floor(t / (fsec * 1000)) % D.featured.length : 0;
-      const pIdx = D.people.length ? Math.floor(t / 7000) % D.people.length : 0, focusIdx = Math.floor(t / 9000) % 4;
-      const hi = (i) => (focusIdx === i ? 'rgba(212,242,92,.45)' : 'rgba(150,190,240,.16)');
+      const pIdx = D.people.length ? Math.floor(t / 7000) % D.people.length : 0;
       const cur = D.people[pIdx];
 
       // An event that ended stays, dimmed and marked "הסתיים", to the end of its day and goes at midnight (`gone`, from the
       // feed; an older feed has only `end`), between feed updates too; "עכשיו" while one runs, "הבא" only for the next.
-      let nextTagged = false;
+      let nextTagged = false, litRow = false;
       const directorate = D.directorate.filter((d) => { const g = d.gone || d.end; return !g || Date.parse(g) > now; }).map((d, i) => {
         const over = !!(d.end && Date.parse(d.end) <= now);
         if (d.occ) return this.occasionRow(d, i, !over && d.start && Date.parse(d.start) <= now);
-        const tag = over ? '' : d.start && Date.parse(d.start) <= now ? tr('עכשיו', 'NOW') : nextTagged ? '' : ((nextTagged = true), tr('הבא', 'NEXT'));
-        return h('div', { key: i, style: { display: 'grid', gridTemplateColumns: d.img ? '62px 58px minmax(0,1fr) auto' : '62px minmax(0,1fr) auto', alignItems: 'center', gap: 14, padding: '6px 12px', borderRadius: 18, opacity: over ? 0.6 : 1, background: tag ? 'rgba(212,242,92,.06)' : 'rgba(8,16,34,.35)', border: `1px solid ${tag ? 'rgba(212,242,92,.3)' : 'rgba(150,190,240,.1)'}` } },
-          h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 58, borderRadius: 14, background: 'rgba(8,16,34,.7)', border: '1px solid rgba(150,190,240,.14)' } },
-            h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 24, fontWeight: 500, lineHeight: 1 } }, d.day), h('span', { style: { fontSize: 12, color: MUTED, whiteSpace: 'nowrap' } }, d.dow + ' · ' + d.mon)),
-          d.img ? h('img', { src: d.img, alt: '', onError: (ev) => { ev.currentTarget.style.visibility = 'hidden'; }, style: { width: 58, height: 58, borderRadius: 14, objectFit: 'cover', background: 'rgba(8,16,34,.7)', border: '1px solid rgba(150,190,240,.14)' } }) : null,
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 } }, h('span', { style: { fontSize: 17, fontWeight: 500, lineHeight: 1.25, textWrap: 'pretty' } }, d.name), h('span', { style: { fontSize: 13, color: MUTED } }, d.place)),
-          h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 } }, h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 15, color: '#9fdcff' } }, d.time), over ? h('span', { style: { fontSize: 12, fontWeight: 500, color: MUTED } }, tr('הסתיים', 'ENDED')) : h('span', { style: { fontSize: 12, fontWeight: 500, color: '#d4f25c' } }, tag)));
+        const tag = over ? '' : d.start && Date.parse(d.start) <= now ? tr('עכשיו', 'Now') : nextTagged ? '' : ((nextTagged = true), tr('הבא', 'Next'));
+        // (one row stands out: what is on now, or else the next)
+        const lit = tag && !litRow; if (tag) litRow = true;
+        return h('div', { key: i, style: { display: 'grid', gridTemplateColumns: d.img ? '60px 58px minmax(0,1fr) auto' : '60px minmax(0,1fr) auto', alignItems: 'center', gap: 16, padding: '7px 8px', borderRadius: 18, opacity: over ? 0.55 : 1, background: lit ? `linear-gradient(${EN() ? 90 : 270}deg,rgba(212,242,92,.15),rgba(212,242,92,.04))` : 'rgba(150,190,240,.05)' } },
+          h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, height: 58, borderRadius: 12, background: lit ? 'rgba(212,242,92,.13)' : 'rgba(6,13,30,.5)' } },
+            h('span', { style: { fontFamily: LEX, fontSize: 25, fontWeight: 500, lineHeight: 1, color: lit ? '#d4f25c' : '#e6f1ff' } }, d.day), h('span', { style: { fontSize: 13, lineHeight: 1, color: lit ? '#c9d8a0' : MUTED, whiteSpace: 'nowrap' } }, d.dow + ' ' + d.mon)),
+          d.img ? h('img', { src: d.img, alt: '', onError: (ev) => { ev.currentTarget.style.visibility = 'hidden'; }, style: { width: 58, height: 58, borderRadius: 12, objectFit: 'cover', background: 'rgba(8,16,34,.7)' } }) : null,
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 } }, h('span', { style: { fontSize: 18, fontWeight: 600, lineHeight: 1.22, textWrap: 'balance' } }, d.name), h('span', { style: { fontSize: 15, lineHeight: 1.25, color: MUTED } }, d.place)),
+          h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, padding: '0 6px', lineHeight: 1.1 } }, h('span', { style: { fontFamily: LEX, fontSize: 18, color: lit ? '#e6f1ff' : '#9fdcff' } }, d.time), over ? h('span', { style: { fontSize: 14, fontWeight: 500, color: MUTED } }, tr('הסתיים', 'Ended')) : tag ? h('span', { style: { fontSize: 14, fontWeight: 600, color: '#d4f25c' } }, tag) : null));
       });
 
-      const peopleGrid = D.people.map((p, i) => { const on = p === cur; return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 14, background: on ? 'rgba(111,214,234,.1)' : 'rgba(8,16,34,.35)', border: `1px solid ${on ? p.color : 'rgba(150,190,240,.1)'}`, transition: 'all .6s ease', minWidth: 0 } },
-        h('img', { src: window.wallAvatar(96, p.photo, p.name), alt: '', style: { width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', flex: 'none', border: `1.5px solid ${p.color}` } }),
-        h('div', { style: { display: 'flex', flexDirection: 'column', minWidth: 0 } }, h('span', { style: EN() && !has(p.name) ? { fontSize: 13, fontWeight: 500, lineHeight: 1.15, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : { fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.name), h('span', { style: { fontSize: 12, color: p.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.type))); });
+      // Beside the one in front, the next three.
+      const peopleRow = Array.from({ length: Math.min(3, D.people.length - 1) }, (_, k) => D.people[(pIdx + 1 + k) % D.people.length]).map((p) => h('div', { key: p.name + p.type, style: { display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, animation: 'ovIn .8s ease both' } },
+        h('img', { src: window.wallAvatar(96, p.photo, p.name), alt: '', style: { width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flex: 'none', boxShadow: `0 0 0 1.5px ${p.color}` } }),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 } }, h('span', { style: { fontSize: 14, fontWeight: 600, lineHeight: 1.15, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, p.name), h('span', { style: { fontSize: 13, lineHeight: 1.2, color: p.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.type))));
 
       const panelHead = (title, meta) => h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
-        h('span', { style: { fontSize: 20, fontWeight: 700 } }, title), h('span', { style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: MUTED, letterSpacing: '.08em' } }, meta));
+        h('span', { style: { fontSize: 22, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-.005em' } }, title), h('span', { style: { fontSize: 14, color: MUTED } }, meta));
 
       const showEvents = !hidden('events'), showPeople = !hidden('people'), showNews = !hidden('news');
       const right = !showEvents && !showPeople ? null : h('section', { key: 'r', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 16, minHeight: 0 }, enW('wlPanelIn', 2600, rightFirst)) },
-        showEvents ? h('div', { 'data-w': 'events', style: Object.assign({}, PANEL, { border: `1px solid ${hi(2)}`, padding: '18px 20px 16px', display: 'flex', flexDirection: 'column', gap: 12 }, showPeople ? {} : { flex: 1, minHeight: 0 }) },
-          this.sheen(1, 0), seam('insetInlineEnd', 8400), edgeFlash(8450), panelHead(tr('אירועים', 'Events'), tr('הקרובים', 'UPCOMING')), directorate.length ? directorate : quiet(tr('אין אירועים קרובים', 'No upcoming events'))) : null,
-        showPeople ? h('div', { 'data-w': 'people', style: Object.assign({}, PANEL, { flex: 1, minHeight: 0, border: `1px solid ${hi(2)}`, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 14 }) },
+        showEvents ? h('div', { 'data-w': 'events', style: Object.assign({}, PANEL, { padding: '18px 20px 18px', display: 'flex', flexDirection: 'column', gap: 9 }, showPeople ? {} : { flex: 1, minHeight: 0 }) },
+          this.sheen(1, 0), seam('insetInlineEnd', 8400), edgeFlash(8450), panelHead(tr('אירועים', 'Events'), tr('הקרובים', 'Upcoming')), directorate.length ? directorate : quiet(tr('אין אירועים קרובים', 'No upcoming events'))) : null,
+        showPeople ? h('div', { 'data-w': 'people', style: Object.assign({}, PANEL, { flex: 1, minHeight: 0, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 14 }) },
           this.sheen(2, 4.5), seam('insetInlineEnd', showEvents ? 8520 : 8400), edgeFlash(8450),
-          panelHead(tr('אנשי המנהלת', 'Our people'), D.people.length ? String(pIdx + 1).padStart(2, '0') + ' / ' + String(D.people.length).padStart(2, '0') : ''),
+          panelHead(tr('אנשי המנהלת', 'Our people'), ''),
           D.people.length ? this.spotlight(D, pIdx) : quiet(tr('אין ימי הולדת או רגעים אישיים בימים הקרובים', 'No birthdays or personal moments in the coming days')),
-          D.people.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8, flex: 'none' } }, peopleGrid) : null) : null);
+          peopleRow.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 12, flex: 'none', padding: '0 2px' } }, peopleRow) : null) : null);
 
       let occ = null;
       const guest = this.guestOn(), fest = guest ? null : this.festiveOn(), centerW = 1848 - (right ? 496 : 0) - (showNews ? 496 : 0);
@@ -1202,34 +1220,35 @@
         h('div', { 'data-w': 'emblem', style: { flex: 1, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 } }, this.emblem(rest, entering ? 'wl' : back ? 'back' : '')),
         guest ? this.guestCard(guest) : this.memorialOn() ? this.memorialCard() : (occ = this.occasionToday()) ? this.occasionCard(occ) : null);
 
-      const left = !showNews ? null : h('section', { key: 'l', 'data-w': 'news', style: Object.assign({}, PANEL, { minHeight: 0, border: `1px solid ${hi(1)}`, padding: '18px 18px 0', display: 'flex', flexDirection: 'column', gap: 14 }, enW('wlPanelIn', 2600, leftFirst)) },
+      const left = !showNews ? null : h('section', { key: 'l', 'data-w': 'news', style: Object.assign({}, PANEL, { minHeight: 0, padding: '18px 20px 12px', display: 'flex', flexDirection: 'column', gap: 14 }, enW('wlPanelIn', 2600, leftFirst)) },
         this.sheen(3, 9), seam('insetInlineStart', 8400), edgeFlash(8450),
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 } },
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, h('span', { style: { fontSize: 20, fontWeight: 700 } }, tr('ניוזלטר החלל השבועי', 'Weekly space newsletter')), h('span', { style: { fontSize: 13, color: MUTED } }, [tr('רקיע · הפורום הישראלי לחלל', 'Rakia · The Israeli Space Forum'), D.issue.range].filter(Boolean).join(' · '))),
-          CFG.showQr && D.issue.url ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-            h('span', { style: { fontSize: 11, color: MUTED, textAlign: EN() ? 'right' : 'left', lineHeight: 1.3 } }, tr('לגיליון', 'Full'), h('br'), tr('המלא', 'issue')),
-            h('img', { src: qrData(D.issue.url), alt: 'QR', style: { width: 52, height: 52, borderRadius: 8, background: '#0b1430', padding: 3, border: '1px solid rgba(230,241,255,.25)' } })) : null),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 } }, h('span', { style: { fontSize: 22, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-.005em' } }, tr('ניוזלטר החלל השבועי', 'Weekly space newsletter')), h('span', { style: { fontSize: 14, color: MUTED } }, D.issue.range || tr('רקיע, הפורום הישראלי לחלל', 'Rakia, The Israeli Space Forum'))),
+          CFG.showQr && D.issue.url ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flex: 'none' } },
+            h('span', { style: { fontSize: 13, color: MUTED, textAlign: EN() ? 'right' : 'left', lineHeight: 1.25 } }, tr('לגיליון', 'Full'), h('br'), tr('המלא', 'issue')),
+            h('img', { src: qrData(D.issue.url), alt: 'QR', style: { width: 54, height: 54, borderRadius: 12, background: '#0b1430', padding: 5 } })) : null),
         D.news.length ? this.featured(D, fIdx, fsec) : quiet(tr('הגיליון השבועי יופיע כאן אחרי שייקלט', 'The weekly issue will appear here once it is imported')),
         D.news.length ? this.newsList(D) : null);
 
       // A hidden side panel gives its column to the emblem.
       const main = h('main', { key: 'main', style: { display: 'grid', gridTemplateColumns: [right ? '470px' : '', 'minmax(0,1fr)', left ? '470px' : ''].filter(Boolean).join(' '), gap: 26, padding: '14px 36px 16px', minHeight: 0, position: 'relative', zIndex: 2 } }, right, center, left);
 
-      const tickerBar = hidden('ticker') ? h('div', { key: 'tk' }) : h('div', { key: 'tk', 'data-w': 'ticker', style: Object.assign({ display: 'flex', alignItems: 'center', margin: '0 36px', borderRadius: 999, background: 'rgba(10,20,40,.72)', border: '1px solid rgba(150,190,240,.14)', position: 'relative', zIndex: 2, minWidth: 0, overflow: 'hidden' }, enW('wlFootIn', 2000, 5500)) },
-        h('div', { style: { flex: 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '0 24px', height: '100%', [EN() ? 'borderRight' : 'borderLeft']: '1px solid rgba(150,190,240,.14)', fontSize: 15, fontWeight: 700 } }, tr('אירועים והזדמנויות', 'Events & opportunities')),
+      const tickerBar = hidden('ticker') ? h('div', { key: 'tk' }) : h('div', { key: 'tk', 'data-w': 'ticker', style: Object.assign({ display: 'flex', alignItems: 'center', margin: '0 36px', borderRadius: 999, background: 'linear-gradient(180deg,rgba(20,34,64,.92),rgba(11,21,44,.94))', position: 'relative', zIndex: 2, minWidth: 0, overflow: 'hidden' }, enW('wlFootIn', 2000, 5500)) },
+        h('div', { style: { flex: 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '0 26px', fontSize: 16, fontWeight: 700 } }, tr('אירועים והזדמנויות', 'Events & opportunities')), h('div', { key: 'gl', className: 'glass' }),
         D.ticker.length ? this.ticker(D) : quiet(tr('אין אירועים או הזדמנויות קרובים', 'No upcoming events or opportunities'), { padding: '0 26px' }));
 
-      const launches = this.launchVals(D.launches, now).slice(0, 4).map((l, i) => h('div', { key: i, 'data-w': 'launch', style: Object.assign({ height: 84, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '0 14px', borderRadius: 22, background: 'linear-gradient(180deg,rgba(40,62,104,.38),rgba(12,22,44,.6))', border: `1px solid ${l.border}`, boxShadow: l.shadow, minWidth: 0 }, enW('wlFootIn', 1800, 5900 + 80 * i)) },
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 } },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-            h('span', { style: { padding: '2px 9px', borderRadius: 999, fontSize: 11, fontWeight: 500, color: l.statusColor, border: `1px solid ${l.statusColor}` } }, l.status),
-            h('span', { dir: 'ltr', style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: MUTED } }, l.when)),
-          h('span', { style: { fontSize: 16, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, l.mission),
-          h('span', { style: { fontSize: 12, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, l.vehicle + ' · ' + l.site)),
-        h('div', { dir: 'ltr', style: { display: 'flex', gap: 4, flex: 'none' } }, l.segs.map((s, j) => h('div', { key: j, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 34, padding: '5px 3px', borderRadius: 10, background: 'rgba(6,12,26,.7)', border: '1px solid rgba(150,190,240,.12)' } },
-          h('span', { style: { fontFamily: "'Lexend',sans-serif", fontSize: 17, fontWeight: 400, color: l.numColor, lineHeight: 1.1 } }, s.v), h('span', { style: { fontSize: 10, color: '#6f82a6' } }, s.u))))));
-      const footer = hidden('launches') ? h('div', { key: 'ft' }) : h('footer', { key: 'ft', 'data-w': 'launches', style: { display: 'grid', gridTemplateColumns: '150px repeat(4,minmax(0,1fr))', alignItems: 'center', gap: 16, padding: '12px 36px 16px', position: 'relative', zIndex: 2 } },
-        h('div', { style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 3 }, enW('wlFootIn', 1800, 5800)) }, h('span', { style: { fontSize: 18, fontWeight: 700 } }, tr('שיגורים קרובים', 'Upcoming launches')), h('span', { style: { fontSize: 12, color: MUTED, whiteSpace: 'nowrap' } }, tr('שעון ישראל', 'Israel time') + ' · Launch Library')),
+      const launches = this.launchVals(D.launches, now).slice(0, 4).map((l, i) => h('div', { key: i, 'data-w': 'launch', style: Object.assign({ height: 88, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '0 18px', borderRadius: 22, background: l.next ? 'linear-gradient(180deg,rgba(52,70,72,.94),rgba(18,31,48,.96))' : 'linear-gradient(180deg,rgba(28,45,81,.93),rgba(12,22,46,.95))', minWidth: 0 }, enW('wlFootIn', 1800, 5900 + 80 * i)) },
+        h('div', { className: 'glass' + (l.next ? ' lime' : '') }),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, lineHeight: 1.22 } },
+          h('span', { style: { fontSize: 18, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, l.mission),
+          h('span', { style: { fontSize: 14, color: '#bccae2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, String(l.vehicle).split(' · ')[0] + ', ' + String(l.site).split(',')[0]),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, whiteSpace: 'nowrap' } },
+            h('span', { style: { width: 7, height: 7, flex: 'none', borderRadius: '50%', background: l.statusColor } }), h('span', { style: { fontWeight: 500, color: l.statusColor } }, l.status),
+            h('span', { dir: 'ltr', style: { color: MUTED } }, l.when))),
+        h('div', { dir: 'ltr', style: { display: 'flex', flex: 'none' } }, l.segs.map((s, j) => h('div', { key: j, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 42, borderLeft: j ? '1px solid rgba(150,190,240,.15)' : 'none' } },
+          h('span', { style: { fontFamily: LEX, fontSize: 24, fontWeight: 400, color: l.numColor, lineHeight: 1 } }, s.v), h('span', { style: { fontSize: 13, lineHeight: 1, color: MUTED } }, s.u))))));
+      const footer = hidden('launches') ? h('div', { key: 'ft' }) : h('footer', { key: 'ft', 'data-w': 'launches', style: { display: 'grid', gridTemplateColumns: '146px repeat(4,minmax(0,1fr))', alignItems: 'center', gap: 14, padding: '14px 36px 16px', position: 'relative', zIndex: 2 } },
+        h('div', { style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 3 }, enW('wlFootIn', 1800, 5800)) }, h('span', { style: { fontSize: 20, fontWeight: 700, lineHeight: 1.2 } }, tr('שיגורים קרובים', 'Upcoming launches')), h('span', { style: { fontSize: 14, color: MUTED, whiteSpace: 'nowrap' } }, tr('שעון ישראל', 'Israel time'))),
         launches.length ? launches : quiet(tr('אין כרגע נתוני שיגורים', 'No launch data right now'), Object.assign({ gridColumn: '2 / -1' }, enW('wlFootIn', 1800, 5900))));
 
       return stage([h(React.Fragment, { key: 'amb' }, this.ambient()), header, main, tickerBar, footer,

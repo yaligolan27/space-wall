@@ -51,6 +51,19 @@ window.makeWallOverlays = (React) => {
   const tr = (he, en) => (EN() ? en : he);
   const shell = (children, extra) => h('div', { style: Object.assign({ position: 'absolute', inset: 0, zIndex: 50, overflow: 'hidden', animation: 'ovIn .9s ease both', direction: EN() ? 'ltr' : 'rtl', fontFamily: 'Heebo, sans-serif', color: '#e6f1ff' }, extra) }, children);
 
+  // ---------- the sky behind the moments: the wall's own deep blue, its stars, and the Earth's lit edge along the bottom ----------
+  // `c` is the colour of the light on that edge ("r,g,b"), `y` how high it stands. Nothing here moves or blurs, so it costs one draw.
+  const Space = ({ c = '92,160,255', y = 850, key }) => h('div', { key: key || 'bg', style: { position: 'absolute', inset: 0, overflow: 'hidden', background: `radial-gradient(ellipse 1500px 620px at 50% ${y}px, rgba(${c},.2), rgba(${c},0)), radial-gradient(ellipse 1300px 900px at 50% 40%, #0d2149 0%, #07122a 52%, #040914 100%)` } },
+    h('div', { style: { position: 'absolute', inset: 0, opacity: .8, backgroundImage: `url(${starTile()})`, backgroundSize: '512px 512px' } }),
+    h('div', { style: { position: 'absolute', left: '50%', top: y, width: 5200, height: 5200, marginLeft: -2600, borderRadius: '50%', background: `radial-gradient(ellipse 1500px 260px at 50% 0, rgba(${c},.3), rgba(${c},0)), #040a18`,
+      boxShadow: `inset 0 3px 5px rgba(225,240,255,.75), inset 0 14px 46px rgba(${c},.55), 0 -3px 22px rgba(${c},.6), 0 -16px 110px rgba(${c},.34)`, WebkitMaskImage: 'radial-gradient(ellipse 1250px 900px at 50% 0, #000 30%, transparent 100%)', maskImage: 'radial-gradient(ellipse 1250px 900px at 50% 0, #000 30%, transparent 100%)' } }),
+    h('div', { style: { position: 'absolute', inset: 0, background: `url(${dither()}) 0 0/128px 128px repeat` } }));
+  // A person's picture in a fine ring of light.
+  const Portrait = ({ p, size, c, bright }) => h('div', { style: { position: 'relative', width: size, height: size } },
+    bright ? h('div', { style: { position: 'absolute', inset: -size * .3, borderRadius: '50%', background: `radial-gradient(circle closest-side, ${c}59 40%, ${c}00)`, animation: 'breathe 6s ease-in-out infinite' } }) : null,
+    h('div', { style: { position: 'absolute', inset: bright ? -9 : -6, borderRadius: '50%', background: bright ? `conic-gradient(${c}, #ffffff 12%, ${c} 26%, ${c}55 60%, ${c})` : `linear-gradient(180deg, ${c}, ${c}40)`, animation: bright ? 'spin 12s linear infinite' : 'none' } }),
+    h('img', { src: window.wallAvatar(600, p.photo, p.name), alt: p.name, style: { position: 'absolute', inset: bright ? -5 : -3.5, width: size + (bright ? 10 : 7), height: size + (bright ? 10 : 7), boxSizing: 'border-box', borderRadius: '50%', objectFit: 'cover', border: `${bright ? 7 : 5}px solid #0a1530` } }));
+
   // ---------- particles: fireworks + confetti ----------
   const Party = () => {
     const ref = useRef(null);
@@ -60,7 +73,8 @@ window.makeWallOverlays = (React) => {
       const k = Math.min(2, Math.max(0.5, (c.getBoundingClientRect().width / W || 1) * (window.__pageScale ? window.__pageScale() : 1) * (window.devicePixelRatio || 1)));
       c.width = Math.round(W * k); c.height = Math.round(H * k); g.setTransform(k, 0, 0, k, 0, 0);
       const COLORS = ['#d4f25c', '#6fd6ea', '#e9b872', '#b9a6f5', '#ffffff', '#f2a37a'];
-      const conf = Array.from({ length: 180 }, () => ({ x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 1.5, vy: 1.5 + Math.random() * 2.5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .2, w: 8 + Math.random() * 8, h: 4 + Math.random() * 6, c: COLORS[(Math.random() * COLORS.length) | 0] }));
+      g.lineCap = 'round';
+      const conf = Array.from({ length: 130 }, () => ({ x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 1.5, vy: 1.5 + Math.random() * 2.5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .2, w: 7 + Math.random() * 7, h: 5 + Math.random() * 5, c: COLORS[(Math.random() * COLORS.length) | 0] }));
       const rockets = [], sparks = []; let next = 0, raf, t0 = performance.now();
       const loop = (now) => {
         const t = (now - t0) / 1000;
@@ -69,10 +83,10 @@ window.makeWallOverlays = (React) => {
         g.globalCompositeOperation = 'lighter';
         for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy; r.vy *= .985; g.fillStyle = r.c; g.beginPath(); g.arc(r.x, r.y, 3, 0, 6.28); g.fill();
           if (r.y <= r.ty || r.vy > -2) { for (let k = 0; k < 90; k++) { const a = Math.random() * 6.28, s = 2 + Math.random() * 6; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: r.c }); } rockets.splice(i, 1); } }
-        for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vx *= .97; s.vy = s.vy * .97 + .06; s.life -= .012; if (s.life <= 0) { sparks.splice(i, 1); continue; } g.globalAlpha = s.life; g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, 2.2, 0, 6.28); g.fill(); }
+        for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vx *= .965; s.vy = s.vy * .965 + .05; s.life -= .011; if (s.life <= 0) { sparks.splice(i, 1); continue; } g.globalAlpha = s.life * s.life; g.strokeStyle = s.life > .8 ? '#ffffff' : s.c; g.lineWidth = 2.4 * s.life + .4; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 3.2, s.y - s.vy * 3.2); g.stroke(); }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         for (const p of conf) { p.x += p.vx + Math.sin(t * 2 + p.r) * .6; p.y += p.vy; p.r += p.vr; if (p.y > H + 20 && t < 9) { p.y = -20; p.x = Math.random() * W; }
-          g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(t * 4 + p.r)); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); }
+          g.save(); g.translate(p.x, p.y); g.rotate(p.r); const tilt = Math.cos(t * 4 + p.r); g.scale(1, tilt); g.fillStyle = p.c; g.globalAlpha = .55 + .45 * Math.abs(tilt); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); }
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
@@ -86,18 +100,16 @@ window.makeWallOverlays = (React) => {
     Birthday: 'Happy Birthday!', Farewell: 'All the best ahead!', Welcome: 'Welcome aboard!', Congratulations: 'Congratulations!' };
   const Celebration = ({ person }) => {
     const p = person;
+    const title = TITLES[p.type] || tr('מזל טוב!', 'Congratulations!'), said = title.toLowerCase().includes(String(p.type).toLowerCase());
     return shell([
-      h('div', { key: 'bg', style: { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 900px 640px at 50% 50%, rgba(20,40,80,.88), rgba(4,9,20,.96))', backdropFilter: 'blur(10px)' } }),
+      h(Space, { key: 'bg', y: 900 }),
       h(Party, { key: 'party' }),
-      h('div', { key: 'c', style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26 } },
-        h('div', { style: { position: 'relative', width: 300, height: 300, animation: 'popIn 1s cubic-bezier(.2,1.4,.4,1) .2s both' } },
-          h('div', { style: { position: 'absolute', inset: -14, borderRadius: '50%', background: `conic-gradient(${p.color}, #6fd6ea, #d4f25c, ${p.color})`, animation: 'spin 5s linear infinite', filter: 'blur(1px)' } }),
-          h('div', { style: { position: 'absolute', inset: -40, borderRadius: '50%', border: `2px solid ${p.color}`, animation: 'ping 2.4s ease-out infinite' } }),
-          h('img', { src: window.wallAvatar(400, p.photo, p.name), alt: p.name, style: { position: 'absolute', inset: 0, width: 300, height: 300, borderRadius: '50%', objectFit: 'cover', border: '6px solid #0a1428' } })),
-        h('div', { style: { fontSize: 30, fontWeight: 700, color: '#0a1224', background: p.color, padding: '8px 28px', borderRadius: 999, animation: 'rise .8s ease .6s both' } }, p.type),
-        h('div', { style: { fontSize: 120, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', textShadow: `0 0 60px ${p.color}66`, animation: 'rise .9s ease .8s both' } }, TITLES[p.type] || tr('מזל טוב!', 'Congratulations!')),
-        h('div', { style: { fontSize: 72, fontWeight: 700, lineHeight: 1.1, animation: 'rise .9s ease 1s both' } }, p.name),
-        h('div', { style: { fontSize: 30, color: '#b3c2dc', fontWeight: 300, animation: 'rise .9s ease 1.2s both' } }, [p.line, tr('כל המנהלת מברכת', 'Warm wishes from all of us at the Space Program Office')].filter(Boolean).join(' · ')))
+      h('div', { key: 'c', style: { position: 'absolute', inset: '0 0 40px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } },
+        h('div', { style: { animation: 'popIn 1.1s cubic-bezier(.16,1,.3,1) .2s both' } }, h(Portrait, { p, size: 320, c: p.color, bright: true })),
+        said ? null : h('div', { style: { marginTop: 44, fontSize: 34, fontWeight: 600, lineHeight: 1, color: p.color, animation: 'rise .9s cubic-bezier(.16,1,.3,1) .6s both' } }, p.type),
+        h('div', { style: { marginTop: said ? 50 : 20, fontSize: 124, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: '#fff', textShadow: '0 8px 40px rgba(4,9,20,.6)', animation: 'rise 1s cubic-bezier(.16,1,.3,1) .75s both' } }, title),
+        h('div', { style: { marginTop: 24, fontSize: 74, fontWeight: 600, lineHeight: 1.1, color: p.color, animation: 'rise 1s cubic-bezier(.16,1,.3,1) .95s both' } }, p.name),
+        h('div', { style: { marginTop: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: 32, lineHeight: 1.35, color: '#c3d1e8', animation: 'rise 1s cubic-bezier(.16,1,.3,1) 1.15s both' } }, p.line ? h('span', null, p.line) : null, h('span', { style: { color: '#9aabc9' } }, tr('כל המנהלת מברכת', 'Warm wishes from all of us at the Space Program Office'))))
     ]);
   };
 
@@ -112,25 +124,19 @@ window.makeWallOverlays = (React) => {
     const anyToday = list.some((p) => diff(p.on) === 0);
     const rows = []; for (let i = 0; i < n; i += perRow) rows.push(list.slice(i, i + perRow));
     return shell([
-      h('div', { key: 'bg', style: { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 1100px 760px at 50% 45%, rgba(40,32,70,.92), rgba(4,9,20,.97))', backdropFilter: 'blur(10px)' } }),
+      h(Space, { key: 'bg', y: 1025 }),
       anyToday ? h(Party, { key: 'party' }) : null,
-      h('div', { key: 'c', style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: n > 3 ? 34 : 50 } },
-        h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, animation: 'rise .8s ease .1s both' } },
-          h('div', { style: { fontSize: 26, fontWeight: 700, color: '#0a1224', background: '#e9b872', padding: '6px 26px', borderRadius: 999 } }, tr('ימי הולדת', 'Birthdays')),
-          h('div', { style: { fontSize: n > 3 ? 84 : 100, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', textShadow: '0 0 60px rgba(233,184,114,.4)' } }, anyToday && n === 1 ? tr('יום הולדת שמח!', 'Happy Birthday!') : tr('ימי הולדת קרובים', 'Upcoming birthdays'))),
+      h('div', { key: 'c', style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: n > 3 ? 44 : 64 } },
+        h('div', { style: { fontSize: n > 3 ? 84 : 104, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: '#fff', animation: 'rise .9s cubic-bezier(.16,1,.3,1) .1s both' } }, anyToday && n === 1 ? tr('יום הולדת שמח!', 'Happy Birthday!') : tr('ימי הולדת קרובים', 'Upcoming birthdays')),
         rows.map((row, r) => h('div', { key: r, style: { display: 'flex', gap: n > 3 ? 70 : 90, justifyContent: 'center' } }, row.map((p, i) => {
           const isToday = diff(p.on) === 0, k = r * perRow + i;
-          return h('div', { key: k, style: { width: big + 120, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, animation: `rise .9s ease ${0.4 + k * 0.15}s both` } },
-            h('div', { style: { position: 'relative', width: big, height: big } },
-              isToday ? h('div', { style: { position: 'absolute', inset: -12, borderRadius: '50%', background: 'conic-gradient(#e9b872, #6fd6ea, #d4f25c, #e9b872)', animation: 'spin 5s linear infinite' } }) : null,
-              isToday ? h('div', { style: { position: 'absolute', inset: -34, borderRadius: '50%', border: '2px solid #e9b872', animation: 'ping 2.4s ease-out infinite' } }) : null,
-              h('img', { src: window.wallAvatar(400, p.photo, p.name), alt: p.name, style: { position: 'absolute', inset: 0, width: big, height: big, borderRadius: '50%', objectFit: 'cover', border: isToday ? '6px solid #0a1428' : '3px solid rgba(233,184,114,.55)' } })),
-            h('div', { style: { fontSize: n > 3 ? 40 : 50, fontWeight: 700, lineHeight: 1.1, textAlign: 'center' } }, p.name),
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, fontSize: n > 3 ? 26 : 30 } },
-              h('span', { style: { color: isToday ? '#0a1224' : '#e9b872', background: isToday ? '#e9b872' : 'transparent', border: '1px solid #e9b872', borderRadius: 999, padding: '2px 16px', fontWeight: 700 } }, when(p.on)),
-              h('span', { dir: 'ltr', style: { fontFamily: LEX, color: '#b3c2dc' } }, p.date)));
+          return h('div', { key: k, style: { width: big + 120, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, animation: `rise 1s cubic-bezier(.16,1,.3,1) ${0.35 + k * 0.12}s both` } },
+            h(Portrait, { p, size: big, c: '#e9b872', bright: isToday }),
+            h('div', { style: { marginTop: 18, fontSize: n > 3 ? 38 : 48, fontWeight: 700, lineHeight: 1.1, textAlign: 'center' } }, p.name),
+            h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 14, fontSize: n > 3 ? 27 : 32, lineHeight: 1.2 } },
+              h('span', { style: { fontWeight: 700, color: '#e9b872' } }, when(p.on)), h('span', { dir: 'ltr', style: { fontFamily: LEX, fontSize: '.88em', color: '#9aabc9' } }, p.date)));
         }))),
-        h('div', { style: { fontSize: 28, color: '#b3c2dc', fontWeight: 300, animation: 'rise .9s ease 1.4s both' } }, tr('כל המנהלת מאחלת מזל טוב', 'Warm wishes from all of us at the Space Program Office')))
+        h('div', { style: { fontSize: 30, color: '#c3d1e8', animation: 'rise .9s ease 1.4s both' } }, tr('כל המנהלת מאחלת מזל טוב', 'Warm wishes from all of us at the Space Program Office')))
     ]);
   };
 
@@ -138,23 +144,27 @@ window.makeWallOverlays = (React) => {
   const LaunchMode = ({ launch }) => {
     const now = useNow(100), at = Date.parse(launch.at), d = at - now, live = d <= 0;
     const a = Math.abs(d), m = Math.floor(a / 60e3), s = Math.floor(a / 1e3) % 60, ds = Math.floor(a / 100) % 10;
-    const frac = Math.max(0, Math.min(1, d / 600e3));
-    const steps = [['GO/NO-GO', d < 540e3], [tr('מילוי דלק', 'Fueling'), d < 420e3], [tr('מערכות פנימיות', 'Internal power'), d < 120e3], [tr('הצתה', 'Ignition'), d < 3e3], [tr('המראה', 'Liftoff'), live]];
+    // The way to liftoff: five stations, the line filling from one to the next as its time comes.
+    const AT = [540, 420, 120, 3, 0], names = [tr('אישור שיגור', 'Go for launch'), tr('מילוי דלק', 'Fueling'), tr('מערכות פנימיות', 'Internal power'), tr('הצתה', 'Ignition'), tr('המראה', 'Liftoff')];
+    const left = d / 1000, k = AT.findIndex((x) => left > x), at4 = k < 0 ? 4 : k === 0 ? 0 : k - 1 + (AT[k - 1] - left) / (AT[k - 1] - AT[k]);
+    const hue = live ? '#ffc98a' : '#d4f25c', start = EN() ? 'left' : 'right';
     return shell([
-      h('div', { key: 'bg', style: { position: 'absolute', inset: 0, background: live ? 'radial-gradient(ellipse at 50% 100%, rgba(255,170,90,.35), rgba(8,14,30,.99) 60%)' : 'radial-gradient(ellipse at 50% 60%, rgba(16,40,78,.97), rgba(4,9,20,.99) 70%)', transition: 'background 1.5s ease' } }),
-      h('div', { key: 'grid', style: { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(111,214,234,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(111,214,234,.06) 1px, transparent 1px)', backgroundSize: '60px 60px', WebkitMaskImage: 'radial-gradient(ellipse at center, #000 30%, transparent 75%)' } }),
+      h(Space, { key: 'bg', y: 880, c: live ? '255,150,70' : undefined }),
+      live ? h('div', { key: 'trail', style: { position: 'absolute', left: '50%', bottom: 180, width: 14, marginLeft: -7, height: 900, borderRadius: 14, background: 'linear-gradient(0deg, rgba(255,170,90,0), rgba(255,200,130,.5) 60%, #fff)', filter: 'blur(4px)', transformOrigin: 'bottom', animation: 'liftoff 4s cubic-bezier(.5,0,.8,.4) both, ovOut 2.4s ease 3.2s both' } }) : null,
       live ? h('div', { key: 'flash', style: { position: 'absolute', inset: 0, background: '#fff', animation: 'flash 1.2s ease-out both', pointerEvents: 'none' } }) : null,
-      h('div', { key: 'top', style: { position: 'absolute', top: 60, left: 0, right: 0, display: 'flex', justifyContent: 'center' } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, padding: '12px 30px', borderRadius: 999, border: `1px solid ${live ? '#e9b872' : '#d4f25c'}`, background: 'rgba(10,20,40,.7)', fontSize: 26, fontWeight: 700, color: live ? '#e9b872' : '#d4f25c' } },
-          h('span', { style: { width: 14, height: 14, borderRadius: '50%', background: 'currentColor', boxShadow: '0 0 16px currentColor', animation: 'breathe 1s ease-in-out infinite' } }), live ? tr('שוגר! · LIFTOFF', 'LIFTOFF!') : tr('מצב שיגור · LAUNCH MODE', 'LAUNCH MODE'))),
-      h('div', { key: 'mid', style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18 } },
-        h('div', { style: { fontSize: 34, color: '#8b9dbd', fontWeight: 300, whiteSpace: 'nowrap' } }, launch.vehicle + ' · ' + launch.site),
-        h('div', { style: { fontSize: 78, fontWeight: 700, lineHeight: 1.05, textAlign: 'center' } }, launch.mission),
-        h('div', { dir: 'ltr', style: { fontFamily: LEX, fontVariantNumeric: 'tabular-nums', fontSize: 260, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.02em', color: live ? '#e9b872' : '#ffffff', textShadow: live ? '0 0 80px rgba(233,184,114,.6)' : '0 0 60px rgba(111,214,234,.35)' } },
-          (live ? 'T+' : 'T−') + p2(m) + ':' + p2(s), h('span', { style: { fontSize: 110, color: live ? '#e9b872' : '#6fd6ea' } }, '.' + ds)),
-        h('div', { style: { width: 1100, height: 6, borderRadius: 6, background: 'rgba(150,190,240,.15)', overflow: 'hidden' } }, h('div', { style: { height: '100%', width: (100 - frac * 100) + '%', background: 'linear-gradient(270deg,#d4f25c,#6fd6ea)', boxShadow: '0 0 20px #6fd6ea', transition: 'width .1s linear' } })),
-        h('div', { style: { display: 'flex', gap: 14, marginTop: 10 } }, steps.map(([lab, done], i) => h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 22px', borderRadius: 999, fontSize: 22, fontWeight: 500, whiteSpace: 'nowrap', border: `1px solid ${done ? 'rgba(143,224,184,.7)' : 'rgba(150,190,240,.2)'}`, color: done ? '#8fe0b8' : '#6f82a6', background: done ? 'rgba(143,224,184,.08)' : 'transparent', transition: 'all .6s ease' } }, h('span', null, done ? '✓' : '○'), lab)))),
-      live ? h('div', { key: 'trail', style: { position: 'absolute', left: '50%', bottom: 0, width: 8, marginLeft: -4, height: 1080, background: 'linear-gradient(0deg, rgba(255,200,120,0), rgba(255,220,160,.9) 60%, #fff)', filter: 'blur(2px)', transformOrigin: 'bottom', animation: 'liftoff 4s cubic-bezier(.5,0,.8,.4) both' } }) : null
+      h('div', { key: 'mid', style: { position: 'absolute', inset: '0 0 30px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, fontSize: 34, fontWeight: 700, lineHeight: 1, color: hue } },
+          h('span', { style: { width: 13, height: 13, borderRadius: '50%', background: 'currentColor', animation: 'breathe 1.6s ease-in-out infinite' } }), live ? tr('שוגר!', 'Liftoff!') : tr('לקראת שיגור', 'Counting down')),
+        h('div', { style: { marginTop: 26, fontSize: 88, fontWeight: 800, lineHeight: 1.05, letterSpacing: '-.01em', color: '#fff', textAlign: 'center' } }, launch.mission),
+        h('div', { style: { marginTop: 12, display: 'flex', gap: 22, fontSize: 34, color: '#c3d1e8', whiteSpace: 'nowrap' } }, h('span', { dir: 'auto' }, String(launch.vehicle).split(' · ')[0]), h('span', { style: { width: 1.5, alignSelf: 'center', height: 30, background: 'rgba(195,209,232,.35)' } }), h('span', null, launch.site)),
+        h('div', { dir: 'ltr', style: { marginTop: 18, fontFamily: LEX, fontVariantNumeric: 'tabular-nums', fontSize: 280, fontWeight: 300, lineHeight: 1.05, letterSpacing: '-0.03em', color: live ? hue : '#ffffff', textShadow: '0 10px 60px rgba(4,9,20,.55)' } },
+          h('span', { style: { fontSize: 150, color: live ? hue : '#9fdcff', paddingRight: 22 } }, live ? 'T+' : 'T−'), p2(m) + ':' + p2(s), h('span', { style: { fontSize: 120, color: live ? hue : '#9fdcff' } }, '.' + ds)),
+        h('div', { style: { position: 'relative', width: 1160, height: 74, marginTop: 34 } },
+          h('div', { style: { position: 'absolute', top: 8, left: 0, right: 0, height: 4, borderRadius: 4, background: 'rgba(150,190,240,.2)' } }),
+          h('div', { style: { position: 'absolute', top: 8, [start]: 0, width: at4 * 25 + '%', height: 4, borderRadius: 4, background: hue, boxShadow: `0 0 18px ${hue}88`, transition: 'width .12s linear' } }),
+          names.map((t, i) => { const done = left <= AT[i]; return h('div', { key: i, style: { position: 'absolute', top: 0, [start]: i * 25 + '%', width: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 } },
+            h('span', { style: { width: 20, height: 20, flex: 'none', boxSizing: 'border-box', borderRadius: '50%', background: done ? hue : '#0b1a38', border: `3px solid ${done ? hue : '#3a5179'}`, transition: 'all .6s ease' } }),
+            h('span', { style: { fontSize: 25, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap', color: done ? '#fff' : '#8fa2c4', transition: 'color .6s ease' } }, t)); })))
     ]);
   };
 
@@ -176,8 +186,8 @@ window.makeWallOverlays = (React) => {
           h('div', { style: { position: 'absolute', inset: 30, borderRadius: '50%', border: '1px dashed rgba(111,214,234,.35)', animation: 'spin 30s linear infinite' } }),
           h('div', { style: { position: 'absolute', inset: 110, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #fff, #dfeaf7 60%, #a9c3e2)', boxShadow: `0 0 ${60 + (10 - n) * 12}px rgba(111,214,234,.55)`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: n === 0 ? 'scale(1.25)' : 'scale(1)', transition: 'transform .9s cubic-bezier(.3,1.4,.5,1), box-shadow .8s ease' } }, h('img', { src: logo, alt: '', style: { width: '82%', height: '82%', objectFit: 'contain' } })),
           h('div', { key: n, dir: 'ltr', style: { position: 'absolute', left: 0, right: 0, bottom: -150, textAlign: 'center', fontFamily: LEX, fontSize: 110, fontWeight: 300, color: n === 0 ? '#d4f25c' : '#fff', animation: 'countPop .9s ease both', fontVariantNumeric: 'tabular-nums' } }, n === 0 ? 'LIFTOFF' : p2(n))),
-        h('div', { style: { fontSize: 40, fontWeight: 700, letterSpacing: '.02em' } }, tr('מנהלת החלל · סרטון תדמית', 'Space Program Office · Promo video')),
-        h('div', { style: { fontFamily: MONO, fontSize: 20, color: '#8b9dbd', letterSpacing: '.2em' } }, '12:00 · DAILY BROADCAST')) : null,
+        h('div', { style: { fontSize: 46, fontWeight: 700, lineHeight: 1.1 } }, tr('מנהלת החלל', 'Space Program Office')),
+        h('div', { style: { marginTop: -28, fontSize: 28, color: '#9aabc9' } }, tr('סרטון התדמית של 12:00', 'The 12:00 film'))) : null,
       src ? h('video', { key: 'v', ref: vid, src, preload: 'auto', playsInline: true, onEnded: () => onDone && onDone(), style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', background: '#000', visibility: playing ? 'visible' : 'hidden', animation: playing ? 'ovIn 1s ease both' : 'none' } }) : null,
       n === 0 && !playing ? h('div', { key: 'fl', style: { position: 'absolute', inset: 0, background: '#fff', animation: 'flash 1.2s ease-out both', pointerEvents: 'none' } }) : null
     ]);
@@ -187,15 +197,15 @@ window.makeWallOverlays = (React) => {
   // `until` is when this screen itself ends (the remote can show an event for less, or after, its own end).
   // With a picture (event.img), the words take one side and the picture, whole and uncropped, the other.
   const EventTakeover = ({ event, until }) => shell([
-    h('div', { key: 'bg', style: { position: 'absolute', inset: 0, background: 'linear-gradient(160deg,#0b1d42 0%,#040914 70%)' } }),
+    h(Space, { key: 'bg', y: 1000 }),
     h('div', { key: 'c', style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 80, padding: 134, boxSizing: 'border-box' } },
       h('div', { style: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 27 } },
-        h('span', { style: { fontSize: 38, fontWeight: 700, color: '#9fdcff', letterSpacing: '.08em', animation: 'rise .8s ease .2s both' } }, tr('עכשיו במנהלת', 'Happening now')),
-        h('span', { style: { fontSize: event.img ? 84 : 108, fontWeight: 800, lineHeight: 1.1, textWrap: 'balance', animation: 'rise .9s ease .4s both' } }, event.title),
+        h('span', { style: { display: 'flex', alignItems: 'center', gap: 16, fontSize: 40, fontWeight: 700, color: '#d4f25c', animation: 'rise .9s cubic-bezier(.16,1,.3,1) .2s both' } }, h('i', { style: { width: 14, height: 14, borderRadius: '50%', background: 'currentColor', animation: 'breathe 2.4s ease-in-out infinite' } }), tr('עכשיו במנהלת', 'Happening now')),
+        h('span', { style: { fontSize: event.img ? 84 : 116, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-.01em', color: '#fff', textWrap: 'balance', animation: 'rise .9s ease .4s both' } }, event.title),
         // `when`: its hours, or its days for an event of several days ('' all day); older moments carry only start/end
-        h('span', { style: { fontSize: 44, color: '#cfe0f7', animation: 'rise .9s ease .6s both' } }, [event.when != null ? event.when : event.start + '–' + event.end, event.place].filter(Boolean).join(' · '))),
-      event.img ? h('img', { src: event.img, alt: '', onError: (ev) => { ev.currentTarget.style.display = 'none'; }, style: { flex: 'none', display: 'block', maxWidth: 760, maxHeight: 760, borderRadius: 28, border: '1px solid rgba(150,190,240,.22)', boxShadow: '0 30px 80px rgba(0,0,0,.55)', animation: 'popIn 1s cubic-bezier(.2,1.4,.4,1) .3s both' } }) : null),
-    h('span', { key: 'end', style: { position: 'absolute', bottom: 77, [EN() ? 'left' : 'right']: 134, fontSize: 29, color: '#8b9dbd' } }, tr('יורד לבד ב-', 'Until ') + (until ? fmtHM.format(new Date(until)) : event.end))
+        h('span', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px 28px', fontSize: 46, color: '#cfe0f7', animation: 'rise .9s cubic-bezier(.16,1,.3,1) .6s both' } }, [event.when != null ? event.when : event.start + '–' + event.end, event.place].filter(Boolean).map((t, i) => h('span', { key: i, style: { fontWeight: i ? 400 : 600, color: i ? '#a9bbd8' : '#fff' } }, t)))),
+      event.img ? h('img', { src: event.img, alt: '', onError: (ev) => { ev.currentTarget.style.display = 'none'; }, style: { flex: 'none', display: 'block', maxWidth: 760, maxHeight: 760, borderRadius: 28, boxShadow: '0 0 0 1px rgba(210,230,255,.16), 0 40px 90px rgba(0,0,0,.5)', animation: 'popIn 1.1s cubic-bezier(.16,1,.3,1) .3s both' } }) : null),
+    h('span', { key: 'end', style: { position: 'absolute', bottom: 77, [EN() ? 'left' : 'right']: 134, fontSize: 28, color: '#9aabc9' } }, tr('יורד לבד ב-', 'Until ') + (until ? fmtHM.format(new Date(until)) : event.end))
   ]);
 
   // ---------- welcome screen for a delegation's visit, until "enter" in the remote ----------
@@ -812,12 +822,12 @@ window.makeWallOverlays = (React) => {
         h('div', { style: { marginTop: 70, display: 'flex', alignItems: 'center', gap: 18, animation: 'rise 1s ease 2s both' } },
           h('img', { src: '/assets/emblem-3d.png', alt: '', style: { width: 84, height: 84, margin: '-10px -6px -10px -8px', filter: 'drop-shadow(0 0 14px rgba(90,160,255,.3))' } }),
           h('span', { style: { fontSize: 26, fontWeight: 700, color: '#e6f1ff', letterSpacing: en ? '.06em' : '.01em' } }, tr('מנהלת החלל', 'SPACE PROGRAM OFFICE')),
-          h('span', { style: { fontFamily: MONO, fontSize: 16, color: 'rgba(230,241,255,.55)', letterSpacing: '.24em' } }, tr('מדינת ישראל', 'STATE OF ISRAEL'))))
+          h('span', { style: { fontSize: 24, color: 'rgba(230,241,255,.6)' } }, tr('מדינת ישראל', 'State of Israel'))))
     ]);
   };
 
   // ---------- small toast (e.g. "שוגר") ----------
-  const Toast = ({ title, line }) => h('div', { style: { position: 'absolute', top: 104, left: '50%', transform: 'translateX(-50%)', zIndex: 40, display: 'flex', alignItems: 'center', gap: 16, padding: '14px 26px', borderRadius: 999, background: 'rgba(10,20,40,.92)', border: '1px solid rgba(233,184,114,.6)', boxShadow: '0 20px 50px rgba(0,0,0,.5), 0 0 30px rgba(233,184,114,.2)', animation: 'toastIn .7s cubic-bezier(.2,1.3,.4,1) both', direction: EN() ? 'ltr' : 'rtl', fontFamily: 'Heebo', color: '#e6f1ff', whiteSpace: 'nowrap' } },
+  const Toast = ({ title, line }) => h('div', { style: { position: 'absolute', top: 104, left: '50%', transform: 'translateX(-50%)', zIndex: 40, display: 'flex', alignItems: 'center', gap: 16, padding: '14px 26px', borderRadius: 999, background: 'rgba(10,20,40,.92)', boxShadow: 'inset 0 0 0 1px rgba(233,184,114,.4), 0 20px 50px rgba(0,0,0,.5)', animation: 'toastIn .7s cubic-bezier(.2,1.3,.4,1) both', direction: EN() ? 'ltr' : 'rtl', fontFamily: 'Heebo', color: '#e6f1ff', whiteSpace: 'nowrap' } },
     h('span', { style: { width: 12, height: 12, borderRadius: '50%', background: '#e9b872', boxShadow: '0 0 14px #e9b872', animation: 'breathe 1s ease-in-out infinite' } }),
     h('span', { style: { fontSize: 22, fontWeight: 700, color: '#e9b872' } }, title), h('span', { style: { fontSize: 20 } }, line));
 
@@ -856,7 +866,7 @@ window.makeWallOverlays = (React) => {
   const NewsMoment = ({ item, secs, qr, fx }) => {
     const n = item, col = n.color || '#9fdcff', start = EN() ? 'left' : 'right', end = EN() ? 'right' : 'left', img = n.image || '';
     const clamp = (lines) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' });
-    const chip = (t, c, fill) => h('span', { key: t, style: { padding: '6px 18px', borderRadius: 999, fontSize: 24, fontWeight: 600, color: fill ? '#0a1224' : c, background: fill ? c : 'rgba(6,12,26,.6)', border: `1.5px solid ${c}` } }, t);
+    const chip = (t, c, fill) => h('span', { key: t, style: { padding: '6px 18px', borderRadius: 999, fontSize: 24, fontWeight: 600, color: fill ? '#0a1224' : c, background: fill ? c : c + '24' } }, t);
     return shell([
       h('div', { key: 'bg', style: { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 1300px 900px at 30% 40%, #0e2350 0%, #07122a 55%, #040914 100%)' } }),
       // (the picture fades into the background by a mask, so no seam shows where it ends)
@@ -864,21 +874,21 @@ window.makeWallOverlays = (React) => {
         h('div', { style: { position: 'absolute', inset: 0, backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', animation: fx ? `zoomBg ${secs}s linear both` : 'none' } }),
         h('div', { style: { position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(4,9,20,.35) 0%, rgba(4,9,20,0) 30%, rgba(4,9,20,0) 70%, rgba(4,9,20,.55) 100%)' } })) : null,
       h('div', { key: 'c', style: { position: 'absolute', top: 0, bottom: 0, [start]: 130, width: img ? 900 : 1560, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 30 } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 16, fontSize: 32, fontWeight: 700, color: '#9fdcff', letterSpacing: '.08em', animation: 'rise .8s ease .2s both' } },
-          h('span', { style: { width: 14, height: 14, borderRadius: '50%', background: '#d4f25c', boxShadow: '0 0 14px #d4f25c', animation: 'breathe 2s ease-in-out infinite' } }), tr('חדשות החלל', 'SPACE NEWS')),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 700, color: '#9fdcff', animation: 'rise .8s ease .2s both' } },
+          h('span', { style: { width: 14, height: 14, borderRadius: '50%', background: '#d4f25c', animation: 'breathe 3s ease-in-out infinite' } }), tr('חדשות החלל', 'Space news')),
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', animation: 'rise .8s ease .3s both' } },
           n.cat ? chip(n.cat, col) : null, n.il ? chip(tr('ישראל', 'Israel'), '#d4f25c', true) : null,
-          h('span', { key: 'meta', style: { fontFamily: MONO, fontSize: 22, color: '#8b9dbd' } }, [n.date, n.src].filter(Boolean).join(' · '))),
+          h('span', { key: 'meta', style: { display: 'flex', alignItems: 'center', gap: 14, fontSize: 26, color: '#a9bbd8' } }, n.date ? h('span', { dir: 'ltr' }, n.date) : null, n.date && n.src ? h('span', { style: { width: 1.5, height: 22, background: 'rgba(169,187,216,.4)' } }) : null, n.src ? h('span', null, n.src) : null)),
         h('div', { style: Object.assign({ fontSize: img ? 78 : 96, fontWeight: 800, lineHeight: 1.13, letterSpacing: '-0.01em', textWrap: 'balance', animation: 'rise .9s ease .45s both' }, clamp(4)) }, n.title),
-        n.dek ? h('div', { style: Object.assign({ fontSize: 36, color: '#b9c8e2', fontWeight: 300, lineHeight: 1.45, textWrap: 'pretty', animation: 'rise .9s ease .65s both' }, clamp(img ? 5 : 4)) }, n.dek) : null,
+        n.dek ? h('div', { style: Object.assign({ fontSize: 35, color: '#c3d1e8', fontWeight: 400, lineHeight: 1.45, textWrap: 'pretty', animation: 'rise .9s ease .65s both' }, clamp(img ? 5 : 4)) }, n.dek) : null,
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 28, paddingTop: 10, animation: 'rise .9s ease .85s both' } },
           h('div', { style: { flex: 1, height: 4, borderRadius: 4, background: 'rgba(150,190,240,.14)', overflow: 'hidden' } },
             h('div', { style: { height: '100%', background: `linear-gradient(${EN() ? 90 : 270}deg,#d4f25c,#6fd6ea)`, transformOrigin: start, animation: `grow ${secs}s linear both` } })),
           qr ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, flex: 'none' } },
-            h('span', { style: { fontSize: 20, color: '#8b9dbd', lineHeight: 1.3, textAlign: end } }, tr('לכתבה', 'Full'), h('br'), tr('המלאה', 'story')),
-            h('img', { src: qr, alt: 'QR', style: { width: 112, height: 112, borderRadius: 12, background: '#0b1430', padding: 5, border: '1px solid rgba(230,241,255,.25)' } })) : null)),
-      h('span', { key: 'src', style: { position: 'absolute', bottom: 54, [start]: 130, fontFamily: MONO, fontSize: 18, letterSpacing: '.16em', color: 'rgba(143,184,220,.6)' } },
-        [tr('ניוזלטר החלל השבועי · רקיע', 'WEEKLY SPACE NEWSLETTER · RAKIA'), n.issue].filter(Boolean).join(' · '))
+            h('span', { style: { fontSize: 24, color: '#a9bbd8', lineHeight: 1.25, textAlign: end } }, tr('לכתבה', 'Full'), h('br'), tr('המלאה', 'story')),
+            h('img', { src: qr, alt: 'QR', style: { width: 112, height: 112, borderRadius: 18, background: '#0b1430', padding: 9, boxSizing: 'border-box' } })) : null)),
+      h('span', { key: 'src', style: { position: 'absolute', bottom: 54, [start]: 130, fontSize: 24, color: 'rgba(169,187,216,.75)' } },
+        [tr('ניוזלטר החלל השבועי', 'Weekly space newsletter'), n.issue].filter(Boolean).join(', '))
     ]);
   };
 
