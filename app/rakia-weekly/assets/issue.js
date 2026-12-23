@@ -61,7 +61,7 @@
     if ((v === 'story' || v === 'launch') && at) {
       var r = phone ? Math.max(W * .98, H * .42) : H * (v === 'launch' ? .66 : .74), up = v === 'launch' ? .6 : s.fx === 'launch' ? .5 : .3;
       var px = phone ? W * .5 : W * .33, py = phone ? H * (v === 'launch' ? Math.min(.31, (1 - words) * .78) : .33) : H * (v === 'launch' ? .47 : .44);
-      return { r: r, cx: px, cy: py + up * r, lon: at[0], lat: at[1] - Math.asin(up) / RAD, roll: 0, px: px, py: py, words: words, scrim: phone ? [1, words - .24, words + .09, 0] : [1, -.2, .1, .62] };
+      return { r: r, cx: px, cy: py + up * r, lon: at[0], lat: at[1] - Math.asin(up) / RAD, roll: 0, px: px, py: py, words: words, scrim: phone ? [1, words - .17, words + .15, 0] : [1, -.2, .1, .62] };
     }
     if (v === 'hang') return { r: phone ? W * .62 : H * .36, cx: phone ? W * .5 : W * .24, cy: phone ? -W * .2 : H * .5, lon: 40, lat: phone ? 42 : 12, roll: phone ? 0 : -14, scrim: [0, .3, .6, 0], spin: 1 };
     return { r: phone ? Math.min(W * .3, H * .16) : H * (v === 'end' ? .3 : .34), cx: phone ? W * .5 : W * .27, cy: phone ? H * (v === 'end' ? .3 : .26) : H * .5, lon: 35, lat: 16, roll: -14, scrim: [0, .3, .6, 0], spin: 1 };
