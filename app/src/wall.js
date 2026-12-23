@@ -7,6 +7,7 @@
 // the urgent banner and full-screen moments through /api/live, polled every few seconds; URL options override the
 // stored design. /api/live also gives the server's clock, which times everything here, and the deployment, so the
 // wall reloads itself after a deploy (and nightly at 04:00) and runs for weeks unattended.
+// ?ui=new is the next look, a window in orbit (v8/): it draws the home wall and most moments, everything else here is shared.
 (() => {
   const h = React.createElement;
   const { useState, useEffect } = React;
@@ -43,6 +44,7 @@
     musicStyle: ['drift', 'stars', 'piano'].includes(q.get('musicStyle')) ? q.get('musicStyle') : 'stars',
     musicVol: Math.min(100, Math.max(5, num('musicVol', 30))),
     musicHours: ['work', 'day', 'all'].includes(q.get('musicHours')) ? q.get('musicHours') : 'all',
+    ui: ['new', 'classic'].includes(q.get('ui')) ? q.get('ui') : 'classic',   // the wall's look: new = a window in orbit (app/src/v8/)
     globeSpeed: Math.min(240, Math.max(20, num('globe', 90))),
     globeStyle: q.get('globeStyle') === 'real' ? 'real' : 'holo',
     cameraSway: bool('sway', true),
@@ -67,7 +69,7 @@
   };
   // Stored design (from the remote) → CFG, except where the URL sets the option explicitly.
   const DESIGN_KEYS = { noon: 'noonShow', qr: 'showQr', feature: 'featureSeconds', list: 'listSeconds', fx: 'ambientFx', globe: 'globeSpeed', globeStyle: 'globeStyle', sway: 'cameraSway', lang: 'lang', vw: 'videoWall',
-    emblem: 'emblem', traffic: 'traffic', rate: 'launchRate', sats: 'maxSats', stack: 'stackSize', quality: 'quality',
+    emblem: 'emblem', ui: 'ui', traffic: 'traffic', rate: 'launchRate', sats: 'maxSats', stack: 'stackSize', quality: 'quality',
     music: 'music', musicStyle: 'musicStyle', musicVol: 'musicVol', musicHours: 'musicHours' };
   const MUSIC_HOURS = { work: [8, 18], day: [7, 20], all: [0, 24] };
   /** The language a delegation hosted now is greeted in (guests.js: the remote's button, else a planned visit; ?host= for
@@ -742,6 +744,8 @@
     cerStage(ov) { const n = performance.now(), go = cerGo(ov); return [!go || n < ov.start, go && !!ov.since && n < ov.start + 1800]; }
     /** The welcome's way-out state, when it belongs to the welcome on screen. */
     get wl() { const ov = this.state.ov, wl = this.state.wl; return isWelcome(ov) && wl && wl.id === ov.id ? wl : null; }
+    /** The new look's drawing (app/src/v8/home.js), or null with the classic one. */
+    V8() { return CFG.ui === 'new' && window.makeWallV8 ? this._v8 || (this._v8 = window.makeWallV8(React)) : null; }
     overlay() {
       const ov = this.state.ov, toast = this.state.toast, wl = this.wl, wlUp = isWelcome(ov);
       const k = (ov ? ov.kind + (wlUp ? this._wlKey : ov.id) + (ov.out ? '|out' : '') + '|' + M().fx : '') + '|' + (toast ? toast.until : '')
@@ -750,7 +754,7 @@
         + (isCeremony(ov) ? '|' + this.cerStage(ov).join('|') + '|' + [ov.end || 0, CFG.lang, JSON.stringify(ov.texts || null), ov.video].join('|') : '');
       if (this._ovK === k) return this._ov; this._ovK = k;
       if (!window.makeWallOverlays) return (this._ov = null);
-      const O = this._O || (this._O = window.makeWallOverlays(React));
+      const V8 = this.V8(), O0 = this._O || (this._O = window.makeWallOverlays(React)), O = !V8 ? O0 : this._O8 || (this._O8 = Object.assign({}, O0, V8.pieces(O0)));
       // Keyed by the moment alone: a toast coming or going must not start it over (the 12:00 video from the top).
       const mk = ov ? ov.kind + ov.id : '';
       let el = null;
@@ -1107,6 +1111,8 @@
       // gives everything to the moment (the 12:00 video stuttered with the whole wall still animating beneath it).
       const ov = this.state.ov, wl = this.wl, wlUp = isWelcome(ov);
       const rest = (!!ov && this.state.covered && !(wl && wl.woke) && !(isMemorial(ov) && ov.leaving)) || (!ov && this.state.sCov);
+      const V8 = this.V8();
+      if (V8) return V8.render(this, { CFG, now, rest, resting: this.state.sCov, stream: this.stream(), qr: qrData, hm: (t) => fmtIL.format(new Date(t)).slice(0, 5), utc: (t) => fmtUTC.format(new Date(t)), date: (t) => (EN() ? fmtDateEn : fmtDateHe).format(new Date(t)) });
       // On the welcome's way out the wall wakes under it and assembles around the arriving emblem: the column the Earth
       // crosses first, then the other, header, ticker and launches, then light runs down the panels' inner edges as the
       // emblem docks. All in one commit (the wake), with fixed delays (ms) measured from it.
