@@ -337,3 +337,132 @@ footer{background:#00040c;color:var(--tx);position:relative;overflow:hidden;bord
 .card-ph{min-height:84px;display:flex;align-items:flex-end;padding:14px 20px;background:linear-gradient(120deg,#0b3438cc 0%,#082030cc 48%,#0b1220cc 100%),var(--stars) center/420px;border-bottom:1px solid var(--line)}
 .card-ph span{font-family:'Almoni Tzar';font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1;letter-spacing:.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.9}
 .vid-grid.few{grid-template-columns:repeat(auto-fit,minmax(280px,420px))}
+
+/* ══ the magazine layout (body.v2): issues built by scripts/build-newsletter.mjs. The 5.11.2026 issue is a plain file
+   that shares this sheet, so everything here stays under .v2 ══ */
+.v2 .wrap{max-width:1280px}
+body.v2::before{opacity:.45}
+.v2 .sec-sub,.v2 .legal,.v2 .hero .auto{font-weight:400}
+.v2 a:focus-visible,.v2 button:focus-visible{outline:2px solid #64e275;outline-offset:3px;border-radius:6px}
+
+/* the opening: the week's picture over the whole width, the name of the paper on it */
+.v2 .hero{min-height:clamp(520px,82vh,800px)}
+.v2 .hero-shade{background:linear-gradient(0deg,#000208 0%,#000208d9 22%,#00020800 70%),linear-gradient(270deg,#000208cc 0%,#00020866 45%,#00020800 75%)}
+.v2 .kicker{letter-spacing:0;font-size:19px;color:var(--g1)}
+.v2 .kicker::after{display:none}
+.v2 .hero h1{font-size:clamp(68px,12.5vw,176px);line-height:.82;margin-top:8px}
+.v2 .hero p{font-size:clamp(17px,1.7vw,21px);font-weight:400;color:#e4ebf4;max-width:680px;margin-top:22px}
+.v2 .hero .range{background:none;color:var(--tx);font-size:clamp(20px,2.4vw,28px)}
+.v2 .btn-news{box-shadow:none}
+
+/* three numbers, quiet */
+.v2 .stats{background:transparent;border-block:0;padding-block:clamp(20px,3vw,36px) 0}
+.v2 .stat{border:0;border-top:1px solid #ffffff2e;padding:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.v2 .stat:first-child{border-top:1px solid #ffffff2e;padding-top:14px}
+.v2 .stat b{background:none;color:var(--tx);font-size:clamp(38px,4.4vw,60px)}
+.v2 .stat span{margin:0;font-size:16px;font-weight:400;color:var(--tx2)}
+
+.v2 .sec-head .rule{background:#ffffff2e;opacity:1;height:1px}
+.v2 .sec-head .dot{display:none}
+.v2 .sec-head h2{font-size:clamp(34px,5vw,56px)}
+
+/* captions sit on the picture */
+.v2 .cap{position:absolute;inset-inline:0;bottom:0;padding:26px 14px 9px;font-size:12.5px;line-height:1.35;color:#e4ebf4;background:linear-gradient(0deg,#000208c9,#00020800);pointer-events:none}
+
+/* the story of the week */
+.v2 .lead-card{display:block;background:none;border:0;border-radius:0;overflow:visible;margin-bottom:clamp(30px,4vw,52px)}
+.v2 .lead-card:hover{transform:none;box-shadow:none}
+.v2 .lead-top{position:relative;border-radius:22px;overflow:hidden}
+.v2 .lead-img{min-height:0;height:clamp(420px,46vw,620px)}
+.v2 .lead-top::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000208f2 0%,#000208a6 34%,#00020800 72%);pointer-events:none}
+.v2 .lead-top .cap{inset-block:0 auto;padding:10px 16px 30px;background:linear-gradient(180deg,#000208a6,#00020800);z-index:1}
+.v2 .lead-head{position:absolute;inset-inline:0;bottom:0;z-index:2;padding:clamp(18px,3vw,40px);display:flex;flex-direction:column;gap:14px}
+.v2 .lead-head .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v2 .lead-head .src{font-size:14px;color:#e4ebf4}
+.v2 .lead-head h3{font-family:'Almoni Tzar';font-weight:700;font-size:clamp(30px,4.6vw,62px);line-height:1;max-width:20em;text-wrap:balance}
+.v2 .lead-tx{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,4vw,60px);padding:clamp(20px,3vw,34px) 0 0;align-items:start}
+.v2 .lead-tx.one{grid-template-columns:minmax(0,760px)}
+.v2 .lead-story{display:flex;flex-direction:column;gap:14px}
+.v2 .lead-tx p.lead-dek{font-size:clamp(18px,1.7vw,21px);font-weight:500;line-height:1.5;color:var(--tx)}
+.v2 .lead-tx p.more-p{font-size:17px;font-weight:400;line-height:1.6;color:var(--tx2)}
+.v2 .means{background:#0b1a2a;border:0;border-radius:18px;padding:22px 24px 24px}
+.v2 .means h4{background:none;color:var(--g1);font-size:26px;letter-spacing:0;line-height:1;margin-bottom:14px}
+.v2 .means ol{gap:14px}
+.v2 .means li{display:block;font-size:16.5px;font-weight:400;line-height:1.55}
+.v2 .means li::before{display:none}
+.v2 .means li b{display:block;font-family:'Almoni Tzar';font-weight:700;font-size:20px;line-height:1.2}
+
+/* the rest of the news: two wide, three narrow, and again */
+.v2 .news-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(26px,3vw,42px) clamp(16px,2vw,28px)}
+.v2 .card{grid-column:span 2;background:none;border:0;border-radius:0;overflow:visible}
+.v2 .card:nth-child(5n+1),.v2 .card:nth-child(5n+2){grid-column:span 3}
+/* a last row that is not full stretches to the edge */
+.v2 .card:last-child:nth-child(5n+1){grid-column:span 6}
+.v2 .card:last-child:nth-child(5n+4),.v2 .card:nth-last-child(2):nth-child(5n+3){grid-column:span 3}
+.v2 .card:last-child:nth-child(5n+3){grid-column:span 6}
+.v2 .news-grid.filtered .card{grid-column:span 2}
+.v2 .card:hover{transform:none;box-shadow:none}
+.v2 .card-pic{position:relative;border-radius:16px;overflow:hidden;background:var(--surf)}
+.v2 .card-pic .card-img,.v2 .card-pic .card-ph{aspect-ratio:16/10;transition:transform .5s}
+.v2 .card:hover .card-img{transform:scale(1.025)}
+.v2 .card-tx{padding:14px 0 0;gap:9px}
+.v2 .card .src{font-size:13.5px;font-weight:400;color:var(--mut2)}
+.v2 .card h3{font-size:25px;line-height:1.08;text-wrap:pretty}
+.v2 .card:nth-child(5n+1) h3,.v2 .card:nth-child(5n+2) h3{font-size:clamp(25px,2.6vw,34px)}
+.v2 .news-grid.filtered .card h3{font-size:25px}
+.v2 .card h3 a:hover{color:#8ee9c4}
+.v2 .card .teaser{font-size:16.5px;line-height:1.55}
+.v2 .card .more-p{font-size:16px;font-weight:400;color:var(--tx2)}
+.v2 .more-btn{min-height:32px}
+.v2 .card .goto{margin-top:0;padding-top:2px}
+.v2 .filters{padding-block:0 26px}
+.v2 .fbtn.on{background:var(--tx);color:#021018}
+
+/* the launches: a departures board */
+.v2 .ln-grid{display:block;border-top:1px solid #ffffff2e;overflow:visible;padding:0}
+.v2 .ln,.v2 .ln.feat{display:grid;grid-template-columns:190px 1fr 210px;grid-template-areas:"cd title top" "cd pay top" "cd meta top";column-gap:clamp(18px,3vw,40px);row-gap:4px;align-items:center;background:none;border:0;border-bottom:1px solid #ffffff2e;border-radius:0;padding:18px 0}
+.v2 .ln:hover{transform:none;box-shadow:none;background:#ffffff0a}
+.v2 .ln-cd{grid-area:cd;justify-content:flex-end}
+.v2 .ln-past{grid-area:cd}
+.v2 .ln h3{grid-area:title;font-size:24px}
+.v2 .ln-pay{grid-area:pay;font-size:16px;font-weight:400}
+.v2 .ln-meta{grid-area:meta;font-size:14px;color:var(--mut2);margin:0;padding:0}
+.v2 .ln-top{grid-area:top;flex-direction:column;align-items:flex-start;gap:7px}
+.v2 .ln-top .ln-when{margin:0;font-size:15px;font-weight:400;color:var(--tx)}
+.v2 .cd-u{background:none;border:0;padding:0;min-width:52px}
+.v2 .cd-u b{background:none;color:var(--tx);font-size:38px}
+.v2 .cd-u i{font-size:13px;color:var(--mut2)}
+
+/* opportunities and events */
+.v2 .opp{border:0;background:#0b1a2a}
+.v2 .opp p,.v2 .opp .meta,.v2 .oppx span{font-weight:400}
+.v2 .opps-grid:has(> :only-child){grid-template-columns:1fr}
+.v2 .ev-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:0 clamp(24px,4vw,60px)}
+.v2 .ev{background:none;border:0;border-top:1px solid #ffffff2e;border-radius:0;padding:16px 0}
+.v2 .ev:hover{transform:none;background:#ffffff0a}
+.v2 .ev-bar{display:none}
+.v2 .ev-date{min-width:70px;text-align:start}
+.v2 .ev-date b{font-size:40px}
+.v2 .ev-date span{letter-spacing:0;font-size:15px}
+.v2 .ev h3{font-size:22px}
+.v2 .ev p{font-size:15px;font-weight:400;color:var(--mut2)}
+
+@media(max-width:1000px){
+  .v2 .news-grid .card:nth-child(n):nth-child(n):nth-child(n){grid-column:span 3}
+  .v2 .news-grid:not(.filtered) .card:last-child:nth-child(odd):nth-child(n){grid-column:span 6}
+  .v2 .lead-tx{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .v2 .hero h1{font-size:clamp(64px,21vw,96px)}
+  .v2 .stats .wrap{gap:12px}
+  .v2 .stat{grid-template-columns:92px 1fr}
+  .v2 .lead-top{margin-inline:calc(-1*clamp(16px,4vw,40px));border-radius:0}
+  .v2 .lead-img{height:min(120vw,520px)}
+  .v2 .lead-tx{padding-inline:0}
+  .v2 .news-grid{grid-template-columns:minmax(0,1fr)}
+  .v2 .news-grid .card:nth-child(n):nth-child(n):nth-child(n){grid-column:1/-1}
+  .v2 .card h3,.v2 .card:nth-child(n) h3{font-size:26px}
+  .v2 .ln,.v2 .ln.feat{grid-template-columns:1fr;grid-template-areas:"top" "title" "cd" "pay" "meta";row-gap:9px}
+  .v2 .ln-top{flex-direction:row;align-items:center}
+  .v2 .ln-top .ln-when{margin-inline-start:auto}
+}

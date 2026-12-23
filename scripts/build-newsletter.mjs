@@ -226,7 +226,8 @@ function newsRow(n, lead) {
 }
 const link = (u) => `href="${esc(u)}" target="_blank" rel="noopener"`;
 const more = (n) => arr(n.more).map((p) => `\n      <p class="more-p">${tx(p)}</p>`).join('');
-const credit = (n) => (n.image && n.credit ? `\n      <div class="credit">צילום: ${esc(n.credit)}</div>` : '');
+/** The picture's caption and credit, laid over its lower edge. */
+const credit = (n) => (n.image && n.credit ? `\n    <div class="cap">${esc(n.credit)}</div>` : '');
 
 function leadCard(n) {
   const pic = n.image ? cssUrl(n.image) : `${A}/hero.webp`;
@@ -236,23 +237,29 @@ function leadCard(n) {
       </ol></div>` : '';
   return `
   <div class="lead-card rv">
-    <a class="lead-img" style="background-image:url('${pic}')" ${link(n.url)}></a>
-    <div class="lead-tx">
-      ${newsRow(n, true)}
-      <a ${link(n.url)}><h3>${tx(n.title)}</h3></a>
-      <p>${tx(n.teaser)}</p>${means}${more(n)}${credit(n)}
-      <a class="cta" ${link(n.url)}>לכתבה המלאה</a>
+    <div class="lead-top">
+      <a class="lead-img" style="background-image:url('${pic}')" ${link(n.url)} aria-label="${esc(n.title)}"></a>${credit(n)}
+      <div class="lead-head">
+        ${newsRow(n, true)}
+        <a ${link(n.url)}><h3>${tx(n.title)}</h3></a>
+      </div>
+    </div>
+    <div class="lead-tx${means ? '' : ' one'}">
+      <div class="lead-story">
+        <p class="lead-dek">${tx(n.teaser)}</p>${more(n)}
+        <a class="cta" ${link(n.url)}>לכתבה המלאה</a>
+      </div>${means}
     </div>
   </div>`;
 }
 const card = (n) => `
-  <article class="card rv" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}">${n.image ? `
-    <a ${link(n.url)}><div class="card-img" style="background-image:url('${cssUrl(n.image)}')"></div></a>` : `
-    <a ${link(n.url)}><div class="card-ph"><span>${esc(n.cat)}</span></div></a>`}
+  <article class="card rv" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}">
+    <div class="card-pic">${n.image ? `<a ${link(n.url)} tabindex="-1" aria-hidden="true"><div class="card-img" style="background-image:url('${cssUrl(n.image)}')"></div></a>` : `<a ${link(n.url)} tabindex="-1" aria-hidden="true"><div class="card-ph"><span>${esc(n.cat)}</span></div></a>`}${credit(n)}
+    </div>
     <div class="card-tx">
       ${newsRow(n, false)}
-      <h3>${tx(n.title)}</h3>
-      <p class="teaser">${tx(n.teaser)}</p>${more(n)}${credit(n)}
+      <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
+      <p class="teaser">${tx(n.teaser)}</p>${more(n)}
       <a class="goto" ${link(n.url)}>לכתבה המלאה</a>
     </div>
   </article>`;
@@ -272,10 +279,10 @@ export function renderIssue(issue) {
   const nav = [forum.length && ['#forum', 'פורום החלל הישראלי'], opps.length && ['#opps', 'הזדמנויות חמות'], events.length && ['#events', 'אירועים בעולם'], ['#launches', 'השיגורים הבאים']].filter(Boolean);
 
   return `${head({ title: 'השבוע בחלל · ניוזלטר החלל השבועי', og: `השבוע בחלל · ${range}`, desc: 'חדשות החלל של השבוע מהעולם ומישראל, שיגורים, הזדמנויות ואירועים. מתעדכן מעצמו כל יום ראשון בבוקר.', url })}
-<body><div dir="rtl" lang="he">
+<body class="v2"><div dir="rtl" lang="he">
 ${topbar(`<b>ניוזלטר שבועי</b><span class="date">${esc(range)}</span><a class="archive-link" href="${SITE}/archive/">לארכיון</a>`)}
 <header class="hero">
-  <div class="hero-bg" style="background-image:url('${issue.hero ? cssUrl(issue.hero) : `${A}/hero.webp`}')"></div>
+  <div class="hero-bg" style="background-image:url('${issue.hero || issue.lead.image ? cssUrl(issue.hero || issue.lead.image) : `${A}/hero.webp`}')"></div>
   <div class="hero-shade"></div>
   <div class="hero-in wrap">
     <div class="kicker tzar">${esc(issue.kicker || 'סיכום השבוע')}</div>

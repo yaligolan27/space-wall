@@ -135,7 +135,8 @@
   var btns = document.querySelectorAll('.fbtn'), cards = document.querySelectorAll('.news-grid .card');
   btns.forEach(function(b){ b.addEventListener('click', function(){
     btns.forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
-    var f = b.getAttribute('data-f');
+    var f = b.getAttribute('data-f'), g = document.querySelector('.news-grid');
+    if (g) g.classList.toggle('filtered', f !== '*');   // the magazine rhythm is for the whole list only
     cards.forEach(function(c){
       var show = f==='*' || c.getAttribute('data-cat')===f || (f==='il' && c.getAttribute('data-scope')==='il');
       c.classList.toggle('hide', !show);

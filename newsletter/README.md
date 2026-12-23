@@ -39,6 +39,11 @@ The server is not touched by any of this. The issue page keeps the markup `lib/n
   (NASA, ESA, SpaceX's own press pictures, Wikimedia Commons, an agency's site) and write the `credit`. The site
   build asks each picture of the newest issue and drops one that does not answer, and the wall then shows the
   category's own picture. No picture is better than a doubtful one. Never a picture from a news agency or a paper.
+  Every item should have one. Where they come from when the sandbox blocks the picture sites: WebFetch on
+  `https://images-api.nasa.gov/search?q=<words>&media_type=image` gives each picture's description and photographer,
+  and `https://images-api.nasa.gov/asset/<nasa_id>` lists its sizes; use the `~large.jpg` one, with `https`. The
+  `credit` is shown on the picture as its caption, so write who took it and what it shows
+  ("NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025"), above all when it is not a picture of the event itself.
 - **No private information.** The repository and the page are public. Only what was published in the open.
 
 ## Writing an issue
