@@ -476,7 +476,7 @@
         h('div', { style: { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: 'scale(' + k + ')', transformOrigin: '0 0', transition: fx ? 'transform ' + ST.MOVE + 'ms ' + ease : 'none' } },
           CFG.preview ? h('div', { style: { position: 'absolute', inset: 0, background: '#02050c url(https://i.ytimg.com/vi/' + encodeURIComponent(s.videoId) + '/hqdefault.jpg) center/cover no-repeat' } })
             : h('iframe', { key: s.videoId, src, title: s.title || 'Live', allow: 'autoplay; encrypted-media; picture-in-picture', referrerPolicy: 'strict-origin-when-cross-origin', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, pointerEvents: 'none' } })),
-        full ? h('div', { key: 'tag', style: { position: 'absolute', top: 36, [EN() ? 'left' : 'right']: 40, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 22px', borderRadius: 999, background: 'rgba(6,12,26,.78)', border: '1px solid rgba(255,120,110,.6)', fontSize: 26, fontWeight: 700, whiteSpace: 'nowrap', maxWidth: 1200, overflow: 'hidden', textOverflow: 'ellipsis', animation: 'rise .8s ease .4s both' } }, dot, words)
+        full ? h('div', { key: 'tag', style: { position: 'absolute', top: 36, [EN() ? 'left' : 'right']: 40, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 22px', borderRadius: 999, background: 'rgba(6,12,26,.78)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.1)', fontSize: 26, fontWeight: 700, whiteSpace: 'nowrap', maxWidth: 1200, overflow: 'hidden', textOverflow: 'ellipsis', animation: 'rise .8s ease .4s both' } }, dot, words)
           : h('div', { key: 'strip', style: { position: 'absolute', left: 0, right: 0, top: vh, height: ST.STRIP, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', background: 'rgba(8,16,34,.96)', fontSize: 17, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'rise .8s ease ' + (fx ? ST.MOVE : 0) + 'ms both' } },
             dot, h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, words)));
     }
@@ -1210,8 +1210,10 @@
         showPeople ? h('div', { 'data-w': 'people', style: Object.assign({}, PANEL, { flex: 1, minHeight: 0, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 14 }) },
           this.sheen(2, 4.5), seam('insetInlineEnd', showEvents ? 8520 : 8400), edgeFlash(8450),
           panelHead(tr('אנשי המנהלת', 'Our people'), ''),
-          D.people.length ? this.spotlight(D, pIdx) : quiet(tr('אין ימי הולדת או רגעים אישיים בימים הקרובים', 'No birthdays or personal moments in the coming days')),
-          peopleRow.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 12, flex: 'none', padding: '0 2px' } }, peopleRow) : null) : null);
+          // (long event titles leave this panel less room: then the one in front gets all of it, styles.css)
+          h('div', { className: 'pplBox', style: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 14 } },
+            D.people.length ? this.spotlight(D, pIdx) : quiet(tr('אין ימי הולדת או רגעים אישיים בימים הקרובים', 'No birthdays or personal moments in the coming days')),
+            peopleRow.length ? h('div', { className: 'pplRow', style: { gap: 12, flex: 'none', padding: '0 2px' } }, peopleRow) : null)) : null);
 
       let occ = null;
       const guest = this.guestOn(), fest = guest ? null : this.festiveOn(), centerW = 1848 - (right ? 496 : 0) - (showNews ? 496 : 0);
