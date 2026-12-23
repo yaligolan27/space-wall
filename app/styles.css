@@ -86,5 +86,8 @@ a{color:#9fdcff;text-decoration:none}a:hover{color:#e6f1ff}
 @keyframes cerOut{to{opacity:0}}
 @keyframes cerRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes cerFloat{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
-/* a delegation's welcome (guests.js): the garland's hanging strings sway */
+/* a delegation's welcome (guests.js): the garland's hanging strings sway; full screen, the Earth rises, a line of light is drawn over it and a craft flies along */
+@keyframes gstEarth{from{opacity:0;transform:translateY(60px) scale(1.04)}to{opacity:1;transform:none}}
+@keyframes gstDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes gstFly{0%{offset-distance:0%;opacity:0}8%{opacity:1}70%{opacity:1}78%,100%{offset-distance:100%;opacity:0}}
 @keyframes gstSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
