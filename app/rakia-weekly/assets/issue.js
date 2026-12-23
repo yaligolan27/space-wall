@@ -1,6 +1,7 @@
 // Flies the newsletter (pages built by scripts/build-newsletter.mjs): one screen at a time, the globe (earth.js) turns to
 // where the story happened, the star lands there and the story's picture opens out of that point, while the globe waits
-// small beside the headline. Also the "week in a minute" button, the launch countdown with live times, and the calendar.
+// small beside the headline; a story without a picture is told on the globe itself (FX). Also the "week in a minute"
+// button, the list of all stories, the sheet with a story's depth, the launch countdown with live times, and the calendar.
 // Without WebGL the pictures simply cross-fade; with reduced motion nothing flies.
 (function () {
   var $ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
@@ -18,6 +19,7 @@
     var img = el.querySelector('.pic span'), m = img && /url\(["']?([^"')]+)/.exec(img.getAttribute('style') || '');
     return { el: el, tx: el.querySelector('.tx'), view: el.getAttribute('data-view'), at: point(el), fx: el.getAttribute('data-fx'), pic: m ? el.querySelector('.pic') : null, src: m && m[1], ready: false, orb: el.querySelector('.orb') };
   });
+  var focus = null;   // the story open in the sheet, which the globe then shows
   var active = 0, pos = 0, W = 1, H = 1, phone = true;
   $('.story h3 a').forEach(function (a) {   // the headline comes in word by word
     if (a.children.length) return;
@@ -29,14 +31,22 @@
   /** A picture is fetched when its story is the next one, so the phone doesn't load the whole issue at once. */
   var fetchPic = function (s) {
     if (!s || !s.src || s.asked) return; s.asked = true;
-    var im = new Image(); im.onload = function () { s.ready = true; keepNear(); wake(); }; im.src = s.src;
+    var im = new Image(); im.onload = function () { s.ready = true; keepNear(); wake(); }; im.onerror = function () { s.pic = null; s.el.classList.add('bare'); if (live && cam && scenes[active] === s) flyTo(active, performance.now()); };   // the globe tells it instead
+    im.src = s.src;
   };
 
   // ---- the globe ----
   var canvas = document.getElementById('earth'), base = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   var maps = window.EARTH_MAPS || { day: base + 'earth/day.jpg', lights: base + 'earth/lights.jpg', clouds: base + 'earth/clouds.jpg' };
   var earth = null; try { earth = window.Earth && window.Earth(canvas, maps); } catch (e) { earth = null; }
-  var live = false, flat = function () { live = false; earth = null; canvas.style.display = 'none'; root.classList.add('flat'); };
+  var live = false, flat = function () {
+    live = false; earth = null; canvas.style.display = 'none'; root.classList.add('flat');
+    scenes.forEach(function (s) {   // the drawn still of the same story stands in for the globe
+      var still = s.view === 'story' && !s.pic && s.el.querySelector('.card-img[hidden],.lead-img[hidden]'), m = still && /url\(["']?([^"')]+)/.exec(still.getAttribute('style') || ''); if (!m) return;
+      s.pic = document.createElement('div'); s.pic.className = 'pic'; still.hidden = false; s.pic.appendChild(still); s.el.insertBefore(s.pic, s.el.firstChild); s.src = m[1]; s.asked = false;
+    });
+    fetchPic(scenes[active]); fetchPic(scenes[active + 1]);
+  };
   if (!earth) flat();
   else { earth.ready.then(function () { live = true; t0 = performance.now(); born = t0; canvas.classList.add('on'); wake(); }, flat); earth.onLost(flat); }
 
@@ -53,18 +63,27 @@
     return Math.abs(wrap(eve - 45)) <= Math.abs(wrap(dawn - 45)) ? { lon: eve, lat: 38, roll: -46 } : { lon: dawn, lat: 38, roll: 46 };
   })();
 
+  /** How close the globe comes for each effect, and how far above its centre the place stands (in radii). */
+  var FRAMING = { launch: [1, .5], swarm: [.84, .34], strike: [1.16, .4], watch: [1.4, .3], track: [1.5, .4], jam: [1.2, .36], links: [.86, .46] };
   /** The camera for a scene: where the globe stands (CSS pixels), which way it is turned, how dark the text's side is. */
   var camera = function (s) {
+    if (focus && (phone || s.view !== 'story')) {
+      if (!focus.at) return { r: phone ? H * .1 : H * .3, cx: phone ? W * .5 : W * .25, cy: phone ? H * .15 : H * .5, lon: 35, lat: 16, roll: -14, scrim: [0, .3, .6, 0], spin: 1 };
+      var fr = phone ? Math.max(W * .8, H * .34) : H * .74, fx = phone ? W * .5 : W * .28, fy = phone ? H * .15 : H * .44;
+      return { r: fr, cx: fx, cy: fy + .3 * fr, lon: focus.at[0], lat: focus.at[1] - Math.asin(.3) / RAD, roll: 0, px: fx, py: fy, scrim: [0, .3, .6, 0] };
+    }
     var v = s.view, at = s.at, c, words = Math.min(.86, (s.tx.offsetHeight + parseFloat(getComputedStyle(s.el).paddingBottom)) / H);   // the share of the height the text takes
     if (v === 'open') c = phone ? { r: W * 1.18, cx: W * .5, top: H * .5 } : { r: Math.max(W * .62, H * .9), cx: W * .5, top: H * .56 };
     if (c) { c.cy = c.top + c.r; c.lon = opening.lon; c.lat = opening.lat; c.roll = opening.roll; c.scrim = [1, -.05, phone ? .42 : .34, 0]; return c; }
     if ((v === 'story' || v === 'launch') && at) {
-      var r = phone ? Math.max(W * .98, H * .42) : H * (v === 'launch' ? .66 : .74), up = v === 'launch' ? .6 : s.fx === 'launch' ? .5 : .3;
+      var f = v === 'launch' ? [1, .6] : FRAMING[s.fx] || [1, .3], r = f[0] * (phone ? Math.max(W * .98, H * .42) : H * (v === 'launch' ? .66 : .74)), up = f[1];
       var px = phone ? W * .5 : W * .33, py = phone ? H * (v === 'launch' ? Math.min(.31, (1 - words) * .78) : .33) : H * (v === 'launch' ? .47 : .44);
       return { r: r, cx: px, cy: py + up * r, lon: at[0], lat: at[1] - Math.asin(up) / RAD, roll: 0, px: px, py: py, words: words, scrim: phone ? [1, words - .17, words + .15, 0] : [1, -.2, .1, .62] };
     }
+    if (v === 'story') return { r: phone ? Math.min(W * .37, H * .2) : H * .3, cx: phone ? W * .5 : W * .27, cy: phone ? H * .36 : H * .5, lon: 35, lat: 16, roll: -14, scrim: [0, .3, .6, 0], spin: 1 };
     if (v === 'hang') return { r: phone ? W * .62 : H * .36, cx: phone ? W * .5 : W * .24, cy: phone ? -W * .2 : H * .5, lon: 40, lat: phone ? 42 : 12, roll: phone ? 0 : -14, scrim: [0, .3, .6, 0], spin: 1 };
-    return { r: phone ? Math.min(W * .3, H * .16) : H * (v === 'end' ? .3 : .34), cx: phone ? W * .5 : W * .27, cy: phone ? H * (v === 'end' ? .3 : .26) : H * .5, lon: 35, lat: 16, roll: -14, scrim: [0, .3, .6, 0], spin: 1 };
+    var room = H * (1 - words) - 96, small = clamp(room * .46, H * .06, Math.min(W * .3, H * .16));   // between the bar and the heading
+    return { r: phone ? small : H * (v === 'end' ? .3 : .34), cx: phone ? W * .5 : W * .27, cy: phone ? 96 + Math.max(small, room * .5) : H * .5, lon: 35, lat: 16, roll: -14, scrim: [0, .3, .6, 0], spin: 1 };
   };
 
   var cam = null, fromCam = null, toCam = null, fly0 = 0, flyFor = 1, flown = 1, dist = 0, turn = 0, open = 0, pin = null, spin = [0, 0], push = 0;
@@ -79,7 +98,7 @@
     dist = angle([fromCam.lon, fromCam.lat], [toCam.lon, toCam.lat]);
     fly0 = now; flyFor = calm || !cam ? 1 : 850 + 420 * Math.min(1.6, dist); flown = 0; turn = 0;
     if (toCam.words) s.el.style.setProperty('--w', toCam.words.toFixed(3));
-    starFrom = pin; starTo = s.at || null; pin = null; pulse = 0;
+    starFrom = pin; starTo = (focus || s).at || null; pin = null; pulse = 0;
   };
   var copy = function (o) { var c = {}; for (var k in o) c[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return c; };
   var matrix = function (lon, lat, roll) {
@@ -90,7 +109,7 @@
   };
 
   // ---- points of light ----
-  var MAX = 900, dots = new Float32Array(MAX * 7), n = 0, pulse = 0;
+  var MAX = 1500, dots = new Float32Array(MAX * 7), n = 0, pulse = 0, began = 0;   // began: when the globe arrived, so every effect plays from its start
   var dot = function (p, size, bright, hue, kind) { if (n >= MAX || bright <= .004) return; dots.set([p[0], p[1], p[2], size, bright, hue, kind || 0], n * 7); n++; };
   /** From view space (x right, y up, 1 = the globe's radius) into the world, for what belongs to the picture and not to a place. */
   var toWorld = function (m, x, y, z) { return [m[0] * x + m[3] * y + m[6] * z, m[1] * x + m[4] * y + m[7] * z, m[2] * x + m[5] * y + m[8] * z]; };
@@ -106,24 +125,113 @@
     dot(path(Math.max(0, t)), size, bright, 1, 1);
   };
   var fleet = []; for (var k = 0; k < 150; k++) { var x = Math.sin(k * 127.1) * 43758.5; x -= Math.floor(x); var y = Math.sin(k * 311.7) * 24634.6; y -= Math.floor(y); fleet.push([k % 10 * 36 + x * 5, 53 + (k % 3) * 12, y * 360 + Math.floor(k / 10) * 24, 1.07 + .05 * (k % 3), .75 + .25 * x]); }
+  var BIG = 9000, mesh = new Float32Array(BIG * 10), nv = 0;
+  var corner = function (p, q, side, wide, bright, hue) { if (nv >= BIG) return; mesh.set([p[0], p[1], p[2], q[0], q[1], q[2], side, wide, bright, hue], nv * 10); nv++; };
+  var each = function (x, u) { return typeof x === 'function' ? x(u) : x; };
+  /** A soft line of light along a path, from u0 to u1, so many pixels wide; its brightness and colour may change on the way. */
+  var ribbon = function (path, u0, u1, parts, wide, bright, hue) {
+    var a = path(u0), step1 = (u1 - u0) / parts, ua = u0, wa = each(wide, u0), la = each(bright, u0), ha = each(hue, u0);
+    for (var i = 1; i <= parts; i++) {
+      var ub = u0 + step1 * i, b = path(ub), c = [2 * b[0] - a[0], 2 * b[1] - a[1], 2 * b[2] - a[2]], wb = each(wide, ub), lb = each(bright, ub), hb = each(hue, ub);
+      if (la > .003 || lb > .003) { corner(a, b, -1, wa, la, ha); corner(a, b, 1, wa, la, ha); corner(b, c, -1, wb, lb, hb); corner(b, c, -1, wb, lb, hb); corner(a, b, 1, wa, la, ha); corner(b, c, 1, wb, lb, hb); }
+      a = b; ua = ub; wa = wb; la = lb; ha = hb;
+    }
+  };
+  /** A beam: a filled fan of light from a point to a closed curve. */
+  var beam = function (tip, curve, parts, bright0, bright1, hue) { var a = curve(0); for (var i = 1; i <= parts; i++) { var b = curve(i / parts); corner(tip, tip, 0, 0, bright0, hue); corner(a, a, 0, 0, bright1, hue); corner(b, b, 0, 0, bright1, hue); a = b; } };
+  /** A place `away` degrees from `at`, in the direction `dir` (0 is east, 90 is north). */
+  var near = function (at, away, dir) { return [at[0] + away * Math.cos(dir * RAD) / Math.max(.25, Math.cos(at[1] * RAD)), at[1] + away * Math.sin(dir * RAD)]; };
+  /** A circle around a place, on the ground or `h` radii from the centre. */
+  var circle = function (at, away, h) { return function (u) { var q = near(at, away, u * 360); return vec(q[0], q[1], h || 1.003); }; };
+  var straight = function (a, b) { return function (u) { return [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)]; }; };
+  var lift = function (path, h) { return function (u) { var q = path(u); return [q[0] * h, q[1] * h, q[2] * h]; }; };
+  var spot = function (q) { return [Math.atan2(q[0], q[2]) / RAD, Math.asin(clamp(q[1] / Math.hypot(q[0], q[1], q[2]), -1, 1)) / RAD]; };
+  /** A bright head with a tail that thins out behind it. */
+  var trail = function (path, u, tail, wide, bright, hue, head) {
+    var from = Math.max(0, u - tail); if (u <= 0) return;
+    ribbon(path, from, u, 22, function (x) { return .8 + wide * Math.pow((x - u + tail) / tail, 1.5); }, function (x) { return bright * Math.pow((x - u + tail) / tail, 1.6); }, hue);
+    if (head) dot(path(u), head, bright, 2, 1);
+  };
+  /** Lines of trade end at the nearest of these. */
+  var CITIES = [[34.8, 32.1], [-.1, 51.5], [13.4, 52.5], [77.2, 28.6], [139.7, 35.7], [149.1, -35.3], [-75.7, 45.4], [2.35, 48.9], [127, 37.5], [-99.1, 19.4], [103.8, 1.35], [12.5, 41.9]];
   var FX = {
+    /** A warning satellite looks down on a region; a missile leaves the ground hot, and the alarm goes up and out. */
+    watch: function (t, on, small, at) {
+      var e = (t % 6.4) / 6.4, up = near(at, 15, 58), sat = vec(up[0], up[1], 1.14), wide = 8.6, k = on * step(.1, .7, on), rim = circle(at, wide * out(on));
+      beam(sat, rim, 44, .34 * k, .1 * k, .35); ribbon(rim, 0, 1, 60, 2.4, .9 * k, .7);
+      var x = Math.sin(t * 1.2) * wide, half = Math.sqrt(Math.max(0, wide * wide - x * x)), cos = Math.cos(at[1] * RAD), scan = function (d) { return function (u) { return vec(at[0] + clamp(x + d, -wide, wide) / cos, at[1] + mix(-half, half, u), 1.004); }; };
+      beam(sat, scan(0), 10, .3 * k, .32 * k, .9); ribbon(scan(0), 0, 1, 12, 4, k, 1);
+      var fire = near(at, 4.6, 200), F = vec(fire[0], fire[1], 1.004), go = clamp((e - .26) / .55, 0, 1);
+      if (go > 0) {
+        trail(arc(fire, near(at, 5, 10), .15), out(go) * .72, .5, 7, k * (1 - step(.72, 1, go)), 2, 20); dot(F, 74, k * Math.exp(-go * 5), 2); dot(F, 22, k * (1 - go), 2);
+        var alarm = clamp((e - .36) / .12, 0, 1); if (alarm > 0) trail(straight(F, sat), alarm, .5, 6, k * (1 - step(.55, .66, e)), 2, alarm < 1 ? 14 : 0);
+        var ring1 = clamp((e - .47) / .4, 0, 1); if (ring1 > 0) ribbon(circle(up, 3 + 34 * out(ring1), 1.02), 0, 1, 80, 3, k * .8 * (1 - ring1), .9);
+      }
+      dot(sat, (small ? 12 : 34) + 30 * Math.exp(-Math.pow((e - .49) * 14, 2)), k, 2, 1);
+    },
+    /** Satellites pass overhead one after another and hand an aircraft from one to the next. */
+    track: function (t, on, small, at) {
+      var way = arc([at[0] - 15, at[1] - 6], [at[0] + 15, at[1] + 4], .006), u = (t % 12) / 12, P = way(u), k = on * step(0, .06, u) * (1 - step(.94, 1, u));
+      trail(way, u, .42, 3.4, k * .8, .9);
+      var a = way(u + .034), l = way(u - .02), side = [a[1] * P[2] - a[2] * P[1], a[2] * P[0] - a[0] * P[2], a[0] * P[1] - a[1] * P[0]], sl = Math.hypot(side[0], side[1], side[2]) || 1, w = .021;   // the aircraft: a small delta wing
+      var wing = function (d, q) { return [q[0] + side[0] / sl * w * d, q[1] + side[1] / sl * w * d, q[2] + side[2] / sl * w * d]; }, L = wing(1, l), R = wing(-1, l), M = way(u - .008);
+      [[a, L, M], [a, M, R]].forEach(function (f) { f.forEach(function (q) { corner(q, q, 0, 0, k, 2); }); });
+      var over = lift(arc([at[0] - 44, at[1] + 27], [at[0] + 42, at[1] - 10], 0), 1.13), best = null, least = 9;
+      ribbon(over, .04, .96, 40, 1.6, function (v) { return on * .4 * Math.sin(v * Math.PI); }, .4);
+      for (var i = 0; i < 6; i++) {
+        var v = (t * .05 + i / 6) % 1, q = over(v), d = Math.hypot(q[0] - P[0], q[1] - P[1], q[2] - P[2]), vis = step(0, .12, v) * (1 - step(.88, 1, v));
+        if (d < least) { least = d; best = q; } trail(over, v, .07, 4, on * vis * .8, .6, small ? 9 : 21);
+      }
+      var g = spot(P), ground = circle(g, 2.5 + .25 * Math.sin(t * 3));
+      if (best) { beam(best, ground, 26, .5 * k, .22 * k, .8); dot(best, small ? 14 : 40, k, 2, 1); } ribbon(ground, 0, 1, 34, 2.4, k, .95);
+    },
+    /** Satellites that cross the zone over a place lose their light, and get it back on the way out. */
+    jam: function (t, on, small, at) {
+      var zone = 12, h = 1.085, G = vec(at[0], at[1], 1.002), top = circle(at, zone * out(on), h), flick = .82 + .18 * Math.sin(t * 23) * Math.sin(t * 7.3);
+      beam(G, top, 48, .5 * on * flick, .1 * on, .25); ribbon(top, 0, 1, 70, 2.2, .75 * on, .4);
+      for (var w = 0; w < 4; w++) { var g = (t * .3 + w / 4) % 1; ribbon(circle(at, .4 + zone * g, 1.002 + (h - 1.002) * g), 0, 1, 56, 3, on * .8 * (1 - g) * step(0, .12, g), .2 + .6 * g); }
+      for (var o = 0; o < 3; o++) {
+        var path = lift(arc([at[0] - 50, at[1] + 17 - o * 11], [at[0] + 48, at[1] + 1 - o * 11], 0), h), clear = function (v) { return step(zone * .86, zone * 1.1, angle(spot(path(v)), at) / RAD); };
+        ribbon(path, .05, .95, 46, 1.4, function (v) { return on * .42 * clear(v) * Math.sin(v * Math.PI); }, .8);
+        for (var i = 0; i < 5; i++) {
+          var v = (t * .045 + i / 5 + o * .07) % 1, free = clear(v), lit = mix(Math.sin(t * 33 + i * 7 + o * 3) > .8 ? .7 : .12, 1, free);
+          if (free > .5) trail(path, v, .05, 4, on * step(0, .1, v) * (1 - step(.9, 1, v)), .9); dot(path(v), small ? 7 : mix(13, 23, free), on * lit * step(0, .1, v) * (1 - step(.9, 1, v)), free > .5 ? 1 : 2, 1);
+        }
+      }
+    },
+    /** Lines of trade from one country to others. */
+    links: function (t, on, small, at) {
+      CITIES.map(function (c) { return [c, angle(at, c)]; }).filter(function (c) { return c[1] > .3 && c[1] < 1.9; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 9).forEach(function (c, i) {
+        var path = arc(at, c[0], .05 + .11 * c[1]), grow = out(clamp(on * 1.7 - i * .08, 0, 1));
+        ribbon(path, 0, grow, 40, small ? 1.2 : 2, on * .55, function (u) { return u; });
+        if (grow > .98) { var u = (t * .2 + i * .37) % 1.3; if (u < 1) trail(path, u, .24, small ? 3 : 6, on, .9, small ? 7 : 17); dot(path(1), small ? 5 : 20 + 14 * Math.exp(-Math.pow((u - 1.02) * 12, 2)), on, 1, 1); }
+      });
+    },
     swarm: function (t, on, small) {
       fleet.forEach(function (f, i) {
-        var a = (f[2] + t * 9 * (f[3] > 1.1 ? .8 : 1)) * RAD, inc = f[1] * RAD, node = f[0] * RAD, r = f[3] + .03 * (1 - on);
-        var x = Math.cos(a), y = Math.sin(a) * Math.sin(inc), z = Math.sin(a) * Math.cos(inc);
-        dot([r * (x * Math.cos(node) + z * Math.sin(node)), r * y, r * (z * Math.cos(node) - x * Math.sin(node))], small ? 2.6 : 6.5, on * f[4] * step(i / 150 * .8, i / 150 * .8 + .2, on), i % 5 / 4 * .9 + .1);
+        var a = (f[2] + t * 7 * (f[3] > 1.1 ? .8 : 1)) * RAD, inc = f[1] * RAD, node = f[0] * RAD, r = f[3] + .03 * (1 - on), lit = on * f[4] * step(i / 150 * .8, i / 150 * .8 + .2, on), hue = i % 5 / 4 * .9 + .1;
+        var path = function (u) { var b = a - .16 * (1 - u), x = Math.cos(b), y = Math.sin(b) * Math.sin(inc), z = Math.sin(b) * Math.cos(inc); return [r * (x * Math.cos(node) + z * Math.sin(node)), r * y, r * (z * Math.cos(node) - x * Math.sin(node))]; };
+        if (!small) ribbon(path, 0, 1, 3, function (u) { return .6 + 2 * u; }, function (u) { return lit * .75 * u * u; }, hue);
+        dot(path(1), small ? 2.6 : 8.5, lit, hue);
       });
     },
     launch: function (t, on, small, at) {
       var e = (t % 5.2) / 5.2, p = arc(at, [at[0] + 62, clamp(at[1] - 10, -60, 60)], 0), up = function (u) { u = clamp(u, 0, 1); var q = p(Math.pow(u, 1.7)), h = 1 + .3 * out(u); return [q[0] * h, q[1] * h, q[2] * h]; };
-      var u = Math.pow(clamp(e / .82, 0, 1), 1.7);
-      comet(up, u, .5, small ? 9 : 24, on * (1 - step(.82, 1, e)));
-      if (!small) dot(up(0), 60, on * .7 * Math.exp(-e * 14), 1);
+      var u = Math.pow(clamp(e / .82, 0, 1), 1.7), k = on * (1 - step(.82, 1, e));
+      trail(up, u, .55, small ? 4 : 9, k, function (x) { return x > u - .1 ? 2 : .9; }, small ? 9 : 27);
+      if (!small) dot(up(0), 70, on * .8 * Math.exp(-e * 12), 2);
     },
+    /** A satellite fires; the shot falls into the air and burns up. */
     strike: function (t, on, small, at) {
-      var e = (t % 5.6) / 5.6, a = [at[0] - 34, at[1] + 13], b = [at[0] + 30, at[1] - 17], g = arc(a, b, 0), h = function (u) { var q = g(clamp(u, 0, 1)), r = 1.2 - .1 * u * u; return [q[0] * r, q[1] * r, q[2] * r]; };
-      var sat = h(0); dot(sat, small ? 7 : 17, on * .9, 2, 1);
-      if (e > .25) { var u = out((e - .25) / .75); comet(h, u, .6, small ? 8 : 20, on * (1 - step(.8, 1, u))); if (!small) dot(sat, 70, on * .8 * Math.exp(-(e - .25) * 22), 2); }
+      var e = (t % 6 + .4) % 6 / 6, orbit = lift(arc([at[0] - 50, at[1] + 9], [at[0] + 46, at[1] + 1], 0), 1.1), v = .2 + .16 * e, sat = orbit(v), shot = orbit(.2 + .16 * .2), end = near(at, 9, -40), E = vec(end[0], end[1], 1.012);
+      ribbon(orbit, .03, .97, 44, 1.6, function (x) { return on * .45 * Math.sin(x * Math.PI); }, .4); trail(orbit, v, .1, 4, on * .8, .6); dot(sat, small ? 10 : 33, on, 2, 1);
+      var fall = function (x) { var a = mix(0, 1, x), bend = Math.sin(a * Math.PI) * .035; return [mix(shot[0], E[0], a) * (1 + bend), mix(shot[1], E[1], a) * (1 + bend), mix(shot[2], E[2], a) * (1 + bend)]; };
+      var go = clamp((e - .2) / .42, 0, 1), burn = clamp((e - .6) / .34, 0, 1);
+      if (go > 0) { dot(shot, small ? 20 : 84, on * Math.exp(-(e - .2) * 26), 2); if (burn < 1) trail(fall, Math.pow(go, 1.3), .55, small ? 3 : 8, on * (1 - burn), 2, burn ? 0 : small ? 8 : 22); }
+      if (burn > 0) {
+        dot(E, small ? 26 : 120 * (.4 + out(burn)), on * .9 * Math.pow(1 - burn, 2), 1); ribbon(circle(end, .5 + 5.5 * out(burn), 1.012), 0, 1, 40, 4, on * (1 - burn), .9);
+        for (var i = 0; i < 9; i++) trail(straight(E, circle(end, 3 + 4.4 * ((i * .618) % 1), 1.004)((i / 9 + .04) % 1)), out(burn), .6, small ? 2 : 4.5, on * (1 - burn), 2);
+      }
     }
   };
 
@@ -152,30 +260,30 @@
     if (open === 1 && flown >= 1 && !calm && (skip = !skip)) { last -= dt; return wake(); }   // a picture at rest needs half the frames
     if (!calm) clock += dt / 1000;
 
-    if (!cam) { flyTo(active, now); cam = copy(toCam); flown = 1; if (!calm) { fromCam = copy(toCam); fromCam.cy += H * .42; fromCam.lon -= 26; fly0 = now; flyFor = 2300; flown = 0; dist = 0; } if (s.at) pin = s.at; }
+    if (!cam) { flyTo(active, now); cam = copy(toCam); flown = 1; if (!calm) { fromCam = copy(toCam); fromCam.cy += H * .42; fromCam.lon -= 26; fly0 = now; flyFor = 2300; flown = 0; dist = 0; } if ((focus || s).at) pin = (focus || s).at; }
     if (flown < 1) {
       flown = clamp((now - fly0) / flyFor, 0, 1);
       var e = flyFor > 2000 ? out(flown) : inOut(flown), dip = 1 - .42 * Math.sin(Math.PI * e) * Math.min(1, dist / 1.1);
       ['lon', 'lat', 'roll', 'cx', 'cy', 'r'].forEach(function (q) { cam[q] = mix(fromCam[q], toCam[q], e); });
       cam.r *= dip; cam.scrim = toCam.scrim.map(function (v, i) { return mix(fromCam.scrim[i], v, e); });
-      if (flown >= 1) { cam = copy(toCam); pin = starTo; }
+      if (flown >= 1) { cam = copy(toCam); pin = starTo; began = clock; }
     }
     else cam.scrim = cam.scrim.map(function (v, i) { return v + (toCam.scrim[i] - v) * (1 - Math.exp(-dt / 170)); });
     pulse = clamp(pulse + (pin && flown >= 1 ? dt / 900 : -dt / 200), 0, 1);
-    if (toCam.spin) turn += dt * .004; spin[0] += push * dt; if (!held) { push *= Math.pow(.994, dt); if (s.at) { spin[0] *= Math.pow(.997, dt); spin[1] *= Math.pow(.997, dt); } }
+    if (toCam.spin) turn += dt * .004; spin[0] += push * dt; if (!held) { push *= Math.pow(.994, dt); if ((focus || s).at) { spin[0] *= Math.pow(.997, dt); spin[1] *= Math.pow(.997, dt); } }
 
     // the picture: opens when the globe has arrived, closes with the finger as the page moves on
     var gate = 1 - step(.05, .3, gap), want = s.pic && s.ready && (flown > .97) && shown === active ? gate : 0;
     if (want > open) open = Math.min(want, open + dt / (calm ? 1 : 1150)); else open = Math.max(want, open - dt / (calm ? 1 : 300));
     if (open <= .001 && shown !== active) { if (scenes[shown]) scenes[shown].el.classList.remove('shown'); shown = active; s.el.classList.add('shown'); keepNear(); }
-    if (open <= .001) mouth = [toCam.px || W / 2, toCam.py || H / 2];
+    if (open <= .001 && !focus) mouth = [toCam.px || W / 2, toCam.py || H / 2];
     var big = clamp(open / .74, 0, 1), small = clamp((open - .74) / .26, 0, 1), front = small > 0, far = Math.hypot(Math.max(mouth[0], W - mouth[0]), Math.max(mouth[1], H - mouth[1])) * 1.12;
 
     var g = { cx: cam.cx + mouse[0] * 14, cy: cam.cy + mouse[1] * 10, r: cam.r }, box = front && s.orb && s.orb.getBoundingClientRect();
     if (box) { g = { cx: box.left + box.width / 2, cy: box.top + box.height / 2, r: box.width / 2 * (1 + 1.5 * Math.pow(1 - small, 2) * small) * out(small) }; }
     var lon = cam.lon + turn + spin[0] - mouse[0] * 5, lat = clamp(cam.lat + spin[1], -80, 80), m = matrix(lon, lat, cam.roll);
 
-    n = 0;
+    n = nv = 0;
     var glow = front ? small : 1 - step(.0, .35, big), tiny = front;
     if (glow > 0) {
       if (s.view === 'open' && flown < 1 && flyFor > 2000 || s.view === 'open' && flown >= 1) {   // the star comes over the horizon and stops, as in the Forum's mark
@@ -191,20 +299,19 @@
       }
       if (pin) {
         dot(vec(pin[0], pin[1], 1.004), (tiny ? 13 : 32) * (1 + .5 * Math.pow(1 - pulse, 2)) * (1 + .07 * Math.sin(clock * 3)), glow, 1, 1);
-        if (s.fx && FX[s.fx]) FX[s.fx](clock, pulse * glow, tiny, pin);
+        var f = (focus || s).fx;
+        if (f && FX[f]) FX[f](calm ? 2.9 : clock - began, pulse * glow, tiny, pin);
         else if (s.view === 'launch') FX.launch(clock, pulse * glow, tiny, pin);
       }
     }
     var rim = front ? 0 : Math.min(1, big * 7) * (1 - step(.7, 1, big)), scr = cam.scrim.slice();
-    earth.draw({ t: clock + 20, m: m, cx: g.cx, cy: g.cy, r: g.r, sun: vec(sun[0], sun[1]), pin: pin ? vec(pin[0], pin[1]) : null, pulse: front ? 0 : pulse, sky: s.view === 'open' && !(shown !== active) ? 0 : 1, front: front, aurora: s.view === 'open' ? 1.7 : 1, stars: 1,
-      drift: [cam.lon * 5 + mouse[0] * 20, pos * 60 - cam.lat * 3], iris: big > 0 ? [mouth[0], mouth[1], far * (big < 1 ? Math.pow(big, 1.7) : 4), rim] : [0, 0, 0, 0], scrim: scr, dots: dots, n: n });
+    earth.draw({ t: clock + 20, m: m, cx: g.cx, cy: g.cy, r: g.r, sun: vec(sun[0], sun[1]), pin: pin ? vec(pin[0], pin[1]) : null, pulse: front || FX[(focus || s).fx] ? 0 : pulse, sky: s.view === 'open' && !(shown !== active) ? 0 : 1, front: front, aurora: s.view === 'open' ? 1.7 : 1, stars: 1,
+      drift: [cam.lon * 5 + mouse[0] * 20, pos * 60 - cam.lat * 3], iris: big > 0 ? [mouth[0], mouth[1], far * (big < 1 ? Math.pow(big, 1.7) : 4), rim] : [0, 0, 0, 0], scrim: scr, dots: dots, n: n, mesh: mesh, v: nv });
     pace(dt);
     if (!calm || flown < 1 || open !== want || pulse < 1 && pin) wake();
   };
   var raf = 0, shown = 0, wake = function () { if (!raf) raf = requestAnimationFrame(frame); };
   document.addEventListener('visibilitychange', wake);
-
-  $('details').forEach(function (d) { d.addEventListener('toggle', function () { if (cam && phone) { toCam.scrim = camera(scenes[active]).scrim; wake(); } }); });
 
   // ---- moving through it ----
   var nav = document.querySelector('.orbit'), done = nav.querySelector('.done'), mark = nav.querySelector('.star');
@@ -226,14 +333,15 @@
   var go = function (i) {
     scenes.forEach(function (s, k) { s.el.classList.toggle('on', k === i); }); active = i;
     keepNear(); fetchPic(scenes[i]); fetchPic(scenes[i + 1]); idle = 0;
+    if (scenes[i].view === 'num') $('.num', scenes[i].el).forEach(tally);
     if (!live) { scenes.forEach(function (s, k) { s.el.classList.toggle('shown', k === i); }); shown = i; }
     if (live && cam) flyTo(i, performance.now());
   };
-  var to = function (i) { reel.scrollTo({ top: scenes[clamp(i, 0, scenes.length - 1)].el.offsetTop, behavior: calm ? 'auto' : 'smooth' }); };
+  var to = function (i, now) { reel.scrollTo({ top: scenes[clamp(i, 0, scenes.length - 1)].el.offsetTop, behavior: calm || now ? 'instant' : 'smooth' }); };
   reel.addEventListener('scroll', scrolled, { passive: true });
   addEventListener('resize', size);
   addEventListener('keydown', function (e) {
-    if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     var d = { ArrowDown: 1, PageDown: 1, ArrowLeft: 1, ArrowUp: -1, PageUp: -1, ArrowRight: -1 }[e.key]; if (!d && e.key === ' ' && !/A|BUTTON|SUMMARY/.test(e.target.tagName)) d = e.shiftKey ? -1 : 1;
     if (!d) return; e.preventDefault(); stop(); to(active + d);
   });
@@ -251,18 +359,85 @@
   ['pointerup', 'pointercancel'].forEach(function (x) { addEventListener(x, function () { hold = null; held = false; }); });
 
   // ---- the week in a minute ----
-  var playing = false, idle = 0, SECONDS = { open: 1.2, story: 7.2, launch: 6.5, far: 6, hang: 6 };
+  var playing = false, idle = 0, SECONDS = { open: 1.2, story: 6.4, num: 6 };   // the headlines are for reading, so it ends there
   var start = document.querySelector('.play'), run = document.querySelector('.run'), word = 'השבוע בדקה';
   var stop = function () { if (!playing) return; playing = false; root.classList.remove('playing'); run.setAttribute('aria-label', word); progress(pos); };
   var play = function (dt) {
-    var s = scenes[active], T = (SECONDS[s.view] || 6) * 1000; if (document.querySelector('.scene.on details[open]')) return;
+    var s = scenes[active], T = SECONDS[s.view] * 1000; if (!T) return stop();
     idle += dt; progress(active + clamp(idle / T, 0, 1) * (active < scenes.length - 1 ? 1 : 0));
     if (active >= scenes.length - 1) return stop();
     if (idle > T && Math.abs(pos - active) < .02) { idle = 0; to(active + 1); }
   };
-  var toggle = function () { if (playing) return stop(); playing = true; idle = 0; root.classList.add('playing'); run.setAttribute('aria-label', 'עצירה'); if (active >= scenes.length - 1) to(0); else if (active === 0) to(1); wake(); };
+  var toggle = function () { if (playing) return stop(); playing = true; idle = 0; root.classList.add('playing'); run.setAttribute('aria-label', 'עצירה'); if (active === 0) to(1); else if (!SECONDS[scenes[active].view]) to(1, true); wake(); };
   if (!calm) { start.hidden = run.hidden = false; run.setAttribute('aria-label', word); start.addEventListener('click', toggle); run.addEventListener('click', toggle); }
   ['wheel', 'touchmove'].forEach(function (x) { reel.addEventListener(x, stop, { passive: true }); });
+
+  // ---- a story's depth: a sheet over the globe, which turns to the story and keeps playing above it ----
+  var icon = { close: 'M5 5L19 19M19 5L5 19', share: 'M12 15V3M7.5 7L12 2.8L16.5 7M5 12V20.5H19V12' };
+  var svg = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+  $('.brief[data-until]').forEach(function (el) { if (el.getAttribute('data-until') < today) el.remove(); });
+  var modal = window.HTMLDialogElement && HTMLDialogElement.prototype.showModal;
+  var stories = $('.story,.brief').filter(function (el) { return el.querySelector('.deep'); }).map(function (el) {
+    var scene = el.closest('.scene'), a = el.querySelector('h3 a'), src = el.querySelector('.src a'), name = el.querySelector('.place span') || el.querySelector('.at');
+    return { el: el, scene: scenes.findIndex(function (s) { return s.el === scene; }), title: a.textContent, url: a.href, src: src ? src.textContent : '', place: name ? name.textContent : '', at: point(el), fx: el.getAttribute('data-fx') };
+  });
+  var dialog = function (cls, label) {
+    var d = make('dialog', cls), x = make('button', 'x'); d.setAttribute('aria-label', label); x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); x.innerHTML = svg(icon.close);
+    x.addEventListener('click', function () { d.close(); }); d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    var body = make('div', 'in'); d.appendChild(x); d.appendChild(body); document.body.appendChild(d); d.body = body;
+    var y0 = null; d.addEventListener('touchstart', function (e) { y0 = body.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });   // pulled down, it closes
+    d.addEventListener('touchend', function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 90 && body.scrollTop <= 0) d.close(); y0 = null; }, { passive: true });
+    return d;
+  };
+  var sheet = null, list = null, at = -1, aim = function (f) { focus = f; if (live && cam) flyTo(active, performance.now()); };
+  var show = function (k) {
+    var n = stories[k], b = sheet.body, wasOpen = sheet.open; at = k; b.textContent = '';
+    var top = make('div', 'top'), h = make('h3', '', n.title), p = make('p', 'say', n.el.querySelector('.teaser,.tx>p').textContent), deep = n.el.querySelector('.deep-in').cloneNode(true);
+    top.appendChild(make('span', '', n.place)); top.appendChild(make('span', 'day', n.el.querySelector('.src').textContent.split(' · ')[0]));
+    var act = make('div', 'act'), read = make('a', 'read', n.src ? 'לכתבה ב-' + n.src : 'לכתבה המלאה'), sh = make('button', 'send'); read.href = n.url; read.target = '_blank'; read.rel = 'noopener';
+    sh.type = 'button'; sh.setAttribute('aria-label', 'לשתף את הסיפור'); sh.innerHTML = svg(icon.share); sh.addEventListener('click', function () { pass(n); });
+    act.appendChild(read); act.appendChild(sh);
+    [top, h, p, deep, act].forEach(function (e) { b.appendChild(e); });
+    if (stories[k + 1]) { var nx = make('button', 'next'); nx.type = 'button'; nx.appendChild(make('i', '', 'הסיפור הבא')); nx.appendChild(make('b', '', stories[k + 1].title)); nx.addEventListener('click', function () { show(k + 1); }); b.appendChild(nx); }
+    if (!wasOpen) sheet.showModal(); b.scrollTop = 0; b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); h.tabIndex = -1; h.focus({ preventScroll: true });
+    stop(); root.classList.add('deepen'); if (n.scene !== active) { focus = n; to(n.scene, true); } aim(n);
+  };
+  var pass = function (n) {
+    var end = document.querySelector('.share'), url = end.getAttribute('data-url') + '#' + n.el.id;
+    if (navigator.share) navigator.share({ title: n.title, text: n.title, url: url }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(n.title + '\n' + url), '_blank', 'noopener');
+  };
+  if (modal) {
+    root.classList.add('sheets');
+    sheet = dialog('sheet', 'הסיפור לעומק'); sheet.addEventListener('close', function () { root.classList.remove('deepen'); aim(null); });
+    stories.forEach(function (n, k) {
+      (n.el.classList.contains('brief') ? n.el : n.el.querySelector('summary')).addEventListener('click', function (e) { e.preventDefault(); show(k); });   // a headline opens wherever it is touched
+    });
+    $('.num[data-story]').forEach(function (a) { a.addEventListener('click', function (e) { var id = a.getAttribute('data-story'), k = stories.findIndex(function (n) { return n.el.id === id; }); if (k >= 0) { e.preventDefault(); show(k); } }); });
+
+    // ---- the list of everything in the issue ----
+    list = dialog('toc', 'תוכן הגיליון');
+    list.body.appendChild(make('h2', '', 'בגיליון'));
+    var row = function (box, text, go) { var b = make('button', 'row', text); b.type = 'button'; b.addEventListener('click', function () { list.close(); go(); }); box.appendChild(b); return b; };
+    var rows = [], part = list.body.appendChild(make('div', 'cols'));
+    scenes.forEach(function (s, i) {
+      var mine = stories.map(function (n, k) { return [n, k]; }).filter(function (x) { return x[0].scene === i; }), name = s.el.querySelector('h2');
+      if (s.view === 'story' && mine.length) rows.push([row(part, mine[0][0].title, function () { stop(); to(i, true); }), i]);
+      else if (s.view === 'far' && mine.length) { part.appendChild(make('h4', '', name.textContent)); mine.forEach(function (x) { rows.push([row(part, x[0].title, function () { show(x[1]); }), i]); }); }
+      else if (name && s.view !== 'end') { if (s.view !== 'num') { if (!list.last) part.appendChild(list.last = make('h4', '', 'ועוד')); } rows.push([row(part, s.view === 'hang' ? 'מועדי הגשה ואירועים' : name.textContent, function () { stop(); to(i, true); }), i]); }
+    });
+    var openList = function () { stop(); rows.forEach(function (x) { x[0].classList.toggle('here', x[1] === active && scenes[active].view !== 'far'); }); list.showModal(); list.body.scrollTop = 0; };
+    $('.menu,.index').forEach(function (b) { b.hidden = false; b.addEventListener('click', openList); });
+    if (/^#s\d+$/.test(location.hash)) { var asked = stories.findIndex(function (n) { return '#' + n.el.id === location.hash; }); if (asked >= 0) addEventListener('load', function () { setTimeout(function () { show(asked); }, 300); }); }
+  }
+
+  // ---- the numbers count up when their screen arrives ----
+  var tally = function (el) {
+    var b = el.querySelector('b'), full = b.textContent, goal = parseFloat(full.replace(',', '.')), dec = (full.split(/[.,]/)[1] || '').length, t1 = performance.now();
+    var tick = function (now) { var u = out(clamp((now - t1 - 350) / 1300, 0, 1)); b.textContent = u < 1 ? (goal * u).toFixed(dec) : full; if (u < 1) requestAnimationFrame(tick); };
+    if (!calm && !el.counted) { el.counted = 1; requestAnimationFrame(tick); }
+  };
 
   // ---- launches: the nearest one gets the countdown, the ones that left go away ----
   var grid = document.getElementById('ln-grid'), sky = scenes.filter(function (s) { return s.view === 'launch'; })[0];
@@ -317,7 +492,6 @@
   }
 
   // ---- calendar: a day that passed leaves, the last two days before a deadline say so, the nearest few of each kind ----
-  var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
   $('.dates section').forEach(function (sec) {
     var kept = 0;
     $('.opp,.ev', sec).forEach(function (el) {

@@ -1,6 +1,6 @@
 // The living Earth behind the newsletter (issue.js drives it). One WebGL2 quad draws the globe, its night lights, clouds,
 // aurora, the stars and the round opening a story's picture appears in; a second pass draws points of light (the star,
-// its tail, satellites, a rocket's path). The canvas is see-through wherever nothing is drawn, so the page shows below.
+// its tail, satellites, a rocket's path), and between them a pass for beams and trails. The canvas is see-through wherever nothing is drawn, so the page shows below.
 //
 //   var earth = Earth(canvas, { day, lights, clouds });   null when the browser can't
 //   earth.ready.then(...); earth.size(width, height, scale); earth.draw(state)
@@ -143,12 +143,12 @@ void main(){
 }`;
   var DOTS = `#version 300 es
 in vec3 p;in vec4 s;            // place (radius 1 is the ground); size, brightness, colour 0..1 blue to green (2: white), 1 star shaped
-uniform mat3 uM;uniform vec2 uC,uRes;uniform float uR,uPx;
+uniform mat3 uM;uniform vec2 uC,uRes;uniform float uR,uPx;uniform vec3 uText;   // the dark ground under the text: strength, from, to
 out vec3 vC;out float vK;
 void main(){
   vec3 v=uM*p; float hid=v.z<0.&&length(v.xy)<1.?0.:1.; float dim=v.z<0.?.45:1.;
   gl_Position=vec4((uC+uR*v.xy)/uRes*2.-1.,0.,1.); gl_PointSize=max(1.,s.x*uPx);
-  vC=(s.z>1.5?vec3(.92,1.,.98):mix(vec3(.129,.655,.784),vec3(.208,.816,.604),s.z))*s.y*hid*dim; vK=s.w;
+  vC=(s.z>1.5?vec3(.92,1.,.98):mix(vec3(.129,.655,.784),vec3(.208,.816,.604),s.z))*s.y*hid*dim*mix(1.,.12+.88*smoothstep(uText.y,uText.z,gl_Position.y*.5+.5),uText.x); vK=s.w;
 }`;
   var DOT = `#version 300 es
 precision mediump float;in vec3 vC;in float vK;out vec4 o;
@@ -158,6 +158,21 @@ void main(){
   else { f=exp(-r*r*5.)*step(r,1.); o=vec4(vC*f,0.); }
 }`;
 
+  // Light with a shape: ribbons of a set width on the screen (a trail, an orbit, a ring) and filled fans (a beam).
+  var MESH = `#version 300 es
+in vec3 p;in vec3 q;in vec4 s;  // place, the next place along the ribbon; side -1..1, width, brightness, colour as in the dots
+uniform mat3 uM;uniform vec2 uC,uRes;uniform float uR,uPx;uniform vec3 uText;
+out vec3 vC;out float vS;out vec3 vV;
+void main(){
+  vec3 v=uM*p,w=uM*q; vec2 a=uC+uR*v.xy,d=uC+uR*w.xy-a; float l=length(d);
+  if(s.y>0.&&l>1e-4)a+=vec2(-d.y,d.x)/l*s.x*s.y*.5*uPx;
+  gl_Position=vec4(a/uRes*2.-1.,0.,1.); vV=v; vS=s.y>0.?s.x:0.;
+  vC=(s.w>1.5?vec3(.92,1.,.98):mix(vec3(.129,.655,.784),vec3(.208,.816,.604),s.w))*s.z*mix(1.,.12+.88*smoothstep(uText.y,uText.z,gl_Position.y*.5+.5),uText.x);
+}`;
+  var FILL = `#version 300 es
+precision mediump float;in vec3 vC;in float vS;in vec3 vV;out vec4 o;
+void main(){ float r=length(vV.xy),k=vV.z<0.?smoothstep(.995,1.005,r)*.45:1.; o=vec4(vC*k*(1.-vS*vS),0.); }`;
+
   function program(vs, fs) {
     var pr = gl.createProgram();
     [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) {
@@ -166,17 +181,19 @@ void main(){
     });
     gl.linkProgram(pr); return pr;
   }
-  var scene, dots;
-  try { scene = program(QUAD, SCENE); dots = program(DOTS, DOT); } catch (e) { console.warn('earth: ' + e.message); return null; }
-  if (!gl.getProgramParameter(scene, gl.LINK_STATUS) || !gl.getProgramParameter(dots, gl.LINK_STATUS)) return null;
+  var scene, dots, mesh;
+  try { scene = program(QUAD, SCENE); dots = program(DOTS, DOT); mesh = program(MESH, FILL); } catch (e) { console.warn('earth: ' + e.message); return null; }
+  if (!gl.getProgramParameter(scene, gl.LINK_STATUS) || !gl.getProgramParameter(dots, gl.LINK_STATUS) || !gl.getProgramParameter(mesh, gl.LINK_STATUS)) return null;
   var where = function (pr) { var c = {}; return function (n) { return n in c ? c[n] : (c[n] = gl.getUniformLocation(pr, n)); }; };
-  var S = where(scene), D = where(dots);
+  var S = where(scene), D = where(dots), F = where(mesh);
 
   var quad = gl.createVertexArray(); gl.bindVertexArray(quad);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var at = gl.getAttribLocation(scene, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   var cloud = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(cloud); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   [['p', 3, 0], ['s', 4, 12]].forEach(function (x) { var l = gl.getAttribLocation(dots, x[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, x[1], gl.FLOAT, false, 28, x[2]); });
+  var shape = gl.createVertexArray(), buf2 = gl.createBuffer(); gl.bindVertexArray(shape); gl.bindBuffer(gl.ARRAY_BUFFER, buf2);
+  [['p', 3, 0], ['q', 3, 12], ['s', 4, 24]].forEach(function (x) { var l = gl.getAttribLocation(mesh, x[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, x[1], gl.FLOAT, false, 40, x[2]); });
 
   var load = function (unit, url) {
     return new Promise(function (ok, no) {
@@ -214,13 +231,22 @@ void main(){
       gl.uniform4fv(S('uScrim'), s.scrim);
       gl.uniform1i(S('uDay'), 0); gl.uniform1i(S('uLights'), 1); gl.uniform1i(S('uClouds'), 2);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      var text = s.front || s.scrim[3] > 0 ? [0, 0, 1] : [s.scrim[0], s.scrim[1], s.scrim[2] - .06];
+      if (s.mesh && s.v) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(mesh); gl.bindVertexArray(shape); gl.bindBuffer(gl.ARRAY_BUFFER, buf2);
+        gl.bufferData(gl.ARRAY_BUFFER, s.mesh.subarray(0, s.v * 10), gl.DYNAMIC_DRAW);
+        gl.uniformMatrix3fv(F('uM'), false, m); gl.uniform2f(F('uC'), s.cx * K, h - s.cy * K); gl.uniform2f(F('uRes'), w, h);
+        gl.uniform1f(F('uR'), Math.max(.5, s.r * K)); gl.uniform1f(F('uPx'), K);
+        gl.uniform3fv(F('uText'), text); gl.drawArrays(gl.TRIANGLES, 0, s.v);
+      }
       if (s.dots && s.n) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.useProgram(dots); gl.bindVertexArray(cloud); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, s.dots.subarray(0, s.n * 7), gl.DYNAMIC_DRAW);
         gl.uniformMatrix3fv(D('uM'), false, m); gl.uniform2f(D('uC'), s.cx * K, h - s.cy * K); gl.uniform2f(D('uRes'), w, h);
         gl.uniform1f(D('uR'), Math.max(.5, s.r * K)); gl.uniform1f(D('uPx'), K);
-        gl.drawArrays(gl.POINTS, 0, s.n);
+        gl.uniform3fv(D('uText'), text); gl.drawArrays(gl.POINTS, 0, s.n);
       }
     },
     onLost: function (fn) { canvas.addEventListener('webglcontextlost', fn); }

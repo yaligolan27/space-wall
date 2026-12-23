@@ -1,41 +1,58 @@
 {
   "date": "2026-12-23",
   "range": "1 עד 23 בדצמבר 2026",
-  "intro": "סטארשיפ חזרה שלמה בפעם הראשונה, סין שיגרה טיל מלוויין, וישראל מתכננת מאות לוויינים.",
+  "intro": "סטארשיפ חזרה שלמה בפעם הראשונה, מפקד אמריקאי אישר שסין ירתה נשק מהחלל, וישראל מתכננת מאות לוויינים.",
   "lead": {
     "cat": "SpaceX",
     "il": false,
     "date": "22.12",
-    "src": "Starlust",
+    "src": "SpaceNews / Starlust",
     "title": "סטארשיפ חזרה שלמה: המגדל תפס גם את המאיץ וגם את החללית",
     "teaser": "זאת הפעם הראשונה ששני השלבים של טיל מסלולי חוזרים מאותה משימה.",
-    "url": "https://starlust.org/spacex-starship-flight-16-the-holy-grail-of-rocketry-is-finally-achieved/",
-    "image": "https://images-assets.nasa.gov/image/iss072e220043/iss072e220043~large.jpg",
-    "credit": "NASA/Don Pettit · סטארשיפ 6 מתחנת החלל, 2024",
+    "url": "https://spacenews.com/spacex-catches-starship-upper-stage-demonstrating-full-vehicle-recovery/",
     "place": {
       "name": "סטארבייס, טקסס",
       "lon": -97.16,
       "lat": 26.0
     },
     "fx": "launch",
+    "image": "https://images-assets.nasa.gov/image/NHQ20261217_admin_0005/NHQ20261217_admin_0005~large.jpg",
+    "credit": "NASA/John Kraus · מאיץ סטארשיפ בדרך לכן בפלורידה, 17.12",
     "en": {
       "title": "Starship came back whole: the tower caught both the booster and the ship",
       "teaser": "It is the first time both stages of an orbital rocket have come back from the same mission."
     },
-    "means": {
-      "title": "מה זה אומר",
+    "deep": {
+      "facts": [
+        {
+          "n": "22.5",
+          "text": "שעות במסלול עד שהחללית נתפסה"
+        },
+        {
+          "n": "24",
+          "text": "לווייני Starlink שוחררו בדרך"
+        },
+        {
+          "n": "44",
+          "text": "שיגורים בשנה אושרו מפלורידה"
+        }
+      ],
       "points": [
         {
           "head": "המחיר",
-          "text": "טיל שכולו חוזר ויטוס שוב יכול להוזיל מאוד את השיגור."
+          "text": "עד היום רק השלב הראשון של טילים כמו פאלקון 9 חזר וטס שוב. עכשיו חזרו שני השלבים. להטיס אותם שוב, מהר ובזול, זה המבחן הבא."
+        },
+        {
+          "head": "הקצב",
+          "text": "הטיסה הבאה מתוכננת לא לפני ינואר, ואמורה להיות הראשונה מפלורידה. המאיץ שלה כבר עמד על כן 39A, הכן של אפולו."
         },
         {
           "head": "הירח",
-          "text": "לפני נחיתה מאוישת צריך לתדלק במסלול, וזה דורש שיגורים תכופים."
+          "text": "סטארשיפ היא נחתת הירח של נאס״א. לפני נחיתה מאוישת צריך להדגים תדלוק בין שתי חלליות במסלול, וזה דורש שיגורים תכופים."
         },
         {
           "head": "ישראל",
-          "text": "אם השיגור יוזל, ישתנה החשבון של מאות הלוויינים שמתוכננים כאן."
+          "text": "אם השימוש החוזר יוזיל את השיגור, ישתנה החשבון של תוכניות גדולות, כמו מאות הלוויינים שמתוכננים כאן."
         }
       ]
     }
@@ -49,8 +66,6 @@
       "title": "ישראל תפרוס מאות לוויינים בשנים הקרובות",
       "teaser": "כך אמר ראש מנהלת החלל, אבי ברגר. הרמטכ״ל: מערך החלל יהפוך בעתיד לפיקוד.",
       "url": "https://thedefensepost.com/2026/12/02/israel-to-grow-military-space-division-into-top-level-command/",
-      "image": "https://images-assets.nasa.gov/image/iss073e0425936/iss073e0425936~large.jpg",
-      "credit": "Roscosmos/NASA · הכינרת וים המלח מתחנת החלל",
       "place": {
         "name": "ישראל",
         "lon": 34.9,
@@ -60,39 +75,42 @@
       "en": {
         "title": "Israel will deploy hundreds of satellites in the coming years",
         "teaser": "So said Avi Berger, head of the Space Program Office at the Ministry of Defense. The IDF Chief of Staff said the IDF's space division will in time become a command."
-      }
-    },
-    {
-      "cat": "החלל החדש",
-      "il": true,
-      "date": "12.12",
-      "src": "הידען",
-      "title": "60 מיליון שקל לניסויים ישראליים בחלל",
-      "teaser": "עד 15 חברות יקבלו לפחות 35 אחוזים מעלות השיגור. ההגשה עד 24.12 בצהריים.",
-      "url": "https://www.hayadan.org.il/israel-space-experiments-subsidy-xs2space-call-2026",
-      "image": "https://images-assets.nasa.gov/image/KSC-20220408PH-KLS01_0031/KSC-20220408PH-KLS01_0031~large.jpg",
-      "credit": "NASA/Kim Shiflett · שיגור Ax-1 עם איתן סטיבה, 2022",
-      "place": {
-        "name": "ישראל",
-        "lon": 34.9,
-        "lat": 31.6
       },
-      "en": {
-        "src": "Hayadan",
-        "title": "60 million shekels for Israeli experiments in space",
-        "teaser": "Up to 15 companies will get at least 35 percent off the launch cost. Applications close on Dec. 24 at noon."
+      "deep": {
+        "facts": [
+          {
+            "n": "90",
+            "text": "דקות לוקחת הקפה אחת של לוויין"
+          },
+          {
+            "n": "450",
+            "text": "ק״מ, הגובה של הלוויינים היום"
+          }
+        ],
+        "points": [
+          {
+            "head": "למה מאות",
+            "text": "לוויין אחד נמצא מעל אותה נקודה רק כמה דקות בכל מעבר. הרבה לוויינים יכולים לתת מבט כמעט רצוף."
+          },
+          {
+            "head": "הפיקוד",
+            "text": "לפי הרמטכ״ל אייל זמיר, מערך החלל של צה״ל יהפוך בעתיד לפיקוד, ובראשו אלוף."
+          },
+          {
+            "head": "הכסף",
+            "text": "מנכ״ל משרד הביטחון אמיר ברעם דיבר על עשרות מיליארדי שקלים. לפי כלכליסט, הסכום המלא מסווג, ובאוצר שואלים מאיפה יבוא הכסף."
+          }
+        ]
       }
     },
     {
       "cat": "חלל ביטחוני",
       "il": false,
-      "date": "22.12",
-      "src": "Reuters / Kathmandu Post",
-      "title": "סין שיגרה טיל מלוויין במסלול",
-      "teaser": "הפנטגון אישר שזה היה ניסוי של הגנה מטילים מהחלל. סין לא הודתה בו.",
-      "url": "https://kathmandupost.com/world/2026/12/22/chinese-satellite-weapon-test-marks-sputnik-moment-in-new-space-race",
-      "image": "https://images-assets.nasa.gov/image/iss065e013034/iss065e013034~large.jpg",
-      "credit": "NASA · בייג׳ינג וטיאנג׳ין מתחנת החלל",
+      "date": "7–22.12",
+      "src": "SpaceNews / Reuters",
+      "title": "מפקד אמריקאי אישר: סין ירתה נשק מהחלל",
+      "teaser": "הירי היה באוקטובר, מלוויין במסלול. גם ארה״ב כבר התחילה בניסויים משלה.",
+      "url": "https://spacenews.com/top-u-s-pacific-commander-confirms-china-fired-a-weapon-from-orbit/",
       "place": {
         "name": "סין",
         "lon": 110,
@@ -100,8 +118,119 @@
       },
       "fx": "strike",
       "en": {
-        "title": "China fired a missile from a satellite in orbit",
-        "teaser": "The Pentagon confirmed it was a test of missile defense from space. China has not acknowledged it."
+        "title": "A US commander confirms: China fired a weapon from space",
+        "teaser": "It was fired in October from a satellite in orbit. The US has begun tests of its own."
+      },
+      "deep": {
+        "points": [
+          {
+            "head": "מה קרה",
+            "text": "לפי רויטרס, הלוויין Shiyan-33 ירה טיל, והוא נשרף באטמוספרה בלי לפגוע במטרות הניסוי. סין לא הודתה בניסוי."
+          },
+          {
+            "head": "מי אישר",
+            "text": "האדמירל סמואל פפארו, מפקד הכוחות האמריקאיים באוקיינוס השקט. הוא לא אמר אם הירי פגע."
+          },
+          {
+            "head": "מה הלאה",
+            "text": "ארה״ב השלימה בנובמבר ניסויי קרקע ברכיבים של מיירט חלל. ניסוי במסלול מתוכנן ל-2027, אם יהיה תקציב."
+          },
+          {
+            "head": "למה זה חשוב",
+            "text": "״הוסר המסך מעל נשק בחלל״, אמר פפארו. מעכשיו שני הצדדים מדברים על כך בגלוי."
+          }
+        ]
+      }
+    },
+    {
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "15.12",
+      "src": "SpaceNews",
+      "title": "לוויינים אמריקאיים כבר עוקבים אחרי מטוסים",
+      "teaser": "מהמכרז ועד השיגור הראשון עברו שישה חודשים. את הלוויינים בונה SpaceX.",
+      "url": "https://spacenews.com/spacex-built-military-satellite-networks-taking-shape/",
+      "place": {
+        "name": "ארה״ב",
+        "lon": -98,
+        "lat": 38
+      },
+      "fx": "track",
+      "en": {
+        "title": "US satellites are already tracking aircraft",
+        "teaser": "It took six months from solicitation to first launch. SpaceX builds the satellites."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "6",
+            "text": "חודשים מהמכרז עד השיגור"
+          },
+          {
+            "n": "6",
+            "text": "מיליארד דולר ויותר, שווי החוזים"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה חדש",
+            "text": "לוויינים שעוקבים אחרי מטרות באוויר כבר נמצאים במסלול ומעבירים נתוני מעקב, לפי חיל החלל האמריקאי."
+          },
+          {
+            "head": "הרשת השנייה",
+            "text": "במקביל SpaceX בונה רשת לווייני תקשורת צבאית. שר חיל האוויר צופה כיסוי עולמי עד אמצע 2027."
+          },
+          {
+            "head": "התלות",
+            "text": "בהתחלה SpaceX תעזור להפעיל את הלוויינים. מפקד חיל החלל רוצה תקנים פתוחים, כדי שגם יצרנים אחרים יוכלו להשתלב."
+          }
+        ]
+      }
+    },
+    {
+      "cat": "חקר החלל",
+      "il": false,
+      "date": "22.12",
+      "src": "CBS News / NASA",
+      "title": "תקלה בתחנת החלל: תיקון בחוץ, בערב חג המולד",
+      "teaser": "אחת משתי מערכות הקירור הפסיקה לעבוד. הצוות בטוח.",
+      "url": "https://www.cbsnews.com/news/christmas-eve-spacewalk-space-station-cooling-system-repair/",
+      "place": {
+        "name": "תחנת החלל הבינלאומית"
+      },
+      "en": {
+        "title": "Space station fault: a repair outside, on Christmas Eve",
+        "teaser": "One of the two cooling systems stopped working. The crew is safe."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "24.12",
+            "text": "הליכת החלל הראשונה"
+          },
+          {
+            "n": "26.12",
+            "text": "השנייה, ואולי תהיה גם שלישית"
+          },
+          {
+            "n": "350",
+            "text": "ק״ג בערך שוקלת המשאבה"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה קרה",
+            "text": "משאבת אמוניה נעצרה ב-21.12 ולא חזרה לפעול. ציוד לא חיוני בתחנה כובה כדי להקטין את העומס על המערכת שנשארה."
+          },
+          {
+            "head": "מי יוצא",
+            "text": "אניל מנון מנאס״א וג׳ושוע קוטריק מסוכנות החלל הקנדית יחליפו את המשאבה באחת מהרזרביות שכבר בתחנה."
+          },
+          {
+            "head": "למה ממהרים",
+            "text": "אם תיפסק גם המערכת השנייה, רוב החלק האמריקאי של התחנה ייכבה, ואולי הצוות יצטרך לחזור מוקדם."
+          }
+        ]
       }
     },
     {
@@ -112,19 +241,332 @@
       "title": "לווייני התרעה לסעודיה ב-12 מיליארד דולר",
       "teaser": "ארה״ב אישרה מכירה אפשרית של לוויינים שמזהים שיגור של טילים בליסטיים.",
       "url": "https://www.israelhayom.com/2026/12/22/us-approves-12-billion-missile-warning-satellites-saudi-arabia",
-      "image": "https://images-assets.nasa.gov/image/iss072e445326/iss072e445326~large.jpg",
-      "credit": "NASA · ריאד בלילה מתחנת החלל",
       "place": {
         "name": "ריאד, סעודיה",
         "lon": 46.7,
         "lat": 24.7
       },
+      "fx": "watch",
       "en": {
         "title": "$12 billion in warning satellites for Saudi Arabia",
         "teaser": "The US approved a possible sale of satellites that detect ballistic missile launches."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "12",
+            "text": "מיליארד דולר, המחיר המשוער"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה בעסקה",
+            "text": "לוויינים שמזהים שיגור של טילים בליסטיים, תקשורת לוויינית ותחנות קרקע. מספר הלוויינים ומועד האספקה לא פורסמו."
+          },
+          {
+            "head": "עוד לא חוזה",
+            "text": "האישור הוא שלב בדרך. הקונגרס קיבל הודעה, והקבלן הראשי ייבחר במכרז."
+          },
+          {
+            "head": "הרקע",
+            "text": "מתקפות של החות׳ים. לפי הדיווח, מתקפה על שדה התעופה בריאד באוקטובר העלתה שאלות על זמן ההתרעה."
+          }
+        ]
       }
     },
     {
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "18.12",
+      "src": "SpaceNews / The Defense Post",
+      "title": "יפן תוכל לשבש לוויינים של יריב",
+      "teaser": "אסטרטגיית ההגנה החדשה מוסיפה יכולת לפעול נגד לוויינים, ולא רק להגן עליהם.",
+      "url": "https://spacenews.com/japan-adds-counterspace-capabilities-to-national-defense-strategy/",
+      "place": {
+        "name": "יפן",
+        "lon": 138,
+        "lat": 36.5
+      },
+      "fx": "jam",
+      "en": {
+        "title": "Japan will be able to disrupt an opponent's satellites",
+        "teaser": "The new defense strategy adds the ability to act against satellites, not only to protect them."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "411",
+            "text": "מיליארד דולר בערך, עד 2031"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה כתוב",
+            "text": "הצבא היפני ״ישבש את השימוש של יריב בחלל, לפי הנסיבות״, ובמקביל יגן על לווייני הצילום, התקשורת והניווט של יפן."
+          },
+          {
+            "head": "התקציב",
+            "text": "66.3 טריליון ין לחמש שנים, 2027 עד 2031, לכל מערכת הביטחון."
+          },
+          {
+            "head": "המגמה",
+            "text": "גם כמה מדינות באירופה הודיעו לאחרונה שהן מפתחות יכולות כאלה."
+          }
+        ]
+      }
+    },
+    {
+      "cat": "מדיניות",
+      "il": false,
+      "date": "18.12",
+      "src": "SpaceNews / State Department",
+      "title": "ארה״ב מקלה על ייצוא טכנולוגיות חלל",
+      "teaser": "פריטי חלל רבים יוצאים מרשימת הנשק המפוקחת. הכללים ייכנסו לתוקף ביולי.",
+      "url": "https://spacenews.com/state-department-eases-itar-rules-on-spacecraft-parts-on-orbit-servicing/",
+      "place": {
+        "name": "וושינגטון",
+        "lon": -77.0,
+        "lat": 38.9
+      },
+      "fx": "links",
+      "en": {
+        "title": "US eases export controls on space technology",
+        "teaser": "Many space items come off the controlled munitions list. The rules take effect in July."
+      },
+      "deep": {
+        "points": [
+          {
+            "head": "מה יוצא",
+            "text": "מערכות שמשחררות לוויינים, בקרת כיוון, התחמקות אוטונומית מהתנגשות, וגם שירותי בדיקה, מעקב ועגינה במסלול."
+          },
+          {
+            "head": "למה",
+            "text": "לפי מחלקת המדינה, ההגבלות האלה כבר לא נותנות יתרון צבאי או מודיעיני משמעותי."
+          },
+          {
+            "head": "לחברות כאן",
+            "text": "ההודעה לא אומרת מה משתנה לכל מדינה. מי שקונה רכיבים אמריקאיים צריך לבדוק כל פריט לפי הנוסח המלא."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "החלל החדש",
+      "il": true,
+      "date": "12.12",
+      "src": "הידען",
+      "title": "60 מיליון שקל לניסויים ישראליים בחלל",
+      "teaser": "עד 15 חברות יקבלו לפחות 35 אחוזים מעלות השיגור. ההגשה עד 24.12 בצהריים.",
+      "url": "https://www.hayadan.org.il/israel-space-experiments-subsidy-xs2space-call-2026",
+      "place": {
+        "name": "ישראל",
+        "lon": 34.9,
+        "lat": 31.6
+      },
+      "until": "2026-12-24",
+      "en": {
+        "title": "60 million shekels for Israeli experiments in space",
+        "teaser": "Up to 15 companies will get at least 35 percent off the launch cost. Applications close on Dec. 24 at noon.",
+        "src": "Hayadan"
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "60",
+            "text": "מיליון שקל"
+          },
+          {
+            "n": "15",
+            "text": "חברות לכל היותר"
+          },
+          {
+            "n": "35%",
+            "text": "מהשיגור, לפחות"
+          }
+        ],
+        "points": [
+          {
+            "head": "למי זה מתאים",
+            "text": "תאגידים תעשייתיים שהמטען שלהם כבר נבדק במעבדה (TRL 4 ומעלה) ועוד לא הוכח בחלל."
+          },
+          {
+            "head": "מי מפעיל",
+            "text": "Creation Space ממצפה רמון, בשביל רשות החדשנות וסוכנות החלל הישראלית. מגישים דרך מסלול השוברים של רשות החדשנות."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "17.12",
+      "src": "Airbus / SpaceNews",
+      "title": "גרמניה הזמינה שני לווייני התרעה מטילים",
+      "teaser": "Airbus תבנה אותם, והם יזהו טילים לפי החום שהם פולטים.",
+      "url": "https://www.airbus.com/en/newsroom/press-releases/2026-12-german-armed-forces-awards-contract-to-airbus-for-space-based-missile-detection-satellites",
+      "place": {
+        "name": "גרמניה",
+        "lon": 11.6,
+        "lat": 48.1
+      },
+      "fx": "watch",
+      "en": {
+        "title": "Germany orders two missile warning satellites",
+        "teaser": "Airbus will build them, and they will spot missiles by the heat they give off."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "2",
+            "text": "לוויינים במסלול גבוה וקבוע"
+          },
+          {
+            "n": "1,100",
+            "text": "תפקידים בפיקוד החלל עד 2029"
+          }
+        ],
+        "points": [
+          {
+            "head": "מתי",
+            "text": "היכולת הראשונית מתוכננת לתחילת שנות ה-30. לפי Airbus, זאת תהיה היכולת המבצעית הראשונה כזאת לגרמניה ולאירופה."
+          },
+          {
+            "head": "הפיקוד גדל",
+            "text": "לפי שר ההגנה בוריס פיסטוריוס, פיקוד החלל הגרמני יגדל יותר מפי חמישה עד 2029."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "15.12",
+      "src": "SpaceNews",
+      "title": "״כיפת הזהב״ נשארה בלי תוספת תקציב",
+      "teaser": "הקונגרס האריך את התקציב הקיים עד 19 במרץ, בלי הבקשה של הבית הלבן.",
+      "url": "https://spacenews.com/golden-dome-funding-request-left-out-of-shutdown-deal/",
+      "place": {
+        "name": "וושינגטון",
+        "lon": -77.0,
+        "lat": 38.9
+      },
+      "fx": "strike",
+      "en": {
+        "title": "Golden Dome gets no extra money",
+        "teaser": "Congress extended the current budget to March 19, without the White House request."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "24.4",
+            "text": "מיליארד דולר כבר אושרו ב-2025"
+          },
+          {
+            "n": "17.5",
+            "text": "מיליארד דולר התבקשו ל-2027"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה זה עוצר",
+            "text": "הכסף לא נגמר, אבל הממשל מזהיר שבלי תקציב וסמכויות חדשות חלק מהפעילות תיפגע."
+          },
+          {
+            "head": "מה הלאה",
+            "text": "בינואר הדמוקרטים מקבלים את השליטה בשני הבתים, והוויכוח על המימון יעבור אליהם."
+          },
+          {
+            "head": "המיירטים",
+            "text": "12 חברות עדיין מתחרות על מיירט שפועל מהחלל."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "9–14.12",
+      "src": "SpaceNews",
+      "title": "ארה״ב כותבת תוכניות למלחמה בחלל",
+      "teaser": "״פרויקט פריקלס״ בודק איך לשלב נשק חלל במערכה צבאית.",
+      "url": "https://spacenews.com/space-commands-project-pericles-aims-to-integrate-space-weapons-into-war-plans/",
+      "place": {
+        "name": "קולורדו ספרינגס",
+        "lon": -104.8,
+        "lat": 38.8
+      },
+      "en": {
+        "title": "The US is writing plans for war in space",
+        "teaser": "Project Pericles looks at how to fit space weapons into a military campaign."
+      },
+      "deep": {
+        "points": [
+          {
+            "head": "מי שותף",
+            "text": "פיקוד החלל עובד על זה כשנה, עם קהילת המודיעין, הזרועות והפיקודים האחרים."
+          },
+          {
+            "head": "עם בעלות ברית",
+            "text": "הפיקוד מכין גם תוכנית מגירה לעימות בחלל, יחד עם שש מדינות."
+          },
+          {
+            "head": "מפקד חדש",
+            "text": "הסנאט אישר את גנרל דייוויד מילר למפקד הבא. ב-2019 הוא הוביל את הקמת הפיקוד מחדש."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "8.12",
+      "src": "Vantor / The Aviationist",
+      "title": "הצצה ראשונה לבטן של מטוס החלל הסיני",
+      "teaser": "לווייני צילום אמריקאיים תפסו אותו במסלול כשתא המטען פתוח.",
+      "url": "https://theaviationist.com/2026/12/08/heres-our-first-look-inside-the-open-payload-bay-of-chinas-reusable-spaceplane/",
+      "place": {
+        "name": "סין",
+        "lon": 100,
+        "lat": 40.9
+      },
+      "en": {
+        "title": "A first look inside China's spaceplane",
+        "teaser": "US imaging satellites caught it in orbit with its payload bay open."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "121",
+            "text": "ק״מ, המרחק שממנו צולם"
+          },
+          {
+            "n": "2.5",
+            "text": "מטר, אורך תא המטען"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה רואים",
+            "text": "פאנל סולרי פרוש, ובתוך התא רכיב שעוד לא ברור מהו."
+          },
+          {
+            "head": "מה הוא עושה שם",
+            "text": "לפי Vantor, גם ב-2024 וגם השנה נפרד ממנו גוף קטן. אולי זה תרגול של שחרור לוויינים קטנים ותמרון לידם."
+          },
+          {
+            "head": "לא רק כדור הארץ",
+            "text": "התמונות מראות שלווייני צילום מסחריים יכולים היום לצלם גם לוויינים אחרים, מקרוב."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
       "cat": "גאופוליטיקה",
       "il": false,
       "date": "23.12",
@@ -132,8 +574,6 @@
       "title": "הודו: טיל פרטי ראשון הגיע השנה למסלול",
       "teaser": "סוכנות החלל ההודית מסכמת שנה, ומערכת הניווט NavIC חזרה לפעול.",
       "url": "https://www.indiastrategic.in/department-of-space-year-end-review-2026",
-      "image": "https://images-assets.nasa.gov/image/iss073e0685684/iss073e0685684~large.jpg",
-      "credit": "NASA · ניו דלהי בלילה מתחנת החלל",
       "place": {
         "name": "הודו",
         "lon": 80.2,
@@ -143,49 +583,145 @@
       "en": {
         "title": "India: a first private rocket reached orbit this year",
         "teaser": "India's space agency sums up its year, and the NavIC navigation system is back in service."
-      }
-    },
-    {
-      "cat": "מדיניות",
-      "il": false,
-      "date": "18.12",
-      "src": "US State Department",
-      "title": "ארה״ב מקלה על ייצוא טכנולוגיות חלל",
-      "teaser": "פריטי חלל רבים יוצאים מרשימת הנשק המפוקחת, וחלקם עוברים לפיקוח קל יותר.",
-      "url": "https://www.miragenews.com/us-updates-space-export-controls-for-munitions-1797679/",
-      "image": "https://images-assets.nasa.gov/image/iss072e403381/iss072e403381~large.jpg",
-      "credit": "NASA · אסטרונאוט עם משגר לוויינים קטנים",
-      "place": {
-        "name": "וושינגטון",
-        "lon": -77.0,
-        "lat": 38.9
       },
-      "en": {
-        "title": "US eases export controls on space technology",
-        "teaser": "Many space items come off the controlled munitions list, and some move to lighter controls."
+      "deep": {
+        "points": [
+          {
+            "head": "הטיל הפרטי",
+            "text": "חברת Skyroot שיגרה ביולי את Vikram-I, השיגור המסלולי הפרטי הראשון מאדמת הודו."
+          },
+          {
+            "head": "הניווט",
+            "text": "מערכת NavIC חזרה לתת שירות עם ארבעה לוויינים."
+          },
+          {
+            "head": "עם ישראל",
+            "text": "בפברואר בירכו ראשי הממשלות על שיתוף הפעולה בין סוכנויות החלל, ועודדו מיזמים משותפים של חברות משתי המדינות."
+          }
+        ]
       }
     },
     {
-      "cat": "חלל ביטחוני",
+      "brief": true,
+      "cat": "שיגורים",
+      "il": false,
+      "date": "15.12",
+      "src": "SpaceNews",
+      "title": "חיל החלל האמריקאי חושש ממחסור בטילים",
+      "teaser": "המחסור צפוי בשנתיים-שלוש הקרובות. בחיל רוצים להוסיף ספקי שיגור.",
+      "url": "https://spacenews.com/space-force-to-take-more-active-role-in-expanding-rocket-supply/",
+      "place": {
+        "name": "קייפ קנוורל, פלורידה",
+        "lon": -80.6,
+        "lat": 28.5
+      },
+      "fx": "launch",
+      "en": {
+        "title": "The US Space Force fears a rocket shortage",
+        "teaser": "It expects one over the next two to three years, and wants more launch suppliers."
+      },
+      "deep": {
+        "points": [
+          {
+            "head": "למה חסר",
+            "text": "הטיל Vulcan מקורקע מאז כישלון בנובמבר, New Glenn עוד לא קיבל אישור למשימות ביטחוניות, ופאלקון 9 אמור לפנות מקום לסטארשיפ."
+          },
+          {
+            "head": "מה עושים",
+            "text": "עזרה טכנית לחברות שיגור חדשות, ובדיקה איך השקעות פרטיות יוסיפו טילים מהר יותר."
+          },
+          {
+            "head": "בסיס שלישי",
+            "text": "נבדקת הקמה של עוד בסיס שיגור גדול בארה״ב, לטילים בינוניים וכבדים."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "החלל החדש",
       "il": false,
       "date": "17.12",
-      "src": "Airbus",
-      "title": "גרמניה הזמינה שני לווייני התרעה מטילים",
-      "teaser": "Airbus תבנה אותם, והם יזהו טילים לפי החום שהם פולטים.",
-      "url": "https://www.airbus.com/en/newsroom/press-releases/2026-12-german-armed-forces-awards-contract-to-airbus-for-space-based-missile-detection-satellites",
-      "image": "https://images-assets.nasa.gov/image/iss066e116300/iss066e116300~large.jpg",
-      "credit": "NASA · ברלין והים הבלטי מתחנת החלל",
+      "src": "Breaking Defense",
+      "title": "Rocket Lab קנתה את Iridium",
+      "teaser": "חברת שיגורים שמקבלת רשת תקשורת שלמה, עם 66 לוויינים במסלול.",
+      "url": "https://breakingdefense.com/2026/12/rocket-lab-wraps-up-iridium-buy-solidifying-vertical-integration-push/",
       "place": {
-        "name": "גרמניה",
-        "lon": 11.6,
-        "lat": 48.1
+        "name": "קליפורניה",
+        "lon": -118.2,
+        "lat": 33.8
       },
+      "fx": "swarm",
       "en": {
-        "title": "Germany orders two missile warning satellites",
-        "teaser": "Airbus will build them, and they will spot missiles by the heat they give off."
+        "title": "Rocket Lab bought Iridium",
+        "teaser": "A launch company gets a whole communications network, with 66 satellites in orbit."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "8",
+            "text": "מיליארד דולר"
+          },
+          {
+            "n": "66",
+            "text": "לוויינים במסלול נמוך"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה היא מקבלת",
+            "text": "גם זכויות בתדרי L וחוזה תקשורת ארוך טווח עם חיל החלל האמריקאי."
+          },
+          {
+            "head": "למה זה חשוב",
+            "text": "עוד חברה שמחזיקה הכול ביד: בונה לוויינים, משגרת אותם ומפעילה את השירות. עד היום זה היה בעיקר המודל של SpaceX."
+          }
+        ]
       }
     },
     {
+      "brief": true,
+      "cat": "החלל החדש",
+      "il": false,
+      "date": "7.12",
+      "src": "GeekWire",
+      "title": "Blue Origin גייסה יותר מ-10 מיליארד דולר",
+      "teaser": "זה הגיוס הראשון של החברה של ג׳ף בזוס ממשקיעים מבחוץ.",
+      "url": "https://www.geekwire.com/2026/blue-origin-raises-10b-in-its-first-outside-funding-round-with-amazon-among-the-investors/",
+      "place": {
+        "name": "סיאטל",
+        "lon": -122.3,
+        "lat": 47.4
+      },
+      "en": {
+        "title": "Blue Origin raised more than $10 billion",
+        "teaser": "It is the first time Jeff Bezos' company has taken money from outside investors."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "140",
+            "text": "מיליארד דולר ויותר, השווי"
+          }
+        ],
+        "points": [
+          {
+            "head": "מי השקיע",
+            "text": "קרן Coatue ובזוס עצמו הובילו. בין המשקיעים גם אמזון, Nvidia ו-OpenAI."
+          },
+          {
+            "head": "למה הכסף",
+            "text": "עוד שיגורים של New Glenn, רשת התקשורת TeraWave ומרכזי נתונים במסלול."
+          },
+          {
+            "head": "בינתיים",
+            "text": "New Glenn לא טס מאז תקלה באפריל. החזרה לטיסות מתוכננת לסוף ינואר."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
       "cat": "טכנולוגיות פורצות דרך",
       "il": false,
       "date": "23.12",
@@ -193,8 +729,6 @@
       "title": "שוגר לוויין שיבדוק איך מתדלקים בחלל",
       "teaser": "תשעה חודשים של ניסויים בחמצן נוזלי, בדרך לתחנת דלק במסלול.",
       "url": "https://rocketlabcorp.com/updates/mission-success-rocket-lab-delivers-loxsat-launch-and-spacecraft-mission-for-eta-space-and-nasa/",
-      "image": "https://images-assets.nasa.gov/image/KSC-20230507-PH-RLS01_0001-reupload/KSC-20230507-PH-RLS01_0001-reupload~large.jpg",
-      "credit": "Rocket Lab/NASA · שיגור Electron קודם, 2023",
       "place": {
         "name": "מאהיה, ניו זילנד",
         "lon": 177.9,
@@ -204,7 +738,160 @@
       "en": {
         "title": "A satellite that will test refueling in space is in orbit",
         "teaser": "Nine months of liquid oxygen tests, on the way to a fuel depot in orbit."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "9",
+            "text": "חודשים של ניסויים"
+          },
+          {
+            "n": "450",
+            "text": "ק״מ, גובה המסלול"
+          }
+        ],
+        "points": [
+          {
+            "head": "מה בודקים",
+            "text": "איך לאחסן חמצן נוזלי בחוסר משקל ואיך להעביר אותו בין מכלים. הלוויין של Eta Space ונאס״א."
+          },
+          {
+            "head": "למה זה חשוב",
+            "text": "חמצן נוזלי הוא חלק מהדלק של רוב הטילים הגדולים. בלי לאחסן אותו לאורך זמן אין טיסות ארוכות לירח ולמאדים."
+          },
+          {
+            "head": "מה הלאה",
+            "text": "Eta Space מתכננת תחנת דלק במסלול לתחילת 2030."
+          }
+        ]
       }
+    },
+    {
+      "brief": true,
+      "cat": "חקר החלל",
+      "il": false,
+      "date": "16.12",
+      "src": "SpaceNews",
+      "title": "סין אספה דגימות מאסטרואיד זעיר",
+      "teaser": "החללית Tianwen-2 נגעה בסלע ברוחב 18 מטר. הדגימות יחזרו בנובמבר 2027.",
+      "url": "https://spacenews.com/tianwen-2-collects-first-samples-from-tiny-asteroid-kamooalewa/",
+      "place": {
+        "name": "האסטרואיד קמואואלווה"
+      },
+      "en": {
+        "title": "China collected samples from a tiny asteroid",
+        "teaser": "Tianwen-2 touched a rock 18 meters wide. The samples come home in November 2027."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "18",
+            "text": "מטר, רוחב האסטרואיד"
+          }
+        ],
+        "points": [
+          {
+            "head": "השיא",
+            "text": "לפי סוכנות החלל הסינית, זה הגוף הקטן ביותר שנלקחו ממנו דגימות אי פעם. האיסוף היה ב-5.12."
+          },
+          {
+            "head": "למה זה קשה",
+            "text": "לסלע כזה כמעט אין כוח משיכה, ולכן קשה להיצמד אליו כדי לקחת דגימה."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "חקר החלל",
+      "il": false,
+      "date": "15.12",
+      "src": "SpacePolicyOnline",
+      "title": "אירופה מתחילה להכין חללית מאוישת",
+      "teaser": "המדינות החברות הסיטו 260 מיליון יורו לתחילת העבודה.",
+      "url": "https://spacepolicyonline.com/news/esa-makes-historic-decision-for-future-spaceflight/",
+      "place": {
+        "name": "רומא",
+        "lon": 12.5,
+        "lat": 41.9
+      },
+      "en": {
+        "title": "Europe starts preparing a crewed spacecraft",
+        "teaser": "ESA's member states redirected 260 million euros to begin the work."
+      },
+      "deep": {
+        "facts": [
+          {
+            "n": "260",
+            "text": "מיליון יורו"
+          },
+          {
+            "n": "2028",
+            "text": "ההחלטה על התוכנית המלאה"
+          }
+        ],
+        "points": [
+          {
+            "head": "לאן הכסף",
+            "text": "100 מיליון לתכנון חללית מאוישת על אריאן 6, 100 מיליון למשימות רובוטיות לירח, 60 מיליון למודולים של אוריון."
+          },
+          {
+            "head": "למה עכשיו",
+            "text": "היום אסטרונאוטים אירופים טסים רק בחלליות של אחרים. אירופה רוצה דרך עצמאית למסלול ובחזרה."
+          }
+        ]
+      }
+    },
+    {
+      "brief": true,
+      "cat": "מדע",
+      "il": false,
+      "date": "18.12",
+      "src": "SpaceNews",
+      "title": "לוויין סיני השאיר כ-20 שברים במסלול",
+      "teaser": "חברת LeoLabs זיהתה את האירוע במסלול נמוך, ב-9 בדצמבר.",
+      "url": "https://spacenews.com/leolabs-detects-two-potential-debris-events-in-leo/",
+      "place": {
+        "name": "מסלול נמוך"
+      },
+      "en": {
+        "title": "A Chinese satellite left about 20 pieces of debris in orbit",
+        "teaser": "LeoLabs detected the event in low Earth orbit on Dec. 9."
+      },
+      "deep": {
+        "points": [
+          {
+            "head": "מה ידוע",
+            "text": "הלוויין שוגר ביולי. החברה זיהתה החודש גם אירוע שני, ולא מסרה עליו פרטים."
+          },
+          {
+            "head": "מי משתמש בזה",
+            "text": "הנתונים של LeoLabs ייכנסו למערכת האמריקאית שמתאמת תנועה של לוויינים, TraCSS."
+          }
+        ]
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "n": "95",
+      "text": "שיגורים של סין השנה, שיא חדש",
+      "url": "https://spacenews.com/china-hits-95-launches-with-yellow-sea-mission-highly-retrograde-launch-and-guowang-sats/"
+    },
+    {
+      "n": "8",
+      "text": "מיליארד דולר שילמה Rocket Lab על Iridium",
+      "url": "https://breakingdefense.com/2026/12/rocket-lab-wraps-up-iridium-buy-solidifying-vertical-integration-push/"
+    },
+    {
+      "n": "18",
+      "text": "מטר, האסטרואיד הקטן ביותר שנדגם, לפי סין",
+      "url": "https://spacenews.com/tianwen-2-collects-first-samples-from-tiny-asteroid-kamooalewa/"
+    },
+    {
+      "n": "6",
+      "text": "חודשים מהמכרז עד לוויין שעוקב אחרי מטוסים",
+      "url": "https://spacenews.com/spacex-built-military-satellite-networks-taking-shape/"
     }
   ],
   "launches": [
