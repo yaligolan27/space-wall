@@ -46,20 +46,44 @@ h2{font-size:clamp(44px,12.4vw,54px);line-height:.92}
 .shot{font-size:13px;opacity:.8}
 .orb{display:none}
 
-.means{margin-top:16px}
-.means summary{display:inline-flex;align-items:center;gap:.5em;list-style:none;cursor:pointer;font-size:19px;font-weight:500;line-height:1;padding:.62em 1em .56em;border-radius:99px;border:1px solid rgba(53,208,154,.65)}
-.means summary::-webkit-details-marker{display:none}
-.means summary::after{content:"";width:.62em;height:.62em;background:var(--green);clip-path:polygon(42% 0,58% 0,58% 42%,100% 42%,100% 58%,58% 58%,58% 100%,42% 100%,42% 58%,0 58%,0 42%,42% 42%);transition:transform .3s}
-.means[open] summary::after{transform:rotate(45deg)}
-.means dl{margin-top:20px}
-.means dl div{display:grid;grid-template-columns:4.3em 1fr;align-items:baseline;gap:0 12px;margin-top:13px;font-size:18px;line-height:1.25}
-.means dt{font-size:25px;line-height:1;font-weight:500;width:max-content;background:var(--sweep);-webkit-background-clip:text;background-clip:text;color:transparent}
-.means dd{margin:0}
+/* the numbers on a story's screen, or a quote */
+.glance.facts{margin-top:16px;gap:16px}
+.glance.facts b{font-size:33px;margin-bottom:4px}
+.quote q{display:block;quotes:none;font-size:25px;line-height:1.14;font-weight:500;text-wrap:balance}
+.quote q::before{content:"״";display:block;height:.42em;font-size:62px;line-height:1;color:var(--green)}
+.quote cite{display:block;font-style:normal;font-size:16px;color:var(--dim);margin-top:7px}
+.quote{margin-top:26px}
+.glance.quote{margin-top:14px}
+.glance.quote q{font-size:21px;font-weight:400;color:var(--green)}
+.glance.quote q::before{content:"״";display:inline;height:auto;font-size:inherit;line-height:inherit}.glance.quote q::after{content:"״"}
+.glance.quote cite{font-size:15px;margin-top:3px}
+.sheet .shot{color:var(--dim);margin-top:22px}
+.js .brief .shot{display:none}
+
+.deep{margin-top:16px}
+.deep summary{display:inline-flex;align-items:center;gap:.5em;list-style:none;cursor:pointer;font-size:19px;font-weight:500;line-height:1;padding:.62em 1em .56em;border-radius:99px;border:1px solid rgba(53,208,154,.65)}
+.deep summary::-webkit-details-marker{display:none}
+.deep summary::after{content:"";width:.62em;height:.62em;background:var(--green);clip-path:polygon(42% 0,58% 0,58% 42%,100% 42%,100% 58%,58% 58%,58% 100%,42% 100%,42% 58%,0 58%,0 42%,42% 42%);transition:transform .3s}
+.deep[open] summary::after{transform:rotate(45deg)}
+.deep-in dl div{margin-top:18px}
+.deep-in dt{font-size:20px;line-height:1.1;font-weight:500;color:var(--green)}
+.deep-in dd{margin:4px 0 0;font-size:19px;line-height:1.36;text-wrap:pretty}
+.facts{list-style:none;padding:0;display:flex;gap:18px;margin-top:20px}
+.facts li{flex:1 1 0;min-width:0;font-size:15px;line-height:1.2;color:var(--dim);text-wrap:balance}
+.facts b{display:block;font-size:38px;line-height:1;font-weight:400;letter-spacing:-.04em;margin-bottom:5px;width:max-content;direction:ltr;background:var(--sweep);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* the week in numbers */
+.num{display:grid;grid-template-columns:2.05ch 1fr;align-items:center;gap:14px;font-size:clamp(76px,22.5vw,96px);line-height:.8;padding:13px 0 11px;border-top:1px solid var(--line)}
+.num b{font-weight:400;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:var(--sweep);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.06em 0}
+.num span{font-size:20px;line-height:1.2;text-wrap:balance}
+.numbers h2{margin-bottom:18px}
 
 .brief,.opp,.ev{display:grid;border-top:1px solid var(--line)}
-.brief{padding:16px 0 15px}
+.brief{position:relative;padding:15px 0 13px;padding-inline-end:34px}
+.shelf h2 + .brief{border-top:0}
 .brief h3{font-size:25px;line-height:1.08}
-.brief .teaser,.brief .card-img{display:none}
+html:not(.js) .brief{cursor:auto}
+.brief .teaser{margin-top:6px}
 .brief .from{margin-top:5px;font-size:15px}
 .list h2{margin-bottom:22px}
 .fe{display:block;margin-bottom:18px}
@@ -103,6 +127,7 @@ h2{font-size:clamp(44px,12.4vw,54px);line-height:.92}
 .gone{display:none}
 
 /* end */
+.sources{font-size:16px;line-height:1.4;color:var(--dim);margin-top:26px}.sources bdi{white-space:nowrap}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:24px}
 .all{font-size:19px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
 .foot{margin-top:52px}
@@ -142,24 +167,34 @@ html:not(.js) .foot{padding-bottom:var(--foot)}
 .js .hint::after{content:"";display:block;width:11px;height:11px;margin:4px auto 0;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);animation:nod 2.2s ease-in-out infinite}
 @keyframes nod{50%{transform:translateY(5px) rotate(45deg)}}
 
-/* a story's picture lies under the canvas, which opens a round window onto it */
-.js .pic{position:fixed;z-index:0;inset:0 0 calc((var(--w,.6) - .27)*100%);overflow:hidden;visibility:hidden}
-.js .pic span{display:none}
-.js .pic.near span{display:block}
-.js .pic::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:170px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.34) 55%,transparent)}
-.js .shown .pic{visibility:visible}
-.js .shown .pic span{animation:drift 16s ease-out both}
-@keyframes drift{from{transform:scale(1.16) translate(1.6%,1%)}to{transform:scale(1.02)}}
-.js .orb{display:block;flex:none;width:92px;height:92px;margin-block-end:-6px}
+/* A story's picture lies under the canvas, which opens a window onto it. Behind it the same picture, soft and dark, colours
+   the whole screen, and as it opens it comes out of the Forum's light into its own colours. */
+.js .pic{position:fixed;z-index:0;inset:0;overflow:hidden;visibility:hidden;--h:calc((1.17 - var(--w,.6))*100vh);--pan:clamp(0px,calc((var(--h)*var(--ratio,1.5) - 100vw)*.2),12vw)}
+.js .pic.up{visibility:visible}
+.js .pic span,.js .pic .wash{display:none}
+.js .pic.near span,.js .pic.near .wash{display:block}
+.js .pic span{position:absolute;inset:0 calc(var(--pan)*-1) auto;width:auto;height:calc((1.17 - var(--w,.6))*100%);background:center 38%/cover;-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
+.wash{position:absolute;inset:-12%;background:center/cover;filter:blur(38px) saturate(1.5) brightness(.5)}
+.js .pic::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:170px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.32) 55%,transparent);transition:opacity .4s}
+.js .pic::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5) calc((var(--w,.6) - .14)*100%),transparent calc((var(--w,.6) + .15)*100%));transition:opacity .4s}
+.tint{position:absolute;inset:0;background:linear-gradient(205deg,var(--blue),var(--teal) 45%,var(--green));mix-blend-mode:color;opacity:.12}
+.lit span{animation:drift 20s cubic-bezier(.2,.5,.4,1) both}
+.lit .tint{animation:develop 2.8s cubic-bezier(.4,0,.3,1) both}
+@keyframes drift{from{transform:translateX(calc(var(--pan)*.4)) scale(1.12)}to{transform:translateX(calc(var(--pan)*-.9)) scale(1.01)}}
+@keyframes develop{from,25%{opacity:1}}
+.js .orb{position:relative;display:block;flex:none;width:92px;height:92px;margin-block-end:-6px}
+.swap{position:absolute;inset:7px;border-radius:50%;background:#0b0f10 center/cover;box-shadow:0 0 0 1px rgba(236,237,237,.5);transition:opacity .5s,transform .5s}
+.swap.off{opacity:0;transform:scale(.6)}
 .js .story .tx>*{transition:opacity .35s}
 .js .story:not(.on) .tx>*{opacity:0}
 .js .story.on .tx>:not(h3){transition:opacity .8s .45s}
 .w{display:inline-block;transition:opacity .2s,transform .2s,filter .2s}
 .story:not(.on) .w{opacity:0;transform:translateY(.35em);filter:blur(7px)}
 .story.on .w{transition:opacity .7s,transform .8s cubic-bezier(.16,.8,.24,1),filter .7s;transition-delay:calc(var(--i)*55ms + .12s)}
-.js .story:has(.means[open]) .tx>p,.js .story:has(.means[open]) .from{display:none}
-.means[open] dl div{animation:come .5s ease both}
-.means[open] dl div:nth-child(2){animation-delay:.12s}.means[open] dl div:nth-child(3){animation-delay:.24s}
+.js .bare .orb,.js .bare .shot{display:none}
+.js .brief{cursor:pointer}
+.sheets .brief .teaser,.sheets .brief .deep{display:none}
+.sheets .brief::after{content:"";position:absolute;inset-inline-end:2px;top:21px;width:15px;height:15px;background:var(--green);clip-path:polygon(45% 0,55% 0,55% 45%,100% 45%,100% 55%,55% 55%,55% 100%,45% 100%,45% 55%,0 55%,0 45%,45% 45%)}
 .js .list .tx,.js .end .tx{transition:opacity .7s .2s,transform .9s .15s cubic-bezier(.16,.8,.24,1)}
 .js .list:not(.on) .tx,.js .end:not(.on) .tx{opacity:0;transform:translateY(34px)}
 
@@ -176,11 +211,54 @@ html:not(.js) .foot{padding-bottom:var(--foot)}
 .begun .run{opacity:1;visibility:visible}
 .playing .run::before{clip-path:polygon(0 0,34% 0,34% 100%,0 100%,0 0,66% 0,100% 0,100% 100%,66% 100%,66% 0)}
 
+/* ---- the sheet with a story's depth, and the list of the issue ---- */
+.js .index{font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;text-shadow:0 0 12px #000}
+.tools{display:flex;gap:10px}
+.menu{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(236,237,237,.5);background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.menu::before{content:"";width:16px;height:12px;background:linear-gradient(currentColor 0 0) 100% 0/100% 1.6px,linear-gradient(currentColor 0 0) 100% 50%/70% 1.6px,linear-gradient(currentColor 0 0) 100% 100%/86% 1.6px;background-repeat:no-repeat}
+.begun .menu{opacity:1;visibility:visible}
+dialog{border:0;padding:0;color:inherit;background:none;max-width:none;max-height:none;width:auto;height:auto;outline:0}
+dialog::backdrop{background:none}
+dialog .in{height:100%;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+dialog .in::-webkit-scrollbar{display:none}
+dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.x{position:absolute;z-index:2;top:12px;inset-inline-end:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#000}
+.sheet[open]{position:fixed;inset:29dvh 0 0;background:#000;border-radius:26px 26px 0 0;animation:lift .55s cubic-bezier(.16,.84,.24,1)}
+@keyframes lift{from{transform:translateY(60%)}}
+.sheet::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:60px;border-radius:inherit;border-top:1.5px solid transparent;background:var(--sweep) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.sheet .in{padding:22px var(--pad) var(--foot);border-radius:inherit;-webkit-mask:linear-gradient(transparent 4px,#000 26px);mask:linear-gradient(transparent 4px,#000 26px)}
+.sheet .top{display:flex;gap:12px;font-size:17px;color:var(--green);padding-inline-end:48px}
+.sheet .top .day{font-size:inherit;color:var(--dim);line-height:inherit}
+.sheet h3{font-size:31px;line-height:1.02;margin-top:9px;padding-inline-end:20px;outline:0}
+.sheet .say{font-size:20px;line-height:1.3;margin-top:11px}
+.fresh>*{animation:come .5s ease both}.fresh>:nth-child(4){animation-delay:.08s}.fresh>:nth-child(n+5){animation-delay:.16s}
+.act{display:flex;align-items:center;gap:12px;margin-top:28px}
+.read{font-size:19px;font-weight:500;line-height:1;padding:.72em 1.15em .66em;border-radius:99px;background:var(--sweep);color:#000}
+.send{width:46px;height:46px;flex:none;display:grid;place-items:center;border:1px solid rgba(236,237,237,.45);border-radius:50%}
+.next{display:block;width:100%;text-align:start;margin-top:30px;padding-top:15px;border-top:1px solid var(--line)}
+.next i{display:block;font-style:normal;font-size:16px;color:var(--dim)}
+.next b{display:block;font-weight:500;font-size:23px;line-height:1.1;margin-top:3px}
+.toc[open]{position:fixed;inset:0;background:rgba(0,0,0,.9);animation:fade .35s}
+@supports (backdrop-filter:blur(1px)){.toc[open]{background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}}
+@keyframes fade{from{opacity:0}}
+.toc .x{top:calc(12px + env(safe-area-inset-top));background:none}
+.toc .in{padding:calc(22px + env(safe-area-inset-top)) var(--pad) var(--foot)}
+.toc h2{margin-bottom:14px}
+.toc h4{font-weight:400;font-size:17px;color:var(--green);margin:26px 0 5px}
+.row{display:block;width:100%;text-align:start;padding:9px 0 8px;font-size:22px;font-weight:500;line-height:1.12;text-wrap:balance}
+.row.here{color:var(--green)}
+.js .bar,.js .orbit{transition:opacity .35s}
+.deepen .bar,.deepen.begun .orbit{opacity:0;pointer-events:none}
+.deepen .scene .tx{opacity:0!important;transition:opacity .25s!important}
+.deepen .pic::before,.deepen .pic::after,.strip::before,.strip::after{opacity:0!important}
+.js .pic span{transition:height .5s cubic-bezier(.16,.84,.24,1)}
+.js.deepen .pic span,.js .strip span{height:calc(29dvh + 90px);background-position:center}
+
 /* without WebGL */
 .flat .pic{visibility:visible;opacity:0;transition:opacity .9s}
-.flat .shown .pic{opacity:1}
-.flat .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000,rgba(0,0,0,.75) 24%,transparent 60%)}
-.flat .orb{height:0}
+.flat .pic.up{opacity:1}
+.flat .pic.up span{animation:drift 20s cubic-bezier(.2,.5,.4,1) both}
+.flat .orb{height:0}.flat .swap{display:none}
 
 /* ---- wide ---- */
 @media (min-width:820px){
@@ -197,14 +275,26 @@ html:not(.js) .foot{padding-bottom:var(--foot)}
   .js .open .tx{gap:26px}
   .js .story .tx,.js .list .tx,.js .end .tx{width:min(44vw,760px)}
   .js .list,.js .end{justify-content:center}
-  .js .pic{inset:0}
+  .js .pic{--h:100vh;--pan:clamp(0px,calc((100vh*var(--ratio,1.5) - 64vw)*.2),5vw)}
+  .js .pic span,.js.deepen .pic span,.js .strip span{inset:0 41% 0 calc(var(--pan)*-1);height:100%;background-position:center;-webkit-mask:linear-gradient(to right,#000 56%,transparent);mask:linear-gradient(to right,#000 56%,transparent)}
+  .js .pic::after{background:linear-gradient(to left,rgba(0,0,0,.5) 40%,transparent 68%)}
   .js .orb{width:150px;height:150px}
   .place{font-size:23px}
   .story h3{font-size:clamp(46px,4.5vw,84px);line-height:.98;margin-top:16px}
   .story .tx>p{font-size:25px;margin-top:20px;max-width:26em}
   .from{font-size:19px;margin-top:20px}.shot{font-size:15px}
-  .means{margin-top:24px}.means summary{font-size:22px}
-  .means dl div{font-size:22px;margin-top:18px}.means dt{font-size:33px}
+  .deep{margin-top:24px}.deep summary{font-size:22px}
+  .deep-in dl div{margin-top:24px}.deep-in dt{font-size:23px}.deep-in dd{font-size:22px}
+  .facts{gap:30px;margin-top:28px}.facts li{font-size:18px}.facts b{font-size:58px}
+  .num{font-size:clamp(72px,min(8.6vw,11.4vh),150px);gap:26px;padding:16px 0 14px}.num span{font-size:26px;max-width:15em}
+  .index{font-size:21px}.menu{width:52px;height:52px}
+  .sheet[open]{inset:0 0 0 auto;width:min(48vw,820px);border-radius:0;animation-name:slide}
+  @keyframes slide{from{transform:translateX(30%);opacity:0}}
+  .sheet::before{display:none}
+  .sheet .in{padding:104px var(--pad) var(--foot)}.x{top:30px;inset-inline-end:26px}
+  .sheet .top{font-size:21px}.sheet h3{font-size:clamp(38px,3.4vw,58px);margin-top:14px}.sheet .say{font-size:25px;margin-top:18px}
+  .read{font-size:22px}.next b{font-size:28px}.next i{font-size:18px}
+  .toc .in{padding:60px 9vw}.cols{columns:2;column-gap:7vw}.toc h2{margin-bottom:28px}.toc h4{font-size:21px;break-after:avoid}.row{break-inside:avoid}.row{font-size:26px}
   .brief{padding:22px 0 20px}.brief h3{font-size:clamp(30px,2.5vw,42px)}
   .list h2{margin-bottom:34px}
   .ln b{font-size:26px}.ln.next b{font-size:clamp(34px,3vw,52px)}.ln.next .ln-name i{font-size:22px}
@@ -228,7 +318,7 @@ html:not(.js) .foot{padding-bottom:var(--foot)}
 @media (max-width:819px) and (max-height:700px){
   .js .orb{width:72px;height:72px}
   .story h3{font-size:31px}.story .tx>p{font-size:17px}
-  .js .list h2{font-size:38px;margin-bottom:16px}.ln.next{padding-bottom:14px}
+  .js .list h2{font-size:36px;margin-bottom:10px}.brief{padding-block:10px 8px}.brief h3{font-size:21px}.brief .from{font-size:14px;margin-top:3px}.num{padding:9px 0 7px;font-size:74px}.num span{font-size:18px}.ln.next{padding-bottom:14px}
   .js .dates h2{font-size:30px;margin-bottom:8px}.dates section + section{margin-top:20px}.opp,.ev{padding:8px 0}
 }
 /* a phone on its side */

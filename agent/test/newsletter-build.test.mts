@@ -7,7 +7,7 @@
 import { parseIssue, latestFromArchive, compactRange } from '../../lib/newsletter.js';
 import { NewsletterContent } from '../../lib/wall-ops.js';
 // @ts-ignore plain JavaScript, shared with the site build
-import { loadIssues, renderIssue, renderArchive, englishOf, validateIssue, lastDay, LEGACY, SITE, CATS } from '../../scripts/build-newsletter.mjs';
+import { loadIssues, renderIssue, renderArchive, englishOf, validateIssue, lastDay, wallPicture, LEGACY, SITE, CATS } from '../../scripts/build-newsletter.mjs';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -30,11 +30,12 @@ for (const issue of issues) {
   check(`${tag}: date and address`, p.issue_date === issue.date && p.source_url === `${SITE}/${issue.date}/`, p.source_url);
   check(`${tag}: range`, p.content.issue.range === compactRange(issue.range) && /^\d/.test(p.content.issue.range) && !HE.test(p.content.issue.range), p.content.issue.range);
   check(`${tag}: every news item arrives`, p.content.news.length === all.length, `${p.content.news.length} of ${all.length}`);
+  // The page puts the briefs on shelves by subject, so a brief may arrive in another place; the screens keep their order.
   const diff = all.flatMap((n: any, i: number) => {
-    const g = p.content.news[i];
+    const g = n.brief ? p.content.news.slice(all.length - issue.news.filter((x: any) => x.brief).length).find((x) => x.url === n.url) : p.content.news[i];
     if (!g) return [`${i}: missing`];
     const bad = [g.title !== one(n.title) && 'title', g.dek !== one(n.teaser) && 'teaser', g.src !== one(n.src) && 'src', g.date !== n.date && 'date',
-      g.url !== n.url && 'url', g.cat !== n.cat && 'cat', !!g.il !== !!n.il && 'il', (g.image || null) !== (n.image ? n.image.replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27') : null) && 'image'].filter(Boolean);
+      g.url !== n.url && 'url', g.cat !== n.cat && 'cat', !!g.il !== !!n.il && 'il', (g.image || null) !== (wallPicture(n) || '').replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27') && 'image'].filter(Boolean);
     return bad.length ? [`${i} (${n.title.slice(0, 30)}): ${bad.join(', ')}`] : [];
   });
   check(`${tag}: the wall gets each item exactly as written`, diff.length === 0, diff.join('; '));
@@ -61,10 +62,18 @@ for (const issue of issues) {
   check(`${tag}: categories the wall knows`, all.every((n: any) => CATS.includes(n.cat)));
 }
 
-// Six stories get a screen of their own, the rest are headlines; the wall still gets a sentence and a picture for each.
+// Stories get a screen of their own, briefs are headlines that open; the wall still gets a sentence and a picture for each.
 for (const issue of issues) {
-  const html = renderIssue(issue), n = issue.news.length;
-  check(`issue ${issue.date}: a screen for each of the first six stories`, (html.match(/class="(?:lead-)?card scene story"/g) || []).length === Math.min(6, n + 1) && (html.match(/class="card brief"/g) || []).length === Math.max(0, n - 5));
+  const html = renderIssue(issue), all = [issue.lead, ...issue.news], briefs = issue.news.filter((n: any) => n.brief).length;
+  const count = (re: RegExp) => (html.match(re) || []).length;
+  check(`issue ${issue.date}: a screen for each story, a row for each brief`, count(/class="(?:lead-)?card scene story[ "]/g) === all.length - briefs && count(/class="card brief[ "]/g) === briefs, `${all.length - briefs} + ${briefs}`);
+  check(`issue ${issue.date}: a picture on the wall for every story`, all.every((n: any) => /^https:\/\//.test(wallPicture(n) || '')), all.filter((n: any) => !wallPicture(n)).map((n: any) => n.title.slice(0, 30)).join('; '));
+  if (issue.date >= '2026-12-23') {
+    check(`issue ${issue.date}: the article's own picture on every story, with its credit`, all.every((n: any) => n.image && html.includes(n.credit.replace(/&/g, '&amp;').split(',')[0])), all.filter((n: any) => !n.image).map((n: any) => n.title.slice(0, 30)).join('; '));
+    check(`issue ${issue.date}: figures or a quote on every story's screen`, count(/class="(?:facts|quote) glance"/g) === all.length - briefs);
+    check(`issue ${issue.date}: every quote is on the page`, all.every((n: any) => !n.deep?.quote || html.includes(`<q>${n.deep.quote.text.replace(/"/g, '&quot;')}</q>`)));
+  }
+  check(`issue ${issue.date}: the depth of a story opens on a tap`, count(/<details class="deep"/g) === all.filter((n: any) => n.deep).length);
 }
 
 // The archive lists every issue and the newest one wins, the legacy pages included.
@@ -88,11 +97,25 @@ if (issues.length) {
   check('catches a long title', broken((x) => { x.news[0].title = 'כותרת ארוכה מאוד '.repeat(5).trim(); }).length > 0);
   check('catches a long text', broken((x) => { x.news[0].teaser = 'משפט ארוך מדי לידיעה אחת. '.repeat(6).trim(); }).length > 0);
   check('catches paragraphs under a story', broken((x) => { x.lead.more = ['עוד פסקה שלמה של טקסט שאף אחד לא יקרא.']; }).length > 0);
+  check('catches a story without its depth', broken((x) => { delete x.news[0].deep; }).length > 0);
+  check('catches depth that runs on', broken((x) => { x.lead.deep.points[0].text = 'משפט ארוך מדי להרחבה אחת. '.repeat(12).trim(); }).length > 0);
+  check('catches depth with one point', broken((x) => { x.lead.deep.points.length = 1; }).length > 0);
+  check('catches a story without its picture', broken((x) => { delete x.news[2].image; }).length > 0);
+  check('catches a picture without its credit', broken((x) => { delete x.news[2].credit; }).length > 0);
+  check('catches a quote without its speaker', broken((x) => { x.lead.deep.quote = { text: 'משפט שמישהו אמר השבוע' }; }).length > 0);
+  check('catches quote marks around a quote', broken((x) => { x.lead.deep.quote = { text: '״משפט שמישהו אמר״', by: 'מישהו' }; }).length > 0);
+  check('catches a screen with neither figures nor a quote', broken((x) => { delete x.lead.deep.facts; delete x.lead.deep.quote; }).length > 0);
+  check('catches an issue without its numbers', broken((x) => { delete x.numbers; }).length > 0);
+  check('catches a number that is not a number', broken((x) => { x.numbers[0].n = 'הרבה'; }).length > 0);
   check('catches a story without a place', broken((x) => { delete x.news[0].place; }).length > 0);
   check('catches a place off the map', broken((x) => { x.news[0].place = { name: 'ישראל', lon: 31.6, lat: 134.9 }; }).length > 0);
   check('a story from orbit needs only a name', broken((x) => { x.news[0].place = { name: 'מסלול' }; }).length === 0);
   check('catches an unknown effect', broken((x) => { x.lead.fx = 'fireworks'; }).length > 0);
-  check('catches too many stories', broken((x) => { x.news = Array.from({ length: 9 }, (_, i) => ({ ...x.news[0], title: `ידיעה ישראלית מספר ${i}`, url: `https://example.com/${i}` })); }).length > 0);
+  const many = (x: any, count: number, brief: boolean) => { const like = x.news.find((n: any) => !!n.brief === brief); x.news = [...x.news.filter((n: any) => !!n.brief !== brief), ...Array.from({ length: count }, (_, i) => ({ ...like, title: `ידיעה לבדיקה מספר ${i}`, url: `https://example.com/${i}` }))]; if (!brief) x.news.sort((p: any, q: any) => Number(!!p.brief) - Number(!!q.brief)); };
+  check('catches too many stories', broken((x) => many(x, 30, true)).some((m: string) => /24/.test(m)));
+  check('catches too many screens', broken((x) => many(x, 9, false)).length > 0);
+  check('catches a thin issue', broken((x) => { x.news = x.news.filter((n: any) => !n.brief); }).length > 0);
+  check('catches a brief before the screens', broken((x) => { x.news.unshift(x.news.pop()); }).length > 0);
   check('catches an Israeli story after the world', broken((x) => { x.news.push(x.news.shift()); }).length > 0);
   check('catches a duplicated story', broken((x) => { x.news[1].url = x.news[0].url; }).length > 0);
 }
