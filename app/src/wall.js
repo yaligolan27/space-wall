@@ -248,22 +248,26 @@
     for (const x of parts) { if (out && (out + x).trim().length > max) break; out += x; }
     return out.trim();
   }
-  /** A list twice over, moved up one row every `sec` seconds and resting in between; a row that does not fit whole is clear. */
-  function Steps({ sec, children }) {
-    const ref = React.useRef(null);
+  /** A list twice over, moved up one row every `sec` seconds and resting in between; a row that does not fit whole is clear.
+   *  With `at` it has no beat of its own: it goes to that row when `at` changes, and never shows the row before it again. */
+  function Steps({ sec, at, children }) {
+    const ref = React.useRef(null), go = React.useRef(null), led = at !== undefined;
     useEffect(() => {
-      const el = ref.current, box = el.parentElement, rows = () => Array.from(el.children); let i = 0;
+      const el = ref.current, box = el.parentElement, rows = () => Array.from(el.children); let i = led ? at : 0;
       const place = (move) => {
-        const R = rows(), y = R[i] ? R[i].offsetTop : 0, H = box.clientHeight;
+        if (!box.clientHeight) return;   // (the wall is put away under a full-screen moment: placed again when it is back)
+        const R = rows(), y = R[i] ? R[i].offsetTop : 0, H = box.clientHeight, end = led ? i + R.length / 2 - 1 : R.length;
         el.style.transition = move ? 'transform .9s cubic-bezier(.65,0,.2,1)' : 'none'; el.style.transform = `translateY(${-y}px)`;
-        R.forEach((r, k) => { r.style.opacity = k >= i && r.offsetTop - y + r.offsetHeight <= H + 6 ? 1 : 0; });
+        R.forEach((r, k) => { r.style.opacity = k >= i && k < end && r.offsetTop - y + r.offsetHeight <= H + 6 ? 1 : 0; });
       };
-      const step = () => { const n = rows().length / 2; if (n < 2 || !box.clientHeight) return; if (i >= n) { i -= n; place(false); void el.offsetHeight; } i++; place(true); };
-      place(false);
-      const t = setInterval(step, sec * 1000), ro = window.ResizeObserver ? new ResizeObserver(() => place(false)) : null;
+      const step = (to) => { const n = rows().length / 2; if (!box.clientHeight) { if (led) i = to; return; } if (n < 2) return; if (i >= n) { i -= n; place(false); void el.offsetHeight; } i = to === undefined ? i + 1 : to < i ? to + n : to; place(true); };
+      place(false); go.current = step;
+      const t = led ? 0 : setInterval(() => step(), sec * 1000), ro = window.ResizeObserver ? new ResizeObserver(() => place(false)) : null;
       if (ro) ro.observe(box);
       return () => { clearInterval(t); if (ro) ro.disconnect(); };
     }, []);
+    const first = React.useRef(true);
+    useEffect(() => { if (first.current) first.current = false; else if (led && go.current) go.current(at); }, [at]);
     return h('div', { ref, style: { willChange: 'transform' } }, children);
   }
 
@@ -1058,16 +1062,18 @@
         h('span', { dir: 'ltr', style: { flex: 'none' } }, n.date), h('span', { style: { width: 1, height: 11, flex: 'none', background: 'rgba(150,190,240,.3)' } }),
         h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, n.src));
     }
-    /** The other stories, one step at a time: the list rests, moves up a story and rests again, and only whole stories show. */
-    newsList(D) {
-      const sec = CFG.listSeconds;
-      if (this._list && this._listS === sec) return this._list;
-      this._listS = sec;
-      const top = new Set(D.featured), rest = D.news.filter((_, i) => !top.has(i)), items = rest.length >= 5 ? rest : D.news;
+    /** The other stories, one step at a time: the list rests, moves up a story and rests again, and only whole stories show.
+     *  A short issue has few besides the featured ones: then the list is what comes after the story in front, which leaves
+     *  the list as it comes up. */
+    newsList(D, idx) {
+      const top = new Set(D.featured), rest = D.news.filter((_, i) => !top.has(i)), led = rest.length < 5 && D.featured.length > 0;
+      const sec = CFG.listSeconds, items = led ? [...D.featured.map((i) => D.news[i]).filter(Boolean), ...rest] : rest.length ? rest : D.news, at = led ? (idx + 1) % items.length : undefined;
+      if (this._list && this._listS === sec && this._listAt === at) return this._list;
+      this._listS = sec; this._listAt = at;
       const row = (n, i) => h('div', { key: i, style: { display: 'flex', flexDirection: 'column', gap: 5, padding: '13px 2px', borderTop: '1px solid rgba(150,190,240,.13)', transition: 'opacity .7s ease' } },
         this.newsMeta(n, h('span', { style: { color: D.catColor[n.cat], fontWeight: 600 } }, n.cat)),
         h('div', { style: { fontSize: 18, fontWeight: 500, lineHeight: 1.28, textWrap: 'balance' } }, n.title));
-      return (this._list = h('div', { 'data-w': 'news-list', style: { flex: 1, minHeight: 0, position: 'relative', zIndex: 1, overflow: 'hidden' } }, h(Steps, { key: sec, sec }, [...items, ...items].map(row))));
+      return (this._list = h('div', { 'data-w': 'news-list', style: { flex: 1, minHeight: 0, position: 'relative', zIndex: 1, overflow: 'hidden' } }, h(Steps, { key: sec, sec, at }, [...items, ...items].map(row))));
     }
     spotlight(D, idx) {
       if (this._spot && this._spotI === idx) return this._spot;
@@ -1230,7 +1236,7 @@
             h('span', { style: { fontSize: 13, color: MUTED, textAlign: EN() ? 'right' : 'left', lineHeight: 1.25 } }, tr('לגיליון', 'Full'), h('br'), tr('המלא', 'issue')),
             h('img', { src: qrData(D.issue.url), alt: 'QR', style: { width: 54, height: 54, borderRadius: 12, background: '#0b1430', padding: 5 } })) : null),
         D.news.length ? this.featured(D, fIdx, fsec) : quiet(tr('הגיליון השבועי יופיע כאן אחרי שייקלט', 'The weekly issue will appear here once it is imported')),
-        D.news.length ? this.newsList(D) : null);
+        D.news.length ? this.newsList(D, fIdx) : null);
 
       // A hidden side panel gives its column to the emblem.
       const main = h('main', { key: 'main', style: { display: 'grid', gridTemplateColumns: [right ? '470px' : '', 'minmax(0,1fr)', left ? '470px' : ''].filter(Boolean).join(' '), gap: 26, padding: '14px 36px 16px', minHeight: 0, position: 'relative', zIndex: 2 } }, right, center, left);
