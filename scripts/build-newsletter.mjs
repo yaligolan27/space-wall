@@ -444,14 +444,16 @@ export function englishOf(issue) {
   return out;
 }
 
-/** Asks for a picture; false when it is gone or is not an image. A site that only turns the build server away still serves
- *  readers, so that picture stays: the page itself falls back to the globe when a picture does not load. */
+/** Asks for a picture as a reader's browser would, with the page's address; false when it is gone or is not an image.
+ *  A site that only turns the build away may still serve readers, so that picture stays, with a line in the build's log:
+ *  the page itself falls back to the globe when a picture does not load. */
 async function pictureOk(u) {
   try {
     const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
-    const res = await fetch(u, { method: 'GET', headers: { range: 'bytes=0-2047', 'user-agent': 'space-wall-newsletter/1.0 (site build)' }, signal: ctrl.signal });
+    const res = await fetch(u, { method: 'GET', headers: { range: 'bytes=0-2047', 'user-agent': 'space-wall-newsletter/1.0 (site build)', referer: `${SITE}/` }, signal: ctrl.signal });
     clearTimeout(t);
-    return res.ok ? /^image\//.test(res.headers.get('content-type') || '') : [401, 403, 405, 429, 503].includes(res.status);
+    if (!res.ok && [401, 403, 405, 429, 503].includes(res.status)) { console.warn(`newsletter: picture kept, but its site turned the build away (${res.status}): ${u}`); return true; }
+    return res.ok && /^image\//.test(res.headers.get('content-type') || '');
   } catch { return false; }
 }
 
