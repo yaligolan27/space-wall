@@ -99,4 +99,4 @@ a{color:#9fdcff;text-decoration:none}a:hover{color:#e6f1ff}
 @keyframes gstSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 .pplBox{container-type:size}
 .pplRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-@container (max-height:212px){.pplRow{display:none}}
+@container (max-height:212px){.pplRow{position:absolute;visibility:hidden}}   /* (not display:none: it would restart their fade) */
