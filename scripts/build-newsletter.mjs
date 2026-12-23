@@ -12,6 +12,7 @@
 //   node scripts/build-newsletter.mjs --check     validate the issues, write nothing (CI, the publish workflow)
 //   node scripts/build-newsletter.mjs <outDir>    write the pages into <outDir> (scripts/build-pages.mjs does this)
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -22,6 +23,8 @@ export const SITE = 'https://yaligolan27.github.io/space-wall/rakia-weekly';
 export const LEGACY = [{ date: '2026-11-05', range: '25 באוקטובר עד 3 בנובמבר 2026', intro: 'המודיעין האמריקאי חשף תמונה של מטוס החלל הסודי של סין צמוד ללוויין, אירופה מממנת חלליות הגנה, וסין קבעה מועד לנחיתה בירח.' }];
 
 export const CATS = ['חלל ביטחוני', 'גאופוליטיקה', 'SpaceX', 'מדיניות', 'החלל החדש', 'טכנולוגיות פורצות דרך', 'שיגורים', 'חקר החלל', 'מדע'];
+/** What moves around the globe for a story: satellites, a rocket climbing, a shot fired from orbit. */
+export const FX = ['swarm', 'launch', 'strike'];
 const STATUSES = ['Go', 'TBC', 'TBD', 'Hold', 'Success', 'Failure', 'Partial', 'In Flight'];
 
 // ---- small helpers ---------------------------------------------------------------------------------------
@@ -62,6 +65,7 @@ export function validateIssue(issue, name = '') {
   const opt = (v, what, min, max) => { if (v != null && v !== '') str(v, what, min, max); };
   const en = (v, what, max) => { str(v, what, 3, max); if (typeof v === 'string' && HE.test(v)) bad(`${what}: צריך להיות באנגלית`); };
   const url = (v, what) => { if (!isUrl(v)) bad(`${what}: צריך קישור https מלא`); };
+  const point = (v, what) => { if (!Array.isArray(v) || v.length !== 2 || !v.every(Number.isFinite) || Math.abs(v[0]) > 180 || Math.abs(v[1]) > 90) bad(`${what}: קו אורך (מזרח חיובי, עד 180) ואז קו רוחב (צפון חיובי, עד 90)`); };
   if (!issue || typeof issue !== 'object') return ['הקובץ אינו אובייקט JSON'];
 
   if (!realDate(issue.date)) bad('date: צריך תאריך אמיתי בצורה YYYY-MM-DD');
@@ -86,10 +90,13 @@ export function validateIssue(issue, name = '') {
     if (typeof n.date === 'string' && !/^\d{1,2}(?:\.\d{1,2})?(?:[–-]\d{1,2})?\.\d{1,2}$/.test(n.date)) bad(`${w}.date: כותבים "20.12" או "13–19.12" או "28.11–2.12"`);
     str(n.src, `${w}.src`, 2, 90);
     str(n.title, `${w}.title`, 12, 60);
-    str(n.teaser, `${w}.teaser`, 30, 110);
+    str(n.teaser, `${w}.teaser`, 30, 85);
     if (n.more != null) bad(`${w}.more: אין טקסט נוסף. כותרת ומשפט אחד, והשאר בקישור`);
     url(n.url, `${w}.url`);
     if (n.image != null && n.image !== '') { url(n.image, `${w}.image`); opt(n.credit, `${w}.credit`, 2, 80); }
+    if (!n.place || typeof n.place !== 'object') bad(`${w}.place: חסר המקום שאליו כדור הארץ מסתובב: {name, lon, lat}, או רק name לסיפור מהמסלול`);
+    else { str(n.place.name, `${w}.place.name`, 2, 26); if (n.place.lon != null || n.place.lat != null) point([n.place.lon, n.place.lat], `${w}.place`); }
+    if (n.fx != null && !FX.includes(n.fx)) bad(`${w}.fx: אחד מ-${FX.join(', ')}, או בלי`);
     if (!n.en || typeof n.en !== 'object') bad(`${w}.en: חסר התרגום לאנגלית (title, teaser)`);
     else { en(n.en.title, `${w}.en.title`, 90); en(n.en.teaser, `${w}.en.teaser`, 180); if (n.en.src != null) en(n.en.src, `${w}.en.src`, 110); }
     if (typeof n.src === 'string' && HE.test(n.src) && !(n.en && n.en.src)) bad(`${w}.en.src: המקור כתוב בעברית, צריך גם אותו באנגלית`);
@@ -133,6 +140,7 @@ export function validateIssue(issue, name = '') {
     if (Number.isNaN(Date.parse(l.net)) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(l.net || '')) bad(`${w}.net: זמן ב-UTC כמו 2026-12-27T14:30:00Z`);
     if (!STATUSES.includes(l.status)) bad(`${w}.status: אחד מ-${STATUSES.join(', ')}`);
     str(l.title, `${w}.title`, 8, 60); str(l.meta, `${w}.meta`, 5, 60); url(l.url, `${w}.url`);
+    if (l.pad != null) point(l.pad, `${w}.pad`);
     if (l.id != null && !/^[0-9a-f-]{36}$/.test(l.id)) bad(`${w}.id: המזהה של השיגור ב-Launch Library (uuid), או בלי`);
   });
   for (const [k, v] of Object.entries(issue.en || {})) if (typeof v !== 'string' || HE.test(v) || !HE.test(k)) bad(`en["${k}"]: מפתח בעברית וערך באנגלית`);
@@ -154,15 +162,24 @@ export function loadIssues(dir = ISSUES_DIR) {
 }
 
 // ---- the pages -------------------------------------------------------------------------------------------
-// The design speaks the Israel Space Forum's language: black and off-white, Almoni with Space Grotesk numerals, one
-// blue-to-green sweep, and the logo's orbit line that ends in a four-pointed star. On the page that orbit is the
-// horizon over the week's main picture. Everything is short: a title and one sentence a story.
+// The issue is a flight around a living Earth (assets/earth.js draws it, assets/issue.js flies it): one screen a story,
+// the globe turns to where it happened and the picture opens out of that point. Everything speaks the Israel Space
+// Forum's language: black and off-white, Almoni with Space Grotesk numerals, one blue-to-green light, and the logo's
+// shooting star, which leads from story to story. Without scripts it is a plain page of pictures and sentences.
 const A = '../assets';
-const head = ({ title, desc, url, og }) => `<!DOCTYPE html>
-<html lang="he" dir="rtl">
+/** A page's own scripts and styles carry their content's mark, so a phone never pairs a new page with an old file. */
+const own = (f) => `${A}/${f}?v=${createHash('md5').update(readFileSync(join(ROOT, 'app', 'rakia-weekly', 'assets', f))).digest('hex').slice(0, 8)}`;
+/** Stories that get a screen of their own, the lead included; the rest are headlines on one screen. */
+export const SCENES = 6;
+/** The Forum's star, in a 100 by 100 box. */
+const STAR = 'M50 0C52.5 34 66 47.5 100 50C66 52.5 52.5 66 50 100C47.5 66 34 52.5 0 50C34 47.5 47.5 34 50 0Z';
+const star = `<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}"/></svg>`;
+
+const head = ({ title, desc, url, og, cls = '' }) => `<!DOCTYPE html>
+<html lang="he" dir="rtl"${cls ? ` class="${cls}"` : ''}>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23000"/><path d="${STAR}" fill="%2335d09a"/></svg>'>
 <link rel="canonical" href="${url}">
@@ -177,76 +194,57 @@ const head = ({ title, desc, url, og }) => `<!DOCTYPE html>
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="${A}/fonts/almoni-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${A}/issue.css">
+<link rel="preload" href="${A}/fonts/almoni-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${own('issue.css')}">
 </head>`;
 
-/** The Forum's star, in a 100 by 100 box. */
-const STAR = 'M50 0C52.5 34 66 47.5 100 50C66 52.5 52.5 66 50 100C47.5 66 34 52.5 0 50C34 47.5 47.5 34 50 0Z';
-/** The horizon is the top of an ellipse, 85% of the width each way and as high as the picture. y in % of that height, x in 0..1. */
-const horizonY = (x) => 100 * (1 - Math.sqrt(1 - ((x - 0.5) / 0.85) ** 2));
-/** Where on it the star stands (from the left). issue.css places the star at the same point. */
-const STAR_X = 0.17;
-/** The orbit line: thick where it comes in on the right, thinning to nothing at the star, like the logo's. */
-const ORBIT = (() => {
-  const top = [], bottom = [], n = 48;
-  for (let i = 0; i <= n; i++) {
-    const x = 1.02 - (1.02 - STAR_X) * (i / n), y = horizonY(x), t = 0.12 + 2.5 * (1 - i / n) ** 1.7;
-    top.push(`${(x * 1000).toFixed(1)} ${(y - t).toFixed(2)}`); bottom.unshift(`${(x * 1000).toFixed(1)} ${(y + 0.15).toFixed(2)}`);
-  }
-  return `M${top.join('L')}L${bottom.join('L')}Z`;
-})();
-const orbit = `<svg class="orbit" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sweep" x1="1" x2="0"><stop offset="0" stop-color="#21a7c8"/><stop offset=".5" stop-color="#2fc3bb"/><stop offset="1" stop-color="#35d09a"/></linearGradient></defs><path d="${ORBIT}" fill="url(#sweep)"/></svg>
-    <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}"/></svg>`;
-
-const bar = (side) => `<header class="bar">
+const bar = (side = '') => `<header class="bar">
   <div class="brands"><a href="https://israelspaceforum.com/" target="_blank" rel="noopener"><img class="isf" src="${A}/logo-isf.png" alt="הפורום הישראלי לחלל" width="640" height="474"></a><img class="min" src="${A}/logo-min.png" alt="מנהלת החלל" width="475" height="520"></div>
   ${side}
 </header>`;
-const footer = (share = '') => `<footer>${share}
-  <div class="foot">
+const foot = `<footer class="foot">
     <div class="brands"><img class="isf" src="${A}/logo-isf.png" alt="הפורום הישראלי לחלל"><img class="min" src="${A}/logo-min.png" alt="מנהלת החלל"><img class="rakia" src="${A}/logo-rakia.png" alt="משימת רקיע"><img class="campus" src="${A}/logo-campus.png" alt="IL Space Campus"></div>
-    <nav><a href="${SITE}/archive/">כל הגיליונות</a><a href="https://israelspaceforum.com/" target="_blank" rel="noopener">אתר הפורום</a></nav>
-    <p>הגיליון נאסף אוטומטית ממקורות גלויים, וכל ידיעה מקושרת למקור שלה. מתעדכן כל יום ראשון בבוקר.</p>
-  </div>
-</footer>`;
+    <p>הגיליון נאסף אוטומטית ממקורות גלויים. מתעדכן כל יום ראשון בבוקר. <a href="https://israelspaceforum.com/" target="_blank" rel="noopener">אתר הפורום</a></p>
+  </footer>`;
 
 const link = (u) => `href="${esc(u)}" target="_blank" rel="noopener"`;
+/** Where the globe turns for a story; a story from orbit has a name and no point. */
+const where = (n) => (n.place && n.place.lat != null ? ` data-at="${n.place.lon},${n.place.lat}"` : '') + (n.fx ? ` data-fx="${n.fx}"` : '');
+const place = (n) => `<div class="place"><span>${esc(n.place?.name || (n.il ? 'ישראל' : ''))}</span><i class="orb"></i></div>`;
 /** Date and source. The span closes its row: lib/newsletter.ts reads it there. */
-const from = (n) => `<div class="from"><span class="src">${tx(n.date)} · ${esc(n.src)}</span></div>`;
+const from = (n) => `<div class="from">${n.image && n.credit ? `<span class="shot">צילום: ${tx(n.credit)}</span>` : ''}<span class="src">${tx(n.date)} · <a ${link(n.url)}>${esc(n.src)}</a></span></div>`;
 
-/** The orbit comes after the text: the parser takes the lead's first "<p", and "<path" would match it. */
-function leadCard(n) {
-  const pic = n.image ? cssUrl(n.image) : `${A}/hero.webp`;
-  return `<article class="lead-card">
-  <div class="horizon">
-    <a class="sky" ${link(n.url)} tabindex="-1" aria-hidden="true"><span class="lead-img" style="background-image:url('${pic}')"></span></a>
-    <div class="lead-tx">
-      <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
-      <p>${tx(n.teaser)}</p>
-      <div class="from"><span hidden class="chip-inv">${n.il ? 'ישראל' : 'בינ״ל'}</span><span hidden class="chip-line">${esc(n.cat)}</span>${n.image && n.credit ? `<span class="shot">בתמונה: ${tx(n.credit)}</span>` : ''}<span class="src">${tx(n.date)} · ${esc(n.src)}</span></div>
-    </div>
-    ${orbit}
-  </div>${n.means ? `
-  <div class="means">
-    <h4>${esc(n.means.title || 'מה זה אומר')}</h4>
-    <dl>${arr(n.means.points).map((p) => `<div><dt>${tx(p.head)}</dt><dd>${tx(p.text)}</dd></div>`).join('')}</dl>
-  </div>` : ''}
+/** The lead. For the parser its first link is the story's, its first "<p" the sentence, and "hidden" comes before class. */
+const leadCard = (n) => `<article class="lead-card scene story" data-view="story"${where(n)}>
+  <div class="pic"><span class="lead-img"${n.image ? ` style="background-image:url('${cssUrl(n.image)}')"` : ''}></span></div>
+  <div class="tx">
+    ${place(n)}
+    <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
+    <p>${tx(n.teaser)}</p>${n.means ? `
+    <details class="means"><summary>${esc(n.means.title || 'מה זה אומר')}</summary>
+      <dl>${arr(n.means.points).map((p) => `<div><dt>${tx(p.head)}</dt><dd>${tx(p.text)}</dd></div>`).join('')}</dl>
+    </details>` : ''}
+    <span hidden class="chip-inv">${n.il ? 'ישראל' : 'בינ״ל'}</span><span hidden class="chip-line">${esc(n.cat)}</span>
+    ${from(n)}
+  </div>
 </article>`;
-}
 const card = (n) => `
-    <article class="card" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}">
-      <a class="pic" ${link(n.url)} tabindex="-1" aria-hidden="true">${n.image ? `<span class="card-img" style="background-image:url('${cssUrl(n.image)}')"></span>` : `<span class="card-ph"><svg viewBox="0 0 100 100"><path d="${STAR}"/></svg></span>`}${n.image && n.credit ? `<span class="cap">${tx(n.credit)}</span>` : ''}</a>
-      <div class="tx">
+  <article class="card scene story" data-view="story" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}"${where(n)}>
+    ${n.image ? `<div class="pic"><span class="card-img" style="background-image:url('${cssUrl(n.image)}')"></span></div>` : ''}
+    <div class="tx">
+      ${place(n)}
+      <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
+      <p class="teaser">${tx(n.teaser)}</p>
+      ${from(n)}
+    </div>
+  </article>`;
+/** A headline only. Its sentence and picture stay in the page for the wall, which shows them. */
+const brief = (n) => `
+      <article class="card brief" data-cat="${esc(n.cat)}" data-scope="${n.il ? 'il' : 'intl'}">
         <h3><a ${link(n.url)}>${tx(n.title)}</a></h3>
-        <p class="teaser">${tx(n.teaser)}</p>
-        ${from(n)}
-      </div>
-    </article>`;
-const stories = (title, cls, list) => (list.length ? `
-  <div class="news-grid ${cls}">
-    <h2>${title}</h2>${list.map(card).join('')}
-  </div>` : '');
+        <p class="teaser">${tx(n.teaser)}</p>${n.image ? `<span class="card-img" style="background-image:url('${cssUrl(n.image)}')"></span>` : ''}
+        <div class="from"><span class="src">${tx(n.date)} · ${esc(n.src)}</span></div>
+      </article>`;
 
 const IL_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 /** A launch time as the page shows it, in Israel: ["28.12", "03:48"]. issue.js writes it the same way. */
@@ -255,11 +253,11 @@ export function launchWhen(net) {
   return [`${Number(p.day)}.${Number(p.month)}`, `${p.hour}:${p.minute}`];
 }
 const launch = (l, i) => { const [d, t] = launchWhen(l.net); return `
-    <a class="ln${i === 0 ? ' next' : ''}" ${link(l.url)} data-id="${esc(l.id || '')}" data-net="${esc(l.net)}" data-status="${esc(l.status)}">
-      <span class="ln-day">${d}</span><span class="ln-hour">${t}</span>
-      <span class="ln-name"><b>${tx(l.title)}</b><i>${esc(l.meta)}</i></span>
-      <span class="ln-left"></span>
-    </a>`; };
+      <a class="ln${i === 0 ? ' next' : ''}" ${link(l.url)} data-id="${esc(l.id || '')}" data-net="${esc(l.net)}" data-status="${esc(l.status)}"${l.pad ? ` data-at="${l.pad.join(',')}"` : ''}>
+        <span class="ln-left"></span>
+        <span class="ln-name"><b>${tx(l.title)}</b><i>${esc(l.meta)}</i></span>
+        <span class="ln-when"><span class="ln-day">${d}</span> <span class="ln-hour">${t}</span></span>
+      </a>`; };
 
 /** The day a line in the calendar shows, large. */
 const dayOf = (iso) => (iso ? `${Number(iso.slice(8))}.${Number(iso.slice(5, 7))}` : '');
@@ -276,22 +274,37 @@ const evRow = (e, ref) => `
 
 /** One issue's page. */
 export function renderIssue(issue) {
-  const url = `${SITE}/${issue.date}/`, range = issue.range.replace(/\s+\d{4}$/, ''), news = arr(issue.news), credits = [issue.lead, ...news].filter((n) => !(n.il && n !== issue.lead) && n.image && n.credit);
+  const url = `${SITE}/${issue.date}/`, range = issue.range.replace(/\s+\d{4}$/, ''), news = arr(issue.news);
   const forum = arr(issue.forum), opps = arr(issue.opps), events = arr(issue.events), launches = arr(issue.launches);
+  const scenes = news.slice(0, SCENES - 1), more = news.slice(SCENES - 1);
   const wa = `https://wa.me/?text=${encodeURIComponent(`השבוע בחלל · ${range}`)}%0A${encodeURIComponent(url)}`;
 
   return `${head({ title: 'השבוע בחלל', og: `השבוע בחלל · ${range}`, desc: issue.intro, url })}
 <body>
-${bar(`<div class="range">${esc(issue.range)}</div>`)}
-<main>
-<h1><span>השבוע</span> <span>בחלל</span></h1>
+<script>document.documentElement.className = 'js'</script>
+${bar('<button class="run" type="button" hidden></button>')}
+<main class="reel" tabindex="-1">
+<canvas id="earth" aria-hidden="true"></canvas>
+<section class="scene open" data-view="open">
+  <h1><span>השבוע</span> <span>בחלל</span></h1>
+  <div class="tx">
+    <div class="range">${esc(issue.range)}</div>
+    <button class="play" type="button" hidden>השבוע בדקה</button>
+    <span class="hint">לגלול למטה</span>
+  </div>
+</section>
 <section id="news">
 ${leadCard(issue.lead)}
-<div class="paper">${stories('ישראל', 'il', news.filter((n) => n.il))}${stories('בעולם', 'world', news.filter((n) => !n.il))}${credits.length ? `
-  <details class="credits"><summary>קרדיט לתמונות</summary>${credits.map((n) => `<p>${tx(n.title)}: ${tx(n.credit)}</p>`).join('')}</details>` : ''}
+<div class="news-grid">${scenes.map(card).join('')}${more.length ? `
+  <div class="scene list" data-view="far">
+    <div class="tx">
+      <h2>ועוד השבוע</h2>${more.map(brief).join('')}
+    </div>
+  </div>` : ''}
 </div>
 </section>${forum.length ? `
-<section id="forum">
+<section id="forum" class="scene list" data-view="story" data-at="34.8,31.9">
+  <div class="tx">
   <h2>פורום החלל</h2>${forum.map((e) => `
   <a class="fe" ${link(e.url)}>
     <div class="fe-date">${tx(e.when)}</div>
@@ -299,25 +312,37 @@ ${leadCard(issue.lead)}
     <div class="place">${esc(e.place)}</div>${e.text ? `
     <p>${tx(e.text)}</p>` : ''}
   </a>`).join('')}
-</section>` : ''}
-<section id="launches">
-  <h2>השיגורים הבאים</h2>
-  <div id="ln-grid">${launches.map(launch).join('')}
   </div>
-  <p class="note">בשעון ישראל, מתעדכן מ<a href="https://www.spacelaunchschedule.com/" target="_blank" rel="noopener">לוח השיגורים החי</a></p>
-</section>
-<div class="dates">${opps.length ? `
+</section>` : ''}${launches.length ? `
+<section id="launches" class="scene list" data-view="launch">
+  <div class="tx">
+    <h2>השיגור הבא</h2>
+    <div id="ln-grid">${launches.map(launch).join('')}
+    </div>
+    <p class="note">בשעון ישראל, מתעדכן מ<a href="https://www.spacelaunchschedule.com/" target="_blank" rel="noopener">לוח השיגורים החי</a></p>
+  </div>
+</section>` : ''}${opps.length || events.length ? `
+<div class="scene list dates" data-view="hang">
+  <div class="tx">${opps.length ? `
   <section id="opps">
     <h2>להגשה</h2>${opps.map((o) => oppRow(o, issue.date)).join('')}
   </section>` : ''}${events.length ? `
   <section id="events">
     <h2>ביומן</h2>${events.map((e) => evRow(e, issue.date)).join('')}
   </section>` : ''}
-</div>
+  </div>
+</div>` : ''}
+<section class="scene end" data-view="end">
+  <div class="tx">
+    <h2>עד יום ראשון</h2>
+    <div class="go"><a class="share" href="${wa}" target="_blank" rel="noopener" data-url="${url}" data-text="השבוע בחלל · ${esc(range)}">לשלוח הלאה</a><a class="all" href="${SITE}/archive/">כל הגיליונות</a></div>
+    ${foot}
+  </div>
+</section>
 </main>
-${footer(`
-  <a class="share" href="${wa}" target="_blank" rel="noopener" data-url="${url}" data-text="השבוע בחלל · ${esc(range)}">לשלוח את הגיליון הלאה</a>`)}
-<script src="${A}/issue.js"></script>
+<nav class="orbit" aria-label="התקדמות בגיליון" hidden><svg viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sweep" x1="1" x2="0"><stop offset="0" stop-color="#21a7c8"/><stop offset=".5" stop-color="#2fc3bb"/><stop offset="1" stop-color="#35d09a"/></linearGradient></defs><path class="track" d="M1000 28Q500 -26 0 28"/><path class="done"/></svg>${star}</nav>
+<script src="${own('earth.js')}"></script>
+<script src="${own('issue.js')}"></script>
 </body>
 </html>
 `;
@@ -326,15 +351,15 @@ ${footer(`
 /** The archive: every issue, newest first. The wall's server reads the newest date from these links. */
 export function renderArchive(list) {
   const rows = [...list].sort((a, b) => b.date.localeCompare(a.date));
-  return `${head({ title: 'כל הגיליונות · השבוע בחלל', desc: 'כל הגיליונות של ניוזלטר החלל השבועי.', url: `${SITE}/archive/` })}
+  return `${head({ title: 'כל הגיליונות · השבוע בחלל', desc: 'כל הגיליונות של ניוזלטר החלל השבועי.', url: `${SITE}/archive/`, cls: 'plain' })}
 <body>
 ${bar(`<a class="range" href="${SITE}/">לגיליון האחרון</a>`)}
 <!-- The wall's daily import reads the newest date among these links (lib/newsletter.ts latestFromArchive). -->
 <main class="archive">
 <h1>כל הגיליונות</h1>${rows.map((r) => `
 <a class="ev" href="../${r.date}/"><span class="day">${dayOf(r.date)}</span><div><h3>${esc(r.range)}</h3><p>${tx(r.intro)}</p></div></a>`).join('')}
+${foot}
 </main>
-${footer()}
 </body>
 </html>
 `;

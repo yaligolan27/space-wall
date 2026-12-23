@@ -12,6 +12,12 @@
     "url": "https://starlust.org/spacex-starship-flight-16-the-holy-grail-of-rocketry-is-finally-achieved/",
     "image": "https://images-assets.nasa.gov/image/iss072e220043/iss072e220043~large.jpg",
     "credit": "NASA/Don Pettit · סטארשיפ 6 מתחנת החלל, 2024",
+    "place": {
+      "name": "סטארבייס, טקסס",
+      "lon": -97.16,
+      "lat": 26.0
+    },
+    "fx": "launch",
     "en": {
       "title": "Starship came back whole: the tower caught both the booster and the ship",
       "teaser": "It is the first time both stages of an orbital rocket have come back from the same mission."
@@ -41,10 +47,16 @@
       "date": "2–4.12",
       "src": "The Defense Post",
       "title": "ישראל תפרוס מאות לוויינים בשנים הקרובות",
-      "teaser": "כך אמר ראש מנהלת החלל במשרד הביטחון, אבי ברגר. הרמטכ״ל אמר שמערך החלל של צה״ל יהפוך בעתיד לפיקוד.",
+      "teaser": "כך אמר ראש מנהלת החלל, אבי ברגר. הרמטכ״ל: מערך החלל יהפוך בעתיד לפיקוד.",
       "url": "https://thedefensepost.com/2026/12/02/israel-to-grow-military-space-division-into-top-level-command/",
       "image": "https://images-assets.nasa.gov/image/iss073e0425936/iss073e0425936~large.jpg",
       "credit": "Roscosmos/NASA · הכינרת וים המלח מתחנת החלל",
+      "place": {
+        "name": "ישראל",
+        "lon": 34.9,
+        "lat": 31.6
+      },
+      "fx": "swarm",
       "en": {
         "title": "Israel will deploy hundreds of satellites in the coming years",
         "teaser": "So said Avi Berger, head of the Space Program Office at the Ministry of Defense. The IDF Chief of Staff said the IDF's space division will in time become a command."
@@ -56,10 +68,15 @@
       "date": "12.12",
       "src": "הידען",
       "title": "60 מיליון שקל לניסויים ישראליים בחלל",
-      "teaser": "עד 15 חברות יקבלו סבסוד של 35 אחוזים לפחות מעלות השיגור. ההגשה נסגרת ב-24.12 בצהריים.",
+      "teaser": "עד 15 חברות יקבלו לפחות 35 אחוזים מעלות השיגור. ההגשה עד 24.12 בצהריים.",
       "url": "https://www.hayadan.org.il/israel-space-experiments-subsidy-xs2space-call-2026",
       "image": "https://images-assets.nasa.gov/image/KSC-20220408PH-KLS01_0031/KSC-20220408PH-KLS01_0031~large.jpg",
       "credit": "NASA/Kim Shiflett · שיגור Ax-1 עם איתן סטיבה, 2022",
+      "place": {
+        "name": "ישראל",
+        "lon": 34.9,
+        "lat": 31.6
+      },
       "en": {
         "src": "Hayadan",
         "title": "60 million shekels for Israeli experiments in space",
@@ -76,6 +93,12 @@
       "url": "https://kathmandupost.com/world/2026/12/22/chinese-satellite-weapon-test-marks-sputnik-moment-in-new-space-race",
       "image": "https://images-assets.nasa.gov/image/iss065e013034/iss065e013034~large.jpg",
       "credit": "NASA · בייג׳ינג וטיאנג׳ין מתחנת החלל",
+      "place": {
+        "name": "סין",
+        "lon": 110,
+        "lat": 35
+      },
+      "fx": "strike",
       "en": {
         "title": "China fired a missile from a satellite in orbit",
         "teaser": "The Pentagon confirmed it was a test of missile defense from space. China has not acknowledged it."
@@ -91,39 +114,14 @@
       "url": "https://www.israelhayom.com/2026/12/22/us-approves-12-billion-missile-warning-satellites-saudi-arabia",
       "image": "https://images-assets.nasa.gov/image/iss072e445326/iss072e445326~large.jpg",
       "credit": "NASA · ריאד בלילה מתחנת החלל",
+      "place": {
+        "name": "ריאד, סעודיה",
+        "lon": 46.7,
+        "lat": 24.7
+      },
       "en": {
         "title": "$12 billion in warning satellites for Saudi Arabia",
         "teaser": "The US approved a possible sale of satellites that detect ballistic missile launches."
-      }
-    },
-    {
-      "cat": "חלל ביטחוני",
-      "il": false,
-      "date": "17.12",
-      "src": "Airbus",
-      "title": "גרמניה הזמינה שני לווייני התרעה מטילים",
-      "teaser": "Airbus תבנה אותם, והם יזהו טילים לפי החום שהם פולטים.",
-      "url": "https://www.airbus.com/en/newsroom/press-releases/2026-12-german-armed-forces-awards-contract-to-airbus-for-space-based-missile-detection-satellites",
-      "image": "https://images-assets.nasa.gov/image/iss066e116300/iss066e116300~large.jpg",
-      "credit": "NASA · ברלין והים הבלטי מתחנת החלל",
-      "en": {
-        "title": "Germany orders two missile warning satellites",
-        "teaser": "Airbus will build them, and they will spot missiles by the heat they give off."
-      }
-    },
-    {
-      "cat": "מדיניות",
-      "il": false,
-      "date": "18.12",
-      "src": "US State Department",
-      "title": "ארה״ב מקלה על ייצוא טכנולוגיות חלל",
-      "teaser": "פריטי חלל רבים יוצאים מרשימת הנשק המפוקחת, וחלקם עוברים לפיקוח קל יותר.",
-      "url": "https://www.miragenews.com/us-updates-space-export-controls-for-munitions-1797679/",
-      "image": "https://images-assets.nasa.gov/image/iss072e403381/iss072e403381~large.jpg",
-      "credit": "NASA · אסטרונאוט עם משגר לוויינים קטנים",
-      "en": {
-        "title": "US eases export controls on space technology",
-        "teaser": "Many space items come off the controlled munitions list, and some move to lighter controls."
       }
     },
     {
@@ -136,9 +134,55 @@
       "url": "https://www.indiastrategic.in/department-of-space-year-end-review-2026",
       "image": "https://images-assets.nasa.gov/image/iss073e0685684/iss073e0685684~large.jpg",
       "credit": "NASA · ניו דלהי בלילה מתחנת החלל",
+      "place": {
+        "name": "הודו",
+        "lon": 80.2,
+        "lat": 13.7
+      },
+      "fx": "launch",
       "en": {
         "title": "India: a first private rocket reached orbit this year",
         "teaser": "India's space agency sums up its year, and the NavIC navigation system is back in service."
+      }
+    },
+    {
+      "cat": "מדיניות",
+      "il": false,
+      "date": "18.12",
+      "src": "US State Department",
+      "title": "ארה״ב מקלה על ייצוא טכנולוגיות חלל",
+      "teaser": "פריטי חלל רבים יוצאים מרשימת הנשק המפוקחת, וחלקם עוברים לפיקוח קל יותר.",
+      "url": "https://www.miragenews.com/us-updates-space-export-controls-for-munitions-1797679/",
+      "image": "https://images-assets.nasa.gov/image/iss072e403381/iss072e403381~large.jpg",
+      "credit": "NASA · אסטרונאוט עם משגר לוויינים קטנים",
+      "place": {
+        "name": "וושינגטון",
+        "lon": -77.0,
+        "lat": 38.9
+      },
+      "en": {
+        "title": "US eases export controls on space technology",
+        "teaser": "Many space items come off the controlled munitions list, and some move to lighter controls."
+      }
+    },
+    {
+      "cat": "חלל ביטחוני",
+      "il": false,
+      "date": "17.12",
+      "src": "Airbus",
+      "title": "גרמניה הזמינה שני לווייני התרעה מטילים",
+      "teaser": "Airbus תבנה אותם, והם יזהו טילים לפי החום שהם פולטים.",
+      "url": "https://www.airbus.com/en/newsroom/press-releases/2026-12-german-armed-forces-awards-contract-to-airbus-for-space-based-missile-detection-satellites",
+      "image": "https://images-assets.nasa.gov/image/iss066e116300/iss066e116300~large.jpg",
+      "credit": "NASA · ברלין והים הבלטי מתחנת החלל",
+      "place": {
+        "name": "גרמניה",
+        "lon": 11.6,
+        "lat": 48.1
+      },
+      "en": {
+        "title": "Germany orders two missile warning satellites",
+        "teaser": "Airbus will build them, and they will spot missiles by the heat they give off."
       }
     },
     {
@@ -151,6 +195,12 @@
       "url": "https://rocketlabcorp.com/updates/mission-success-rocket-lab-delivers-loxsat-launch-and-spacecraft-mission-for-eta-space-and-nasa/",
       "image": "https://images-assets.nasa.gov/image/KSC-20230507-PH-RLS01_0001-reupload/KSC-20230507-PH-RLS01_0001-reupload~large.jpg",
       "credit": "Rocket Lab/NASA · שיגור Electron קודם, 2023",
+      "place": {
+        "name": "מאהיה, ניו זילנד",
+        "lon": 177.9,
+        "lat": -39.3
+      },
+      "fx": "launch",
       "en": {
         "title": "A satellite that will test refueling in space is in orbit",
         "teaser": "Nine months of liquid oxygen tests, on the way to a fuel depot in orbit."
@@ -164,7 +214,11 @@
       "status": "Go",
       "title": "27 לווייני Starlink",
       "meta": "פאלקון 9 · קליפורניה",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        -120.6,
+        34.7
+      ]
     },
     {
       "id": "0825dab9-0f0f-4855-818e-3e88038d5799",
@@ -172,7 +226,11 @@
       "status": "Go",
       "title": "משימה מסווגת של חיל החלל האמריקאי",
       "meta": "פאלקון 9 · קליפורניה",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        -120.6,
+        34.7
+      ]
     },
     {
       "id": "56ca6058-7ccc-4ec0-b1b0-fb49f3bfee49",
@@ -180,7 +238,11 @@
       "status": "TBC",
       "title": "לווייני ביון של ארה״ב",
       "meta": "פאלקון 9 · קליפורניה",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        -120.6,
+        34.7
+      ]
     },
     {
       "id": "21561fba-dc41-41b3-9d18-e13339fc3396",
@@ -188,7 +250,11 @@
       "status": "Go",
       "title": "לוויין תצפית של יפן",
       "meta": "H3 · טנגשימה, יפן",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        130.97,
+        30.4
+      ]
     },
     {
       "id": "07e945c1-2ec6-4d29-a500-1afbe920440f",
@@ -196,7 +262,11 @@
       "status": "TBC",
       "title": "סטארליינר בטיסת מטען לתחנת החלל",
       "meta": "אטלס V · פלורידה",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        -80.6,
+        28.5
+      ]
     }
   ],
   "opps": [

@@ -10,12 +10,18 @@
     "title": "סטארשיפ 16 שוגרה, והמאיץ נתפס במגדל",
     "teaser": "החללית שחררה במסלול 24 לווייני Starlink V3, וביום שלישי ינסו לתפוס גם אותה.",
     "url": "https://interestingengineering.com/space/spacex-starship-flight-16-super-heavy-booster-catch",
+    "image": "https://images-assets.nasa.gov/image/iss072e220043/iss072e220043~large.jpg",
+    "credit": "NASA/Don Pettit · סטארשיפ 6 מתחנת החלל, 2024",
+    "place": {
+      "name": "סטארבייס, טקסס",
+      "lon": -97.16,
+      "lat": 26.0
+    },
+    "fx": "launch",
     "en": {
       "title": "Starship Flight 16 launched, and the tower caught its booster",
       "teaser": "The ship deployed 24 Starlink V3 satellites in orbit, and on Tuesday comes the attempt to catch it too."
     },
-    "image": "https://images-assets.nasa.gov/image/iss072e220043/iss072e220043~large.jpg",
-    "credit": "NASA/Don Pettit · סטארשיפ 6 מתחנת החלל, 2024",
     "means": {
       "title": "מה זה אומר",
       "points": [
@@ -41,14 +47,20 @@
       "date": "2–4.12",
       "src": "The Defense Post",
       "title": "ישראל תפרוס מאות לוויינים בשנים הקרובות",
-      "teaser": "כך אמר ראש מנהלת החלל במשרד הביטחון, אבי ברגר. הרמטכ״ל אמר שמערך החלל של צה״ל יהפוך בעתיד לפיקוד.",
+      "teaser": "כך אמר ראש מנהלת החלל, אבי ברגר. הרמטכ״ל: מערך החלל יהפוך בעתיד לפיקוד.",
       "url": "https://thedefensepost.com/2026/12/02/israel-to-grow-military-space-division-into-top-level-command/",
+      "image": "https://images-assets.nasa.gov/image/iss073e0425936/iss073e0425936~large.jpg",
+      "credit": "Roscosmos/NASA · הכינרת וים המלח מתחנת החלל",
+      "place": {
+        "name": "ישראל",
+        "lon": 34.9,
+        "lat": 31.6
+      },
+      "fx": "swarm",
       "en": {
         "title": "Israel will deploy hundreds of satellites in the coming years",
         "teaser": "So said Avi Berger, head of the Space Program Office at the Ministry of Defense. The IDF Chief of Staff said the IDF's space division will in time become a command."
-      },
-      "image": "https://images-assets.nasa.gov/image/iss073e0425936/iss073e0425936~large.jpg",
-      "credit": "Roscosmos/NASA · הכינרת וים המלח מתחנת החלל"
+      }
     },
     {
       "cat": "החלל החדש",
@@ -56,15 +68,20 @@
       "date": "12.12",
       "src": "הידען",
       "title": "60 מיליון שקל לניסויים ישראליים בחלל",
-      "teaser": "עד 15 חברות יקבלו סבסוד של 35 אחוזים לפחות מעלות השיגור. ההגשה נסגרת ב-24.12 בצהריים.",
+      "teaser": "עד 15 חברות יקבלו לפחות 35 אחוזים מעלות השיגור. ההגשה עד 24.12 בצהריים.",
       "url": "https://www.hayadan.org.il/israel-space-experiments-subsidy-xs2space-call-2026",
+      "image": "https://images-assets.nasa.gov/image/KSC-20220408PH-KLS01_0031/KSC-20220408PH-KLS01_0031~large.jpg",
+      "credit": "NASA/Kim Shiflett · שיגור Ax-1 עם איתן סטיבה, 2022",
+      "place": {
+        "name": "ישראל",
+        "lon": 34.9,
+        "lat": 31.6
+      },
       "en": {
         "src": "Hayadan",
         "title": "60 million shekels for Israeli experiments in space",
         "teaser": "Up to 15 companies will get at least 35 percent off the launch cost. Applications close on Dec. 24 at noon."
-      },
-      "image": "https://images-assets.nasa.gov/image/KSC-20220408PH-KLS01_0031/KSC-20220408PH-KLS01_0031~large.jpg",
-      "credit": "NASA/Kim Shiflett · שיגור Ax-1 עם איתן סטיבה, 2022"
+      }
     },
     {
       "cat": "חלל ביטחוני",
@@ -74,6 +91,12 @@
       "title": "ארה״ב תנסה מיירטים במסלול כבר ב-2027",
       "teaser": "הם חלק מ״כיפת הזהב״, ונועדו לפגוע בטילים בליסטיים בשלב ההאצה.",
       "url": "https://breakingdefense.com/2026/12/space-force-will-test-space-based-interceptors-on-orbit-next-year-meink/",
+      "place": {
+        "name": "וושינגטון",
+        "lon": -77.0,
+        "lat": 38.9
+      },
+      "fx": "strike",
       "en": {
         "title": "US to test interceptors in orbit as early as 2027",
         "teaser": "They are part of the Golden Dome and are meant to hit ballistic missiles in their boost phase."
@@ -87,12 +110,17 @@
       "title": "אירופה מתחילה להכין חללית מאוישת משלה",
       "teaser": "260 מיליון יורו הוסטו לתוכנית חדשה, ובהם 100 מיליון לחללית על בסיס אריאן 6.",
       "url": "https://www.byteseu.com/2593823/",
+      "image": "https://images-assets.nasa.gov/image/iss072e757530/iss072e757530~large.jpg",
+      "credit": "NASA/Don Pettit · אריאן 6 מתחנת החלל, 2025",
+      "place": {
+        "name": "פריז",
+        "lon": 2.3,
+        "lat": 48.8
+      },
       "en": {
         "title": "Europe starts preparing a crewed spacecraft of its own",
         "teaser": "260 million euros were moved to new plans, 100 million of them for a crew spacecraft based on Ariane 6."
-      },
-      "image": "https://images-assets.nasa.gov/image/iss072e757530/iss072e757530~large.jpg",
-      "credit": "NASA/Don Pettit · אריאן 6 מתחנת החלל, 2025"
+      }
     },
     {
       "cat": "החלל החדש",
@@ -102,12 +130,18 @@
       "title": "Rocket Lab השלימה את רכישת Iridium",
       "teaser": "היא מקבלת 66 לווייני תקשורת וחוזה ארוך עם חיל החלל האמריקאי.",
       "url": "https://breakingdefense.com/2026/12/rocket-lab-wraps-up-iridium-buy-solidifying-vertical-integration-push/",
+      "image": "https://images-assets.nasa.gov/image/KSC-20230518-PH-RKL01_0001/KSC-20230518-PH-RKL01_0001~large.jpg",
+      "credit": "Rocket Lab/NASA · Electron על הכן, 2023",
+      "place": {
+        "name": "לונג ביץ׳, קליפורניה",
+        "lon": -118.2,
+        "lat": 33.8
+      },
+      "fx": "swarm",
       "en": {
         "title": "Rocket Lab completes its acquisition of Iridium",
         "teaser": "It gets 66 communications satellites and a long-term contract with the US Space Force."
-      },
-      "image": "https://images-assets.nasa.gov/image/KSC-20230518-PH-RKL01_0001/KSC-20230518-PH-RKL01_0001~large.jpg",
-      "credit": "Rocket Lab/NASA · Electron על הכן, 2023"
+      }
     },
     {
       "cat": "שיגורים",
@@ -117,6 +151,12 @@
       "title": "אמזון הזמינה 28 שיגורים על טיל שעוד לא טס",
       "teaser": "הטיל Terran R של Relativity Space אמור לטוס לראשונה ב-2027.",
       "url": "https://spaceflightnow.com/2026/12/11/amazon-secures-at-least-70-launches-on-relativitys-unflown-terran-r-rocket/",
+      "place": {
+        "name": "סיאטל, ארה״ב",
+        "lon": -122.3,
+        "lat": 47.4
+      },
+      "fx": "swarm",
       "en": {
         "title": "Amazon orders 28 launches on a rocket that has not flown yet",
         "teaser": "Relativity Space's Terran R is due to fly for the first time in 2027."
@@ -130,12 +170,17 @@
       "title": "Blue Origin גייסה יותר מ-10 מיליארד דולר",
       "teaser": "זה הגיוס החיצוני הראשון של חברת החלל של ג׳ף בזוס.",
       "url": "https://www.geekwire.com/2026/blue-origin-raises-10b-in-its-first-outside-funding-round-with-amazon-among-the-investors/",
+      "image": "https://images-assets.nasa.gov/image/KSC-20251113-PH-BLU01_0008/KSC-20251113-PH-BLU01_0008~large.jpg",
+      "credit": "Blue Origin/NASA · New Glenn, נובמבר 2025",
+      "place": {
+        "name": "סיאטל, ארה״ב",
+        "lon": -122.3,
+        "lat": 47.4
+      },
       "en": {
         "title": "Blue Origin raises more than $10 billion",
         "teaser": "It is the first outside funding round of Jeff Bezos's space company."
-      },
-      "image": "https://images-assets.nasa.gov/image/KSC-20251113-PH-BLU01_0008/KSC-20251113-PH-BLU01_0008~large.jpg",
-      "credit": "Blue Origin/NASA · New Glenn, נובמבר 2025"
+      }
     },
     {
       "cat": "גאופוליטיקה",
@@ -145,12 +190,17 @@
       "title": "קזחסטן הצטרפה להסכמי ארטמיס",
       "teaser": "המדינה שמארחת את בייקונור היא ה-79 שחתמה על ההסכמים.",
       "url": "https://spacepolicyonline.com/news/kazakhstan-joins-the-artemis-accords/",
+      "image": "https://images-assets.nasa.gov/image/NHQ202511270068/NHQ202511270068~large.jpg",
+      "credit": "NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025",
+      "place": {
+        "name": "קזחסטן",
+        "lon": 71.4,
+        "lat": 51.1
+      },
       "en": {
         "title": "Kazakhstan joins the Artemis Accords",
         "teaser": "The country that hosts Baikonur is the 79th to sign the accords."
-      },
-      "image": "https://images-assets.nasa.gov/image/NHQ202511270068/NHQ202511270068~large.jpg",
-      "credit": "NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025"
+      }
     }
   ],
   "launches": [
@@ -160,7 +210,11 @@
       "status": "In Flight",
       "title": "סטארשיפ 16, טיסת ניסוי",
       "meta": "סטארשיפ · טקסס",
-      "url": "https://interestingengineering.com/space/spacex-starship-flight-16-super-heavy-booster-catch"
+      "url": "https://interestingengineering.com/space/spacex-starship-flight-16-super-heavy-booster-catch",
+      "pad": [
+        -97.16,
+        26.0
+      ]
     },
     {
       "id": "22e117bf-041c-49d5-9d09-7b180036e143",
@@ -168,7 +222,11 @@
       "status": "Go",
       "title": "לוויין מזג אוויר אירופי",
       "meta": "אריאן 6 · גיאנה הצרפתית",
-      "url": "https://cnes.fr/evenements/va272-suivez-lancement-dariane-6-satellite-europeen-metop-sgb1"
+      "url": "https://cnes.fr/evenements/va272-suivez-lancement-dariane-6-satellite-europeen-metop-sgb1",
+      "pad": [
+        -52.77,
+        5.24
+      ]
     },
     {
       "id": "599ba2df-7483-4b2f-a083-2b5ddc06e069",
@@ -176,7 +234,11 @@
       "status": "Go",
       "title": "LOXSAT, ניסוי תדלוק במסלול",
       "meta": "Electron · ניו זילנד",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        177.9,
+        -39.3
+      ]
     },
     {
       "id": "912a8aee-8fc2-47b4-81a5-040fa0e0a36f",
@@ -184,7 +246,11 @@
       "status": "TBC",
       "title": "לווייני IRIDE של איטליה",
       "meta": "Vega-C · גיאנה הצרפתית",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        -52.77,
+        5.24
+      ]
     },
     {
       "id": "0825dab9-0f0f-4855-818e-3e88038d5799",
@@ -192,7 +258,11 @@
       "status": "Go",
       "title": "משימה מסווגת של חיל החלל האמריקאי",
       "meta": "פאלקון 9 · קליפורניה",
-      "url": "https://www.spacelaunchschedule.com/"
+      "url": "https://www.spacelaunchschedule.com/",
+      "pad": [
+        -120.6,
+        34.7
+      ]
     }
   ],
   "opps": [

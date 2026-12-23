@@ -42,7 +42,7 @@ The server is not touched by any of this. The issue page keeps the markup `lib/n
   Every item should have one. Where they come from when the sandbox blocks the picture sites: WebFetch on
   `https://images-api.nasa.gov/search?q=<words>&media_type=image` gives each picture's description and photographer,
   and `https://images-api.nasa.gov/asset/<nasa_id>` lists its sizes; use the `~large.jpg` one, with `https`. The
-  `credit` is shown on the picture as its caption (on a phone, in a list under the stories), so write who took it and what it shows
+  `credit` is shown under the story, so write who took it and what it shows
   ("NASA/Bill Ingalls · שיגור סויוז מבייקונור, 2025"), above all when it is not a picture of the event itself.
 - **No private information.** The repository and the page are public. Only what was published in the open.
 
@@ -66,12 +66,17 @@ someone in the office stop, leave it out. The limits below are enforced, and the
 What goes in, most important first:
 
 - **lead**: the story of the week, with `means`: exactly three points on what it means (the price, the Moon, Israel…),
-  each one short sentence. This is the part readers asked for by name; do not skip it. The lead's picture fills the
-  top of the page under the curve of the horizon, so a wide picture of Earth, a launch or a spacecraft works best.
-- **news**: 6 to 8 stories, the **Israeli ones first** (`"il": true`; the page shows them large, under "ישראל"), then
-  the world's. The office this wall hangs in is the Ministry of Defense's Space Program Office, so the choice leans to
+  each one short sentence. This is the part readers asked for by name; do not skip it.
+- **news**: 6 to 8 stories, the **Israeli ones first** (`"il": true`), then the world's. The lead and the first five
+  get a full screen each, with a picture; the last ones are one screen of headlines ("ועוד השבוע"). So the order is the
+  choice: the five that deserve a screen come first. On a phone a picture is cropped to a tall frame, so one with its
+  subject near the middle works best. The office this wall hangs in is the Ministry of Defense's Space Program Office, so the choice leans to
   defense space, geopolitics (China, Russia, India, Europe), policy and budgets, launch and SpaceX, breakthrough
   technology. Science only when it is big.
+- **place** (every story): where the globe turns to. The name as a reader would say it ("סטארבייס, טקסס"), and the
+  longitude and latitude. For a story with no place on the ground, only a name ("מסלול סביב הירח"). **fx** (a few
+  stories): what moves around the globe, only when it is the story itself: `swarm` (many satellites), `launch` (a
+  rocket climbs from the place), `strike` (a shot fired from orbit).
 - **launches**: 3 to 5 of the coming launches worth knowing, with the Launch Library `id` so the page keeps the time
   current. The page counts down to the nearest one.
 - **opps**: up to 5 calls, grants, competitions open to Israelis. Re-check each one's deadline every week and drop the
@@ -100,8 +105,8 @@ English (`en`): a real translation of the title and the teaser, natural English,
 | `range` | the days covered, exactly like `"13 עד 20 בדצמבר 2026"` or `"27 בדצמבר עד 3 בינואר 2027"` |
 | `intro` | the week in one sentence, 40 to 160 characters; shown in the archive and when the link is shared |
 | `lead` | a news item (below) plus `means: { "title": "מה זה אומר", "points": [{ "head": "המחיר", "text": "…" }] }`: three points, `head` up to 16 characters, `text` up to 80 |
-| `news[]` | up to 8, Israeli ones first. `cat` (one of: חלל ביטחוני, גאופוליטיקה, SpaceX, מדיניות, החלל החדש, טכנולוגיות פורצות דרך, שיגורים, חקר החלל, מדע), `il` (true for an Israeli item), `date` ("20.12", "13–19.12"), `src`, `title` (up to 60 characters, about 35 is best), `teaser` (30 to 110 characters; the wall shows it too), `url`, `image` + `credit`, `en: { "title", "teaser" }` (and `en.src` when `src` is in Hebrew) |
-| `launches[]` | up to 5. `id` (Launch Library uuid), `net` (UTC, `2026-12-22T00:36:00Z`), `status` (Go, TBC, TBD, Hold, Success, Failure, Partial, In Flight), `title` ("לווייני ביון של ארה״ב"), `meta` (rocket and place: "פאלקון 9 · קליפורניה"), `url` |
+| `news[]` | up to 8, Israeli ones first. `cat` (one of: חלל ביטחוני, גאופוליטיקה, SpaceX, מדיניות, החלל החדש, טכנולוגיות פורצות דרך, שיגורים, חקר החלל, מדע), `il` (true for an Israeli item), `date` ("20.12", "13–19.12"), `src`, `title` (up to 60 characters, about 35 is best), `teaser` (30 to 85 characters; the wall shows it too), `url`, `place: { "name", "lon", "lat" }` (east and north are positive; a name alone for a story from orbit), optional `fx` (`swarm`, `launch`, `strike`), `image` + `credit`, `en: { "title", "teaser" }` (and `en.src` when `src` is in Hebrew) |
+| `launches[]` | up to 5. `id` (Launch Library uuid), `net` (UTC, `2026-12-22T00:36:00Z`), `status` (Go, TBC, TBD, Hold, Success, Failure, Partial, In Flight), `title` ("לווייני ביון של ארה״ב"), `meta` (rocket and place: "פאלקון 9 · קליפורניה"), `pad: [lon, lat]` (the globe turns to it; Vandenberg is `[-120.6, 34.7]`, Cape Canaveral `[-80.6, 28.5]`, Starbase `[-97.16, 26.0]`), `url` |
 | `forum[]` | `when` ("שלישי-חמישי · 17–19.11" or with hours "יום שלישי · 13.10 · 09:30–15:00"), `title`, `place`, optional `text` (one sentence), `url`, `en: { "title", "place" }` |
 | `opps[]` | up to 5. `title`, `deadline` ("הגשה עד 24.12") when there is one, `meta` (who, or "הגשה מתגלגלת"), `url`, `en: { "title" }` |
 | `events[]` | up to 6. `when` ("12–14.1.2027"), `title`, optional `place`, `url`, `en: { "title", "place" }` |
@@ -109,11 +114,20 @@ English (`en`): a real translation of the title and the teaser, natural English,
 
 ## The page's design
 
+One screen at a time, over a living Earth. The globe is drawn on the reader's phone (`app/rakia-weekly/assets/earth.js`,
+WebGL, no library): real day and night at this moment, city lights, clouds, aurora. `issue.js` flies it: swipe, and it
+turns to where the next story happened, a shooting star lands there, and the picture opens out of that point while the
+globe waits, small, beside the headline. "השבוע בדקה" plays the whole issue by itself. Then the nearest launch with a
+countdown (the globe turns to its pad), the nearest dates, and a share button.
+
 It speaks the Israel Space Forum's language (israelspaceforum.com and its brand): black and off-white, Almoni with
-Space Grotesk for digits and Latin, one blue-to-green sweep, and the orbit line from the Forum's logo that ends in a
-four-pointed star. Here the orbit is the horizon over the lead's picture. The sweep is used only for numbers that
-count down, the three "what it means" words, the share button and the Forum's own events. Everything is in
-`app/rakia-weekly/assets/issue.css` and `issue.js`; the markup is in `scripts/build-newsletter.mjs`.
+Space Grotesk for digits and Latin, one blue-to-green light "inspired by the polar lights", and the shooting star from
+the Forum's logo, which is also the progress mark on the orbit at the top. The Earth itself is grey; only light has colour.
+
+Kept light on purpose: pictures load only for the story on screen and the next one, the drawing gets softer on a slow
+phone, half the frames are skipped while a picture is open. Without WebGL the pictures cross-fade, with "reduce motion"
+nothing flies, and without scripts it is a plain page. The maps come from `scripts/build-newsletter-earth.py`; the markup
+is in `scripts/build-newsletter.mjs`. When changing the page, look at it on a narrow phone (375×667) too.
 
 The wall takes from an issue: the lead and the news (title, teaser, source, date, category, picture), the six
 "central" stories (the lead, then the Israeli items, then the rest in order, so put the strongest first), and the
