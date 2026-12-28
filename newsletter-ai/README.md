@@ -12,7 +12,7 @@ hurt them.
 | `build.mjs` | checks everything (`--check`) and builds the site. Nothing to install |
 | `site/` | scripts, styles, fonts and pictures, served as `/assets/` |
 | `server/` | the database and its two functions, on Supabase |
-| `tools/` | how `site/google.js` and the map of the world were made |
+| `tools/` | `look.mjs` photographs an issue. The others say how `site/google.js` and the map of the world were made |
 | `../agent/test/newsletter-ai.test.mts` | part of `npm test` |
 
 ## The idea
@@ -42,10 +42,16 @@ the way such a model does: 22,000 grains stand scattered, and settle into a pict
 - An article's picture comes through Vercel's resizer (`/_vercel/image`), which takes only the hosts that the issues name:
   `build.mjs` writes them into the build. Where it cannot take one, the page goes to the article's own address.
 
-**Publishing.** Vercel (project `hashavua-babina`) builds `main` whenever something in this folder changed, and every pull
-request gets a preview. A pull request that changes only issue files is checked and merged by
-`.github/workflows/newsletter.yml`, so the weekly issue goes out with nobody pressing a button; the owner asked for that on
-2026-12-28. Code waits for a person.
+**Publishing.** Vercel (project `hashavua-babina`) builds `main` whenever something in this folder changed. Previews are off in
+its settings: the wall's `gh-pages` branch has no such folder, and every push to it failed a build. A pull request that changes
+only issue files is checked and merged by `.github/workflows/newsletter.yml`, so the weekly issue goes out with nobody pressing a
+button; the owner asked for that on 2026-12-28. Code waits for a person.
+
+**The older address.** This newsletter replaced "רדאר AI", whose five issues are in its archive. Its address,
+weekly-ai-newsletter-cto-mata.vercel.app, sends everyone here, each old issue to its page, and only shows our `/enter/` for
+signing in with Google. That is a deployment of a `vercel.json` with redirects, made by hand, and its project no longer builds from
+its repository (the ignored build step is `exit 0`). To bring the old site back: clear that setting, and promote the deployment
+of 2026-10-11.
 
 ## The server
 
@@ -104,9 +110,9 @@ nothing is written from memory.
    still when the article has one.
 4. Write the file, then check every number, name, date and quote again on the page it came from.
 5. `node newsletter-ai/build.mjs --check`, then `npx tsx agent/test/newsletter-ai.test.mts`.
-6. Look at every screen on a phone (390 by 844, and 375 by 667) and on a computer (1440 by 900): `node newsletter-ai/build.mjs
-   --out <dir>` writes the site as plain files. Without a GPU: Chromium with `--use-gl=angle --use-angle=swiftshader
-   --enable-unsafe-swiftshader`, and step the page's clock by hand.
+6. Look at every screen: `node newsletter-ai/tools/look.mjs <date>` says which ones do not fit in six sizes of window, and
+   photographs them all on a phone; once more with `--pictures`, and with `--size 1440x900` for a computer. Shorten what does not
+   fit, and change a form that does not read as its story.
 7. Open a pull request with the issue file and nothing else. Its check asks for every picture and names the ones that do not
    answer: replace those. Then it is merged, and the site is live about a minute later.
 
