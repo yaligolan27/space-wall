@@ -27,7 +27,7 @@
   const sceneOf = (el) => {
     const img = one('.shot img', el);
     return { el, id: el.id, topic: TOPICS.find((t) => el.classList.contains(t)) || '', form: read(el, 'form'), steps: read(el, 'steps') || [], sure: +el.dataset.sure || 4, cap: null,
-      src: img ? img.getAttribute('src').replace(/&w=828&/, innerWidth * (devicePixelRatio || 1) > 1100 ? '&w=1200&' : '&w=828&') : '', raw: img ? img.dataset.raw : '', alt: img ? img.alt : '', credit: img ? one('.shot figcaption', el).textContent : '', pic: null, asked: false, paint: paint(el) };
+      src: img ? img.getAttribute('src').replace(/&w=828&/, innerWidth * (devicePixelRatio || 1) > 1100 && !/\.gif&/i.test(img.getAttribute('src')) ? '&w=1200&' : '&w=828&') : '', raw: img ? img.dataset.raw : '', alt: img ? img.alt : '', credit: img ? one('.shot figcaption', el).textContent : '', pic: null, asked: false, paint: paint(el) };
   };
   const screens = $('.scr').map((el) => {
     const rows = $('.row[data-form]', el), s = { el, kind: el.dataset.kind, name: el.dataset.name || '', tx: one('.tx', el), list: rows.length > 0, k: 0, y: 0, paint: paint(el) };

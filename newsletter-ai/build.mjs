@@ -175,8 +175,9 @@ export function loadIssues(dir = ISSUES_DIR) {
 const own = (f) => `/assets/${f}?v=${createHash('md5').update(readFileSync(join(ASSETS, f))).digest('hex').slice(0, 8)}`;
 const WIDTHS = [400, 828, 1200], QUALITY = 72;
 /** Where a story's picture is served from. The articles' pictures come through Vercel's resizer: small, quick, and without
- *  telling another site who reads. If it cannot take one, the scripts go to the article's own address (data-raw). */
-const pic = (n, w) => (n.image.startsWith('/') ? n.image : `/_vercel/image?url=${encodeURIComponent(n.image)}&w=${w}&q=${QUALITY}`);
+ *  telling another site who reads. If it cannot take one, the scripts go to the article's own address (data-raw). A moving
+ *  picture passes through it whole, so it has one address in every size, and a phone fetches it once. */
+const pic = (n, w) => (n.image.startsWith('/') ? n.image : `/_vercel/image?url=${encodeURIComponent(n.image)}&w=${/\.gif$/i.test(n.image) ? 828 : w}&q=${QUALITY}`);
 const img = (n, w, more = '') => `<img src="${esc(pic(n, w))}"${n.image.startsWith('/') ? '' : ` data-raw="${esc(n.image)}"`} alt="${esc(n.alt || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${more}>`;
 const ICON = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23EDF0F3"/><g fill="%2310131A">${[0, 1, 2, 3].flatMap((y) => [0, 1, 2, 3].map((x) => (x === 2 && y === 1 ? '' : `<circle cx="${20 + x * 20}" cy="${20 + y * 20}" r="${4 + (x + 3 - y) * 0.9}"/>`))).join('')}</g><circle cx="60" cy="40" r="13" fill="%23DB331B"/></svg>`;
 

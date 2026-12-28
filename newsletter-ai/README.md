@@ -100,7 +100,8 @@ nothing is written from memory.
    two to five on each. At least five stories in all for developers and one about geopolitics, and three Israeli ones, one of them
    with a screen. In two or three of those for developers, put something to run or paste (`code`).
 3. For each, find the picture its article runs (WebFetch: "full URLs of the article's images, with credit and what each shows"). No
-   pictures of news agencies (AP, Reuters, AFP, Getty, EPA) and no general ones.
+   pictures of news agencies (AP, Reuters, AFP, Getty, EPA) and no general ones. A moving one (GIF) reaches the phone whole, so take a
+   still when the article has one.
 4. Write the file, then check every number, name, date and quote again on the page it came from.
 5. `node newsletter-ai/build.mjs --check`, then `npx tsx agent/test/newsletter-ai.test.mts`.
 6. Look at every screen on a phone (390 by 844, and 375 by 667) and on a computer (1440 by 900): `node newsletter-ai/build.mjs
