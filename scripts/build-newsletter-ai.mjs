@@ -8,6 +8,7 @@
 //
 //   node scripts/build-newsletter-ai.mjs --check     validate the issues, write nothing
 //   node scripts/build-newsletter-ai.mjs <outDir>    write the pages into <outDir> (scripts/build-pages.mjs does this)
+//   node scripts/build-newsletter-ai.mjs --preview <outDir>    the newest issue, to show before it is public
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
@@ -322,11 +323,26 @@ export async function buildNewsletterAi(out, { verifyPictures = false } = {}) {
   return { issues, newest: newest.date };
 }
 
+/** The newest issue, to show before it is public: index.html with its files beside it, for a private link (an artifact on
+ *  claude.ai, where the articles' pictures are blocked), and the same page as one file to open from a folder, pictures
+ *  and all. Neither points to an address that does not exist yet. */
+export function buildPreview(out) {
+  const issues = loadIssues(), s = issues[issues.length - 1], one = `ai-weekly-${s.date}.html`, read = (f) => readFileSync(join(ASSETS, f), 'utf8');
+  const page = renderIssue(s).replace(/<link rel="canonical"[^>]*>\n|<meta (?:property="og:|name="twitter:)[^>]*>\n/g, '').replaceAll(`${A}/`, 'assets/').replace(/\?v=[0-9a-f]{8}/g, '')
+    .replace('</head>', '<style>.end .go,.send{display:none!important}</style>\n</head>').replace('יש מי שכדאי שיידע? אפשר להעביר הלאה.', 'זו תצוגה לפני פרסום. בגיליון עצמו יהיה כאן קישור להעברה הלאה.');
+  mkdirSync(out, { recursive: true }); cpSync(ASSETS, join(out, 'assets'), { recursive: true, filter: (f) => !f.endsWith('og.jpg') });
+  writeFileSync(join(out, 'index.html'), page.replace('</title>', `</title>\n<meta name="claude:search" content="גיליון של השבוע בבינה, ניוזלטר שבועי בעברית על בינה מלאכותית, ${esc(s.range)}. ${s.stories.length} סיפורים, כל אחד פוסטר צבעוני שמתגבש מגרגרים של רעש. גוללים מסיפור לסיפור, ולחיצה פותחת את העומק, המקור וכמה הוא בטוח. Weekly AI news digest in Hebrew.">`));
+  writeFileSync(join(out, one), page.replace(/<link rel="preload"[^>]*>\n/g, '').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>\n${read('issue.css').replace(/url\(fonts\/([\w-]+\.woff2)\)/g, (m, f) => `url(data:font/woff2;base64,${readFileSync(join(ASSETS, 'fonts', f)).toString('base64')})`)}</style>`)
+    .replace(/<script src="assets\/([\w-]+\.js)"><\/script>/g, (m, f) => `<script>\n${read(f)}</script>`));
+  return { date: s.date, one };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = process.argv[2];
-  if (!arg) { console.error('usage: build-newsletter-ai.mjs --check | <outDir>'); process.exit(2); }
+  if (!arg || (arg === '--preview' && !process.argv[3])) { console.error('usage: build-newsletter-ai.mjs --check | <outDir> | --preview <outDir>'); process.exit(2); }
   try {
     if (arg === '--check') { const l = loadIssues(); console.log(`${l.length} AI issue(s) valid; newest ${l[l.length - 1]?.date ?? 'none'}`); }
+    else if (arg === '--preview') { const r = buildPreview(process.argv[3]); console.log(`${process.argv[3]}: index.html and ${r.one}`); }
     else { const r = await buildNewsletterAi(arg); console.log(`ai-weekly: newest ${r.newest}, ${r.issues.length} built`); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }

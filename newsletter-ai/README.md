@@ -56,7 +56,9 @@ Open every page you cite. A fact not found this week stays out, and nothing is w
 5. `node scripts/build-newsletter-ai.mjs --check`, then `npx tsx agent/test/newsletter-ai.test.mts`.
 6. Look at every screen on a phone (390 by 844, and 375 by 667). Without a GPU: Chromium with
    `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`, and step the page's clock by hand.
-7. Open a pull request with the issue file.
+7. Open a pull request with the issue file. Its check asks for every picture and names the ones that do not answer: replace those.
+8. Show it before it is public: `node scripts/build-newsletter-ai.mjs --preview <dir>` writes `index.html` with its files, for a
+   private link on claude.ai (which blocks the articles' pictures), and the same page as one HTML file, pictures and all.
 
 ## Writing
 
