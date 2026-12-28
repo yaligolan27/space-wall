@@ -9,7 +9,7 @@ precision highp float;
 attribute vec3 aP; attribute vec4 aD; attribute vec3 aM; attribute vec4 aR;
 uniform vec2 uRes, uPtr; uniform vec3 uC; uniform mat3 uRot;
 uniform vec4 uKeep, uDisc; uniform float uT, uSig, uJit, uLit, uMode, uDpr, uGrain, uPh, uCut, uAll, uPtrR;
-uniform vec3 uInk0, uInk1, uLit0, uLit1, uPal[5];
+uniform vec3 uInk0, uInk1, uLit0, uLit1, uPal[8];
 varying vec3 vC; varying float vS;
 float h1(float n) { return fract(sin(n) * 43758.5453123); }
 vec2 g2(vec2 s, float k) {
@@ -18,7 +18,9 @@ vec2 g2(vec2 s, float k) {
 }
 void main() {
   float ord = aD.y, near = smoothstep(ord - .06, ord, uLit), on = step(ord, uLit) * step(1e-5, uLit);
-  vec3 q = aP + (uMode > .5 ? aM * (1. - near) : aM * sin(uT * 1.7 + aD.z * 6.2831853));
+  vec3 q = aP;
+  if (uMode > 1.5) { float a = uT * aM.z, c = cos(a), s = sin(a); vec2 r = aP.xy - aM.xy; q.xy = aM.xy + vec2(c * r.x - s * r.y, s * r.x + c * r.y); }
+  else q += uMode > .5 ? aM * (1. - near) : aM * sin(uT * 1.7 + aD.z * 6.2831853);
   q = uRot * q;
   float pz = 1. / max(.2, 1. - q.z * .24);
   vec2 px = uC.xy + q.xy * vec2(1., -1.) * uC.z * pz;

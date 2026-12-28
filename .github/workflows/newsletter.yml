@@ -1,8 +1,10 @@
-# The weekly newsletter's publishing line (see newsletter/README.md).
+# The publishing line of the two weekly newsletters: "השבוע בחלל" (newsletter/README.md), a part of the wall's site, and
+# "השבוע בבינה" (newsletter-ai/README.md), a site of its own that Vercel builds from main.
 #
 # publish:  a pull request from a branch of this repository that changes nothing but issue files
-#           (newsletter/issues/<date>.json) is checked and merged by itself, and the site is rebuilt, so the weekly
-#           issue goes live with nobody pressing a button. A pull request that touches anything else is left alone
+#           (newsletter/issues/<date>.json or newsletter-ai/issues/<date>.json) is checked and merged by itself, and
+#           the site is rebuilt, so the weekly issue goes live with nobody pressing a button. A pull request that touches
+#           anything else is left alone
 #           and waits for a person, as always. The scripts and checks are taken from main and only the pull
 #           request's issue files are read, as data. (It runs on pull_request, not pull_request_target: GitHub
 #           does not start pull_request_target on a public repository unless an Actions policy allows it. A
@@ -13,7 +15,7 @@ name: Newsletter
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ['newsletter/issues/**']
+    paths: ['newsletter/issues/**', 'newsletter-ai/issues/**']
   schedule:
     - cron: '17 6 * * 0'            # Sunday 06:17 UTC, a few hours after the wall's own daily import
   workflow_dispatch:
@@ -47,7 +49,7 @@ jobs:
           [ "$(wc -l < /tmp/files.tsv)" -le 20 ] || ok=false
           while IFS=$'\t' read -r status name; do
             case "$status" in added|modified) ;; *) ok=false ;; esac
-            echo "$name" | grep -Eq '^newsletter/issues/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' || ok=false
+            echo "$name" | grep -Eq '^newsletter(-ai)?/issues/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' || ok=false
           done < /tmp/files.tsv
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
           [ "$ok" = true ] || echo "This pull request changes more than newsletter issues, so it waits for a person."
@@ -66,15 +68,18 @@ jobs:
         if: steps.scope.outputs.ok == 'true'
         run: |
           node scripts/build-newsletter.mjs --check
+          node newsletter-ai/build.mjs --check
           npm ci
           npx tsx agent/test/newsletter-build.test.mts
+          npx tsx agent/test/newsletter-ai.test.mts
       - name: Publish (merge, then rebuild the site)
         if: steps.scope.outputs.ok == 'true'
         run: |
           gh pr ready "$PR" --repo "$REPO" || true
           gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA" --jq .message
-          # a merge made by this workflow does not start the site's own workflow, so start it here
-          gh workflow run pages.yml --repo "$REPO" --ref main
+          # a merge made by this workflow does not start the wall site's own workflow, so start it here. Vercel hears of
+          # every merge by itself, and builds the AI newsletter's site.
+          if grep -q $'\tnewsletter/' /tmp/files.tsv; then gh workflow run pages.yml --repo "$REPO" --ref main; fi
   watchdog:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -83,15 +88,19 @@ jobs:
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-      - name: Did this week's issue come out?
+      - name: Did this week's issues come out?
         run: |
-          newest=$(ls newsletter/issues/*.json 2>/dev/null | sort | tail -1 | xargs -r -n1 basename | sed 's/\.json$//')
-          [ -n "$newest" ] || { echo "no issues yet"; exit 0; }
-          age=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 86400 ))
-          echo "newest issue: $newest ($age days old)"
-          [ "$age" -gt 3 ] || exit 0
-          title="הניוזלטר השבועי לא התעדכן השבוע"
-          open=$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq length || echo 0)
-          [ "$open" = "0" ] || { echo "already reported"; exit 0; }
-          gh issue create --repo "$REPO" --title "$title" --assignee "${{ github.repository_owner }}" \
-            --body "הגיליון האחרון של ״השבוע בחלל״ הוא מ-$newest, לפני $age ימים, והגיליון של השבוע לא עלה. הצג ממשיך להציג את הגיליון הקודם. כדי להוציא גיליון: לפתוח את הפרויקט Space Wall ב-Claude ולכתוב ״להוציא את גיליון השבוע של הניוזלטר״ (ההסבר המלא ב-newsletter/README.md)." || true
+          look() {   # folder, the newsletter's name, what happens meanwhile, what to write to Claude
+            newest=$(ls "$1"/issues/*.json 2>/dev/null | sort | tail -1 | xargs -r -n1 basename | sed 's/\.json$//')
+            [ -n "$newest" ] || { echo "$1: no issues yet"; return 0; }
+            age=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 86400 ))
+            echo "$1: newest issue $newest ($age days old)"
+            [ "$age" -gt 3 ] || return 0
+            title="$2 לא התעדכן השבוע"
+            open=$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq length || echo 0)
+            [ "$open" = "0" ] || { echo "already reported"; return 0; }
+            gh issue create --repo "$REPO" --title "$title" --assignee "${{ github.repository_owner }}" \
+              --body "הגיליון האחרון של $2 הוא מ-$newest, לפני $age ימים, והגיליון של השבוע לא עלה. $3 כדי להוציא גיליון: לפתוח את הפרויקט Space Wall ב-Claude ולכתוב ״$4״ (ההסבר המלא ב-$1/README.md)." || true
+          }
+          look newsletter 'הניוזלטר ״השבוע בחלל״' 'הצג ממשיך להציג את הגיליון הקודם.' 'להוציא את גיליון השבוע של הניוזלטר'
+          look newsletter-ai 'הניוזלטר ״השבוע בבינה״' 'האתר ממשיך להציג את הגיליון הקודם.' 'להוציא את גיליון השבוע של השבוע בבינה'

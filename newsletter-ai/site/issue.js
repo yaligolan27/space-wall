@@ -1,10 +1,11 @@
-// Plays "השבוע בבינה" (pages built by scripts/build-newsletter-ai.mjs): one poster at a time over one canvas. The grains
+// Plays an issue of "השבוע בבינה" (pages: newsletter-ai/build.mjs): one poster at a time over one canvas. The grains
 // (grain.js) come out of noise into the story's form (forms.js) and light up step by step with the sentence that counts
 // them. Then the article's picture opens through halftone dots, and the form goes on in a small disc beside the sentence;
 // a tap swaps the two. The noise that stays in a form says how sure its story is (JIT).
 // Also here: "the week in a minute", the list of the issue, the sheet with a story's depth, the rows of a list, which take
-// turns on the canvas, and sharing. Without WebGL the posters and the pictures simply stand in a row; with reduced motion
-// every form is already settled.
+// turns on the canvas, sharing, and the reader's place: the page opens where they stopped, and me.js carries it to their
+// other devices. Without WebGL the posters and the pictures simply stand in a row; with reduced motion every form is
+// already settled.
 (() => {
   const $ = (q, el = document) => [...el.querySelectorAll(q)], one = (q, el = document) => el.querySelector(q);
   const root = document.documentElement, reel = one('.reel'), canvas = document.getElementById('grain');
@@ -14,7 +15,7 @@
   const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
   const read = (el, k) => (el.dataset[k] ? JSON.parse(el.dataset[k]) : null);
-  const TOPICS = ['il', 'sec', 'law', 'sci', 'mod'];
+  const TOPICS = document.body.dataset.topics.split(','), issue = document.body.dataset.issue, Me = window.Me;
 
   const N = 22000;   // grains
   let G = null; try { G = window.Grain && window.FORMS && window.Grain(canvas, N); } catch (e) { console.warn(e); }
@@ -26,14 +27,14 @@
   const sceneOf = (el) => {
     const img = one('.shot img', el);
     return { el, id: el.id, topic: TOPICS.find((t) => el.classList.contains(t)) || '', form: read(el, 'form'), steps: read(el, 'steps') || [], sure: +el.dataset.sure || 4, cap: null,
-      src: img ? img.getAttribute('src') : '', alt: img ? img.alt : '', credit: img ? one('.shot figcaption', el).textContent : '', pic: null, asked: false, paint: paint(el) };
+      src: img ? img.getAttribute('src').replace(/&w=828&/, innerWidth * (devicePixelRatio || 1) > 1100 ? '&w=1200&' : '&w=828&') : '', raw: img ? img.dataset.raw : '', alt: img ? img.alt : '', credit: img ? one('.shot figcaption', el).textContent : '', pic: null, asked: false, paint: paint(el) };
   };
   const screens = $('.scr').map((el) => {
     const rows = $('.row[data-form]', el), s = { el, kind: el.dataset.kind, name: el.dataset.name || '', tx: one('.tx', el), list: rows.length > 0, k: 0, y: 0, paint: paint(el) };
     s.scenes = (s.list ? rows : [el]).map(sceneOf); s.scenes.forEach((c) => { c.on = s; }); if (!s.list) s.scenes[0].cap = one('.cap', el);
     return s;
   });
-  const stories = screens.flatMap((s) => s.scenes).filter((c) => /^s\d+$/.test(c.id));
+  const stories = screens.flatMap((s) => s.scenes).filter((c) => c.el.matches('.story, .brief'));
   const titleOf = (c) => one('h2, h3', c.el).textContent;
 
   // ---- sheets: the depth of a story, and the list of the issue ----
@@ -52,7 +53,9 @@
 
   let focus = null;   // the story whose sheet is open
   const sheet = dialog('sheet', 'הסיפור לעומק', () => { focus = null; root.classList.remove('deepen'); leaveUrl(); wake(); });
-  const sheetCap = make('p', 'cap off'); sheetCap.append(make('b'), ' ', make('span')); sheetCap.firstChild.dir = 'ltr'; sheet.d.append(sheetCap);
+  const sheetCap = make('p', 'cap off'); sheetCap.append(make('b'), ' ', make('span')); sheetCap.firstChild.dir = 'ltr';
+  const keep = make('button', 'keep'), kept = () => { if (!focus) return; const k = Me.has('kept', issue, focus.id); keep.setAttribute('aria-pressed', k); keep.setAttribute('aria-label', k ? 'להסיר מהשמורים' : 'לשמור'); };
+  keep.addEventListener('click', () => Me.mark('kept', issue, focus.id, !Me.has('kept', issue, focus.id))); Me.on(kept); sheet.d.append(keep, sheetCap);
   const stamp = (id) => { try { const s = { deep: id }, u = '#' + id; if (history.state && history.state.deep) history.replaceState(s, '', u); else history.pushState(s, '', u); } catch { /* a page inside another page may have no address of its own */ } };
   const leaveUrl = () => { try { if (history.state && history.state.deep) history.back(); } catch { /* as above */ } };
   addEventListener('popstate', () => { if (sheet.d.open && !(history.state && history.state.deep)) sheet.d.close(); });
@@ -61,12 +64,12 @@
   /** Opens a story's sheet: the scene goes on above it (beside it on a wide screen). */
   const deepen = (c) => {
     stop(); const n = c.el, src = one('.from a', n), head = make('p', 'head'), h = make('h3', '', titleOf(c)), act = make('div', 'act'), go = make('a', 'read', src.textContent.length > 12 ? 'לקריאה במקור' : `לקריאה באתר ${src.textContent}`), after = stories[stories.indexOf(c) + 1];
-    head.append(make('b', '', n.dataset.name), one('.foot time', n).cloneNode(true)); h.tabIndex = -1; go.href = src.href; go.target = '_blank'; go.rel = 'noopener';
+    const when = one('.foot time', n); head.append(make('b', '', n.dataset.name)); if (when) head.append(when.cloneNode(true)); h.tabIndex = -1; go.href = src.href; go.target = '_blank'; go.rel = 'noopener';
     act.append(go, sharing(make('a', 'send', 'לשתף'), titleOf(c), `${shareUrl()}#${c.id}`));
     sheet.d.className = `sheet ${c.topic}`; sheet.box.replaceChildren(head, h, make('p', 'say', one('.say', n).textContent), one('.more', n).cloneNode(true), act);
     if (c.src && !c.bare) sheet.box.append(make('p', 'shot-by', c.credit));
     if (after) { const b = make('button', 'next'); b.append(make('i', '', 'הסיפור הבא'), make('b', '', titleOf(after))); b.addEventListener('click', () => deepen(after)); sheet.box.append(b); }
-    focus = c; root.classList.add('deepen'); if (G && c === st.c && st.step >= 0) { tellAgain(); thumb(sheetSwap, c); } if (!sheet.d.open) sheet.d.showModal(); sheet.box.scrollTop = 0; h.focus({ preventScroll: true }); stamp(c.id);
+    focus = c; kept(); Me.mark('read', issue, c.id); root.classList.add('deepen'); if (G && c === st.c && st.step >= 0) { tellAgain(); thumb(sheetSwap, c); } if (!sheet.d.open) sheet.d.showModal(); sheet.box.scrollTop = 0; h.focus({ preventScroll: true }); stamp(c.id);
     c.on.k = c.on.scenes.indexOf(c); if (screens[active] !== c.on) { goTo(screens.indexOf(c.on)); active = screens.indexOf(c.on); }   // when it closes, the reader is where the story is
     wake();
   };
@@ -84,24 +87,50 @@
   };
   $('.menu, .cover .index').forEach((b) => { b.hidden = false; b.addEventListener('click', () => { stop(); contents(); }); });
   sharing(one('.share'), one('.share').dataset.text, shareUrl());
-  $('.copy').forEach((b) => { b.hidden = false; b.addEventListener('click', () => navigator.clipboard.writeText(one('.prompt', b.parentNode).textContent).then(() => { b.textContent = 'הועתק'; setTimeout(() => { b.textContent = 'להעתיק'; }, 2200); }, () => { const r = document.createRange(); r.selectNodeContents(one('.prompt', b.parentNode)); getSelection().removeAllRanges(); getSelection().addRange(r); })); });
+  $('.copy').forEach((b) => { b.hidden = false; });
+  document.addEventListener('click', (e) => {   // here and not on the buttons: a sheet holds copies of them
+    const b = e.target.closest && e.target.closest('.copy'); if (!b) return; const text = one('.prompt, pre', b.parentNode), done = () => { b.textContent = 'הועתק'; setTimeout(() => { b.textContent = 'להעתיק'; }, 2200); };
+    const pick = () => { const r = document.createRange(); r.selectNodeContents(text); getSelection().removeAllRanges(); getSelection().addRange(r); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text.textContent).then(done, pick); else pick();
+  });
   { const today = new Date(); const d = new Date(today - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); $('.date[data-end]').forEach((e) => { if (e.dataset.end < d) e.classList.add('gone'); }); }
 
   // ---- moving between the screens ----
   let W = 1, H = 1, phone = true, dpr = 1, TOP = 60, active = 0, pos = 0;
-  const goTo = (i, glide) => reel.scrollTo({ top: screens[i].el.offsetTop, behavior: glide && !calm ? 'smooth' : 'auto' });
+  let jumped = -1;   // a screen that was called for, not read up to
+  let goTo = (i, glide) => { if (!glide) jumped = i; reel.scrollTo({ top: screens[i].el.offsetTop, behavior: glide && !calm ? 'smooth' : 'auto' }); };
+
+  // ---- the reader's place: the furthest story they came to, in the order of the page ----
+  const order = stories.map((c) => c.id), rank = (id) => order.indexOf(id);
+  /** The reader stayed on a screen for a moment. A jump from the list or from a link is not yet reading up to there. */
+  const reached = (s) => {
+    const i = screens.indexOf(s); if (i === jumped || playing) return; jumped = -1; const p = Me.place(issue);
+    if (s.kind === 'end') Me.at(issue, order[order.length - 1], true); else { const own = s.scenes.filter((c) => order.includes(c.id)), id = own.length && own[own.length - 1].id; if (id && (!p || rank(id) > rank(p.story))) Me.at(issue, id); }
+  };
+  /** A line on top that goes away by itself: where we are, or that something new came out, and what can be done about it. */
+  const chip = (text, does, f) => { const old = one('.chip'); if (old) old.remove(); const p = make('p', 'chip', text), b = make('button', '', does); p.setAttribute('role', 'status'); b.addEventListener('click', () => { p.remove(); f(); }); p.append(' ', b); document.body.append(p); return p; };
+  const resume = () => {
+    const p = Me.place(issue), c = p && !p.done && stories[rank(p.story)]; if (!c || c === stories[0]) return; goTo(screens.indexOf(c.on)); c.on.k = c.on.scenes.indexOf(c);
+    const line = chip('ממשיכים מאיפה שעצרת.', 'לחזור להתחלה', () => { goTo(0); Me.at(issue, order[0]); }); setTimeout(() => line.remove(), 7000);
+  };
+  /** The page may stay open, or be kept by an app, for longer than a week. */
+  let asked = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - asked < 6e5 || document.body.dataset.newest !== issue) return; asked = Date.now(); fetch('/index.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { if (j.newest > issue) chip('יצא גיליון חדש.', 'לפתוח אותו', () => { location.href = '/'; }); }).catch(() => {}); });
+  { const join = one('.join'); if (join && !Me.who) join.hidden = false; }
   addEventListener('keydown', (e) => {
     if (one('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest && e.target.closest('a, button, summary'))) return;
     const d = { ArrowDown: 1, PageDown: 1, ArrowLeft: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, ArrowRight: -1, Home: -1e3, End: 1e3 }[e.key]; if (!d) return;
-    e.preventDefault(); stop(); goTo(clamp(active + d, 0, screens.length - 1), true);
+    e.preventDefault(); stop(); const to = clamp(active + d, 0, screens.length - 1); goTo(to, true); if (abs(d) > 1) jumped = to;
   });
 
-  if (!G) { var stop = () => {}, wake = () => {}; $('.mark').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, 0); })); return; }
+  var playing = false;
+  if (!G) {   // no stage: the page is a long one, and the place is the last story that came into view
+    var stop = () => {}, wake = () => {}; const seen = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) reached(screens.find((s) => s.el === e.target)); }), { rootMargin: '-45% 0px -45% 0px' }); screens.forEach((s) => seen.observe(s.el));
+    goTo = (i) => screens[i].el.scrollIntoView(); const c = stories.find((x) => '#' + x.id === location.hash); if (c) deepen(c); else Me.ready.then(resume); return;
+  }
 
   // ---- the line of tokens on top: one block a screen, as long as its title ----
   const bar = one('.bar'), strip = one('.strip', bar), nowName = one('.now', bar), theme = one('meta[name="theme-color"]');
   const blocks = screens.map((s) => { const b = make('i'); b.style.flexGrow = clamp((s.kind === 'story' ? titleOf(s.scenes[0]) : s.name).length, 12, 44); strip.append(b); return b; });
-  one('.mark', bar).addEventListener('click', (e) => { e.preventDefault(); stop(); goTo(0, active < 4); });
 
   // ---- titles arrive word by word ----
   const words = (s) => { // splits a title once; runs of Latin words stay in one piece of text, so their order holds
@@ -134,7 +163,7 @@
     if (!c || !c.src || c.asked) return; c.asked = true;
     const im = new Image(); im.referrerPolicy = 'no-referrer'; im.alt = c.alt;
     im.onload = () => { const p = make('div', `print ${c.topic}`), two = im.cloneNode(); im.className = 'one'; two.className = 'two'; two.alt = ''; p.append(im, two); shots.append(p); c.pic = p; [c.swap, c === focus && sheetSwap].forEach((b) => b && thumb(b, c)); if (c.on.kind === 'story') { c.by = make('p', 'credit', c.credit); c.on.tx.append(c.by); } wake(); };
-    im.onerror = () => { c.bare = true; if (c.cap) c.cap.classList.add('alone'); wake(); }; im.src = c.src;
+    im.onerror = () => { if (c.raw && c.src !== c.raw) { c.src = im.src = c.raw; return; } c.bare = true; if (c.cap) c.cap.classList.add('alone'); wake(); }; im.src = c.src;
   };
   const thumb = (b, c) => { b.style.backgroundImage = c.pic ? `url("${c.src}")` : ''; };
   const swapper = (cap) => { const b = make('button', 'swap'); b.setAttribute('aria-label', 'להחליף בין התמונה לאנימציה'); b.addEventListener('click', () => { stop(); if (!st.c || !st.c.pic) return; st.wish = st.want ? 'form' : 'picture'; if (st.wish === 'form') st.age = 0, st.step = -1, st.held = true; wake(); }); cap.append(b); return b; };
@@ -144,12 +173,13 @@
   const FULL = .34, ROW = .1, JIT = { 4: .0012, 3: .006, 2: .0115, 1: .032 };
   const st = { c: null, f: null, sig0: FULL, age: 0, heat: 0, cool: 1.35, leave: 0, lit: 0, lit0: 0, lit1: 0, litAt: 9, step: -1, n0: 0, n1: null, open: 0, want: 0, wish: null, held: false, geo: null, came: 0 };
   const wipe = { from: null, to: null, w: 1 };   // the ground changes under a sheet
-  let raf = 0, last = 0, clock = 0, phase = 0, all = 0, first = true, playing = false, turnAt = 0, hold = false, ptr = [0, 0, 0], tilt = [0, 0], skip = false, slow = 16, frames = 0;
+  let raf = 0, last = 0, clock = 0, phase = 0, all = 0, first = true, turnAt = 0, hold = false, ptr = [0, 0, 0], tilt = [0, 0], skip = false, slow = 16, frames = 0;
 
   const sharp = () => { dpr = min(devicePixelRatio || 1, 2) * sharp.k; if (W * H * dpr * dpr > 5e6) dpr = Math.sqrt(5e6 / (W * H)); G.size(W, H, dpr); }; sharp.k = 1;
   const size = () => {
     W = reel.clientWidth; H = reel.clientHeight; phone = W < 860; sharp();
-    root.style.setProperty('--h', H + 'px'); TOP = bar.offsetHeight; screens.forEach((s) => { s.y = s.el.offsetTop; s.h = s.el.offsetHeight; }); if (st.c && st.c.form.f === 'title') { st.c = null; } st.geo = null; wake();
+    root.style.setProperty('--h', H + 'px'); TOP = bar.offsetHeight; screens.forEach((s) => { if (!s.list) return; s.el.style.removeProperty('--z'); const over = s.el.offsetHeight - H; if (over > 1) s.el.style.setProperty('--z', max(.7, 1 - (over + 4) / one('.rows', s.el).offsetHeight).toFixed(3)); });   // a long list shrinks until it fits
+    screens.forEach((s) => { s.y = s.el.offsetTop; s.h = s.el.offsetHeight; }); if (st.c && st.c.form.f === 'title') { st.c = null; } st.geo = null; wake();
   };
   /** Where the form, the disc and the picture stand for a scene, before the page is scrolled: one flat list, so all of it can glide. */
   const place = (c, f) => {
@@ -184,7 +214,7 @@
     c.on.scenes.forEach((x) => x.el.classList.toggle('at', x === c && c.on.list)); turnAt = 0;
     if (calm && c.steps.length && (!c.on.list || focus)) { tell(c.steps.length - 1); st.lit = st.lit1; st.litAt = 9; count(); }
   };
-  const arrive = (i) => { active = i; const s = screens[i]; st.came = 0; fetchPic(screens[i + 1] && screens[i + 1].scenes[0]); fetchPic(s.scenes[0]); root.classList.toggle('top', s.kind === 'cover'); prepare(); blocks.forEach((b, k) => b.style.setProperty('--p', k <= i ? 1 : 0)); };
+  const arrive = (i) => { active = i; const s = screens[i]; st.came = 0; frame.visit = (frame.visit || 0) + 1; fetchPic(screens[i + 1] && screens[i + 1].scenes[0]); fetchPic(s.scenes[0]); root.classList.toggle('top', s.kind === 'cover'); prepare(); blocks.forEach((b, k) => b.style.setProperty('--p', k <= i ? 1 : 0)); };
 
   // ---- "the week in a minute": the stories pass by themselves ----
   const run = one('.run', bar), BEAT = 5.2; run.hidden = false;
@@ -218,7 +248,7 @@
     const share = screens[i + 1] ? clamp((y + H - screens[i + 1].y) / H) : 0; pos = i + share; const near = min(screens.length - 1, share > .5 ? i + 1 : i), gap = abs(pos - near);
     const leaving = screens[i].tx, dim = (1 - smooth(.26, .5, share)).toFixed(2); if (leaving !== frame.leaving && frame.leaving) frame.leaving.style.opacity = ''; frame.leaving = leaving; if (leaving.style.opacity !== dim) leaving.style.opacity = dim;   // words fade before they reach the bar
     if (near !== active || first) { if (!focus) arrive(near); }
-    const s = screens[active], c = focus || s.scenes[min(s.k, s.scenes.length - 1)]; st.came += dt; type(s, st.came);
+    const s = screens[active], c = focus || s.scenes[min(s.k, s.scenes.length - 1)]; st.came += dt; type(s, st.came); if (st.came > .8 && s.seen !== frame.visit) { s.seen = frame.visit; reached(s); }
 
     // whose turn it is on the canvas
     if (inked && c !== st.c) {
@@ -277,5 +307,10 @@
 
   size(); last = performance.now(); wake();
   const abc = '900 60px "Noto Sans Hebrew"', letters = document.fonts ? Promise.all([document.fonts.load(abc, 'אבג'), document.fonts.load(abc, 'A19')]).catch(() => {}) : Promise.resolve();
-  Promise.race([letters, new Promise((r) => { setTimeout(r, 3000); })]).then(() => { inked = true; size(); const c = stories.find((x) => '#' + x.id === location.hash); if (c) { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* as above */ } goTo(screens.indexOf(c.on)); c.on.k = c.on.scenes.indexOf(c); if (c.on.list) deepen(c); } wake(); });
+  Promise.race([letters, new Promise((r) => { setTimeout(r, 3000); })]).then(() => {
+    inked = true; size(); const c = stories.find((x) => '#' + x.id === location.hash), minute = location.hash === '#play';
+    if (c || minute) { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* as above */ } }
+    if (c) { goTo(screens.indexOf(c.on)); c.on.k = c.on.scenes.indexOf(c); if (c.on.list) deepen(c); } else if (minute && !calm) start(); else Me.ready.then(() => { if (active === 0 && reel.scrollTop < 5 && !one('dialog[open]')) resume(); });
+    wake();
+  });
 })();

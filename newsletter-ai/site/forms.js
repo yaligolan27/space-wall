@@ -4,7 +4,8 @@
 //
 //   FORMS.make('seats', 22000, { of: 435 })  ->  { p, d, m, yaw, pitch, zoom, mode }
 //   p  place, 3 a grain      d  size, turn (lights when the light reaches it; 2 never, -1 always), phase, kind
-//   m  movement, 3 a grain   mode 1: the grain waits at place + movement until its turn, 0: it sways by that much
+//   m  movement, 3 a grain   mode 1: the grain waits at place + movement until its turn, 0: it sways by that much,
+//                            2: it turns around the point (m.x, m.y) at the speed m.z, as a turbine's blades do
 globalThis.FORMS = (function () {
   const PI = Math.PI, TAU = PI * 2, { sin, cos, sqrt, abs, min, max, floor, round, pow, hypot, atan2 } = Math;
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => min(b, max(a, x));
@@ -64,8 +65,8 @@ globalThis.FORMS = (function () {
   /** Sheets of paper in the air. */
   F.sheets = (n, o, r) => {
     const C = o.of || 100, col = round(sqrt(C)), T = turns(shuffled(C, r)), w = .074, h = .096;
-    const S = Array.from({ length: C }, (_, k) => { const i = k % col, j = floor(k / col), x = (i - (col - 1) / 2) * .2, y = ((C / col - 1) / 2 - j) * .215; return { x, y, z: .2 * sin(i * .62 + j * .45) - .1 * cos(j * .8), a: (r() - .5) * .34, b: .34 * cos(i * .62 + j * .45), t: T[k], f: (i * .07 + j * .11) % 1 }; });
-    const put = (s, u, v, z, q) => { const ca = cos(s.a), sa = sin(s.a), x = u * ca - v * sa, y = u * sa + v * ca; return [s.x + x * cos(s.b), s.y + y, s.z + x * sin(s.b), z, s.t, s.f, 0, 0, .012, .035]; };
+    const k10 = min(1.5, 10 / col), S = Array.from({ length: C }, (_, k) => { const i = k % col, j = floor(k / col), x = (i - (col - 1) / 2) * .2, y = ((C / col - 1) / 2 - j) * .215, I = i * k10, J = j * k10; return { x, y, z: .2 * sin(I * .62 + J * .45) - .1 * cos(J * .8), a: (r() - .5) * .34, b: .34 * cos(I * .62 + J * .45), t: T[k], f: (I * .07 + J * .11) % 1 }; });   // ten in a row fill the box, and more of them get smaller
+    const put = (s, u, v, z, q) => { const ca = cos(s.a), sa = sin(s.a), x = u * ca - v * sa, y = u * sa + v * ca; return [(s.x + x * cos(s.b)) * k10, (s.y + y) * k10, s.z + x * sin(s.b) * k10, z * (k10 < .7 ? .8 : 1), s.t, s.f, 0, 0, .012, .035]; };
     const one = (q) => S[floor(q() * C)];
     return { ...fill(n, r, [
       [34, (q) => { const s = one(q), e = q() * 4, t = q() * 2 - 1; return put(s, e < 2 ? t * w : (e < 3 ? w : -w), e < 1 ? h : e < 2 ? -h : t * h, 1, q); }],
@@ -248,6 +249,121 @@ globalThis.FORMS = (function () {
     ]), yaw: [.1, .42], pitch: .12, zoom: .94 };
   };
 
+  /** Two teams of agents, the two arms of one whirl, and the messages that run between them. In the middle: what they build. */
+  F.swarm = (n, o, r) => {
+    const C = o.of || 200, half = C / 2, S = []; for (let k = 0, a = 0, R = .34; k < C; k++) { const i = k % half, team = k < half ? 0 : 1; if (!i) { a = team * PI + .5; R = .34; } const w = (i % 5 - 2) * .088; S.push([cos(a) * (R + w), sin(a) * (R + w), .2 * sin(a * 2) * R, (k + 1) / C]); if (i % 5 === 4) { a += .1 / R; R += .0245 * 100 / half; } else a += .012; }
+    const M = Array.from({ length: 64 }, () => { const a = S[floor(r() * C)], b = S[floor(r() * C)], k = .1 + r() * .14, t = r() * TAU; return [a, [cos(t) * k, sin(t) * k, (r() - .5) * .3], b, r()]; }), e = .036;
+    return { ...fill(n, r, [
+      [58, (q, i, k) => { const s = S[floor(i / k * C)], u = q() * 2 - 1, a = q() * TAU, w = sqrt(1 - u * u) * e; return [s[0] + cos(a) * w, s[1] + sin(a) * w, s[2] + u * e, .8 + max(0, sin(a) * .5 + u * .5) * .7, s[3]]; }],
+      [32, (q) => { const [a, m, b, f] = M[floor(q() * M.length)], t = q(), v = 1 - t, g = (k) => v * v * a[k] + 2 * v * t * m[k] + t * t * b[k]; return [g(0), g(1), g(2), .66, 2, t * .8 + f, 1.5]; }],
+      [10, (q) => { const g = () => (floor(q() * 6) - 2.5) * .05, [x, y] = disc(q, .012), a = g(); return [a + x, g() + y, g(), 1.05, .1 + (a / .25 + 1) * .44]; }],
+    ]), yaw: [.1, .4], pitch: -.42, zoom: .96 };
+  };
+
+  // Natural Earth's map of the world (public domain) as rows of dots, west to east: a dot for the sea, three letters for a country, and how many in a row
+  const WORLD = '.13CAN.4CAN3.5GRL9.17RUS2.6RUS6.6RUS.RUS|.10CAN3.CAN6.7GRL7.18RUS.5RUS12.2RUS|.2USA2.9CAN2.2CAN.CAN4.4GRL6.12NOR2.8RUS.RUS20|.USA5CAN6.2CAN.CAN4.CAN3.3GRL5.11NORSWEFINRUS3.2RUS31|USA6CAN13.3CAN3.2GRL3.4ISL2.6NORSWE2FINRUS2.RUS35|.USA5CAN12.5CAN.4GRL.12NORSWE2FIN3RUS35|USA5.USACAN10.4CAN2.18NORSWE2.ESTRUS30.RUS2|.2USA2.4CAN10.3CAN4.13GBR.2DNKSWE.LVA2RUS26.4RUS2|.8CAN12.CAN5.11IRL.2NLDDEU2POL2LTUBLRRUS7KAZ3RUS15.4RUS|.10CAN16.12GBRLUXBELDEUSVKCZEPOLUKR3RUS3KAZRUS2KAZ5RUS3MNGRUS4CHN2RUS3|.10USA9CAN5.2CAN.12FRA2CHEAUTHRVHUNROUMDAUKRRUS3KAZ9CHNMNG6CHN4RUS|.10USA10CAN2USA.16FRA2.SVNBIHSRBBGR.3ARM.KAZ2UZBKAZ4CHN4MNG4CHN4RUS.2JPN|.10USA12.15PRTESP2.ITAMNEMKDALBXKXTUR3GEOAZE.TKM2UZBKAZKGZCHN12PRK.2JPN|.11USA11.15PRTESP.2TUN.2GRC.TURLBNSYRIRQIRN.IRNTKM2AFGTJKCHN11.KOR.JPN|.12USA9.16MAR2DZA2TUN.4CYPISRJORIRQIRN4AFG2PAKINDCHN10.2JPN|.12MEX4USA.20MARDZA4LBY3EGY2PSESAU2KWTIRN3PAK3INDNPLCHNBTNCHN7|.14MEX3.3USABHS.14ESHMRTDZA4LBY3EGY3SAU3QATAREIRNPAK2IND4BGDINDCHN5TWN|.15MEX2.BLZ.CUB.HTI.12MARMRT2MLI2DZANER2TCDLBYSDN3.SAU3OMN.3IND4.MMR2LAOVNM|.16MEX2GTMHND.JAMDOMPRI.11GNBMRT2MLI2NER3TCD2SDN3ERISAU2YEM.5IND2.3THA2VNM|.18SLVNIC.15GMBSENMLIBFABENNGANERNGATCD2SDN3ETHDJI.7IND.5KHM2.3PHL|.19CRIPANCOLVEN3TTO.10SLEGINCIVGHATGONGACMRTCDCAFSSD2ETH3SOM.6INDLKA.3THA|.21COL3VENGUYSUR.10LBR.3CMR2CAF2CODSSD2ETH2SOM.12MYS.2BRN|.21ECUCOLBRA5.13GNQGABCOGCOD2UGAKEN2SOM.13IDN.IDN2.IDN2|.20PER3BRA7.12COGCOD2RWABDITZAKEN.14IDN.2IDN2.3IDN2|.21PERBRA9.11AGO3COD2TZA2.16IDN.2TLS.3IDNPNG.2SLB|.21PER2BOLBRA7.12AGO2ZMB2MWIMOZ.21AUS2|.22PERBOL3BRA4.12AGO3ZMBZWEMOZ2.MDG.17AUS4.AUS.4VUT.2FJI|.23BOL2PRYBRA4.13NAMBWA2ZWEMOZ.2MDG.16AUS7.4NCL|.23ARG3PRYBRA.15NAMBWA2SWZMOZ.18AUS9|.23ARG3BRA2.15NAMZAF2LSO.19AUS9|.23ARG3URY.17ZAF2.21AUS2.2AUS4|.22CHLARG3.46AUS3|.22CHLARG2.55NZL|.22CHLARG.55NZL|.22CHLARG|.22ARG.2FLK|.22CHL';
+  /** The world in dots. The countries of `lit` rise and light up one after another, from the first one outwards. */
+  F.map = (n, o, r) => {
+    const D = []; WORLD.split('|').forEach((s, j) => { let i = 0; for (const [, id, k] of s.matchAll(/(\.|[A-Z]{3})(\d*)/g)) { const m = +k || 1; if (id !== '.') for (let q = 0; q < m; q++) D.push([(i + q - 41.5) / 42, (18 - j) / 42 + .04, id]); i += m; } });
+    const L = o.lit || [], at = {}; for (const [x, y, id] of D) { const a = (at[id] ||= [0, 0, 0]); a[0] += x; a[1] += y; a[2] += 1; }
+    const far = (id) => hypot(at[id][0] / at[id][2] - at[L[0]][0] / at[L[0]][2], at[id][1] / at[id][2] - at[L[0]][1] / at[L[0]][2]), T = {}; L.filter((id) => at[id]).sort((a, b) => far(a) - far(b)).forEach((id, i, a) => { T[id] = (i + 1) / a.length; });
+    const on = D.filter((d) => T[d[2]]), bend = (x, y) => .16 * cos(x * 1.4) * cos(y * 2), dot = (l, R, size, up) => (q, i, k) => { const [x, y, id] = l[floor(i / k * l.length)], [dx, dy] = disc(q, R); return [x + dx, (y + dy) * 1.26, bend(x, y) + up, size, T[id] || 2, 0, 0, 0, 0, -up]; };
+    return { ...fill(n, r, [[52, dot(D.filter((d) => !T[d[2]]), .0062, .84, 0)], ...(on.length ? [[48, dot(on, .0072, 1, .11)]] : [])]), yaw: [0, .3], pitch: -.2, zoom: 1.02, mode: 1 };
+  };
+
+  /** A day on a dial, and the endless loop inside it: the light on the dial is the share of 24 hours. */
+  F.loop = (n, o, r) => {
+    const eight = (a) => { const k = 1 / (1 + sin(a) * sin(a)); return [cos(a) * .7 * k, sin(a) * cos(a) * 1.02 * k, .15 * sin(a)]; };
+    return { ...fill(n, r, [
+      [30, (q) => { const u = q(), a = PI / 2 - u * TAU, R = 1 + (q() - .5) * .05; return [cos(a) * R, sin(a) * R, (q() - .5) * .04, 1.08, max(u, 1e-4)]; }],
+      [14, (q) => { const k = floor(q() * 24), a = PI / 2 - k / 24 * TAU, R = lerp(k % 6 ? .9 : .82, .95, q()), w = (q() - .5) * .016; return [cos(a) * R - sin(a) * w, sin(a) * R + cos(a) * w, 0, 1, 2]; }],
+      [56, (q) => { const a = q() * TAU, b = q() * TAU, p = eight(a), g = eight(a + .01), dx = g[0] - p[0], dy = g[1] - p[1], l = hypot(dx, dy) || 1, w = .078; return [p[0] - dy / l * cos(b) * w, p[1] + dx / l * cos(b) * w, p[2] + sin(b) * w, .74 + max(0, sin(b)) * .75, 2, a / TAU * 2, 2]; }],
+    ]), yaw: [.16, .42], pitch: .16, zoom: .94 };
+  };
+
+  /** Halls of servers under the ground, and drones above it. */
+  F.bunker = (n, o, r) => {
+    const top = (x) => .22 + .045 * sin(x * 3.1 + .6) + .02 * sin(x * 7.3), S = [], w = .068, h = .1; for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) S.push([(i - 4) * .19, -.16 - j * .3]);
+    const T = turns(S.map((_, i) => i).sort((a, b) => hypot(S[a][0] * .6, S[a][1] + .1) - hypot(S[b][0] * .6, S[b][1] + .1))), hall = roundRect(.93, .475, .07), wing = [[0, 1], [.95, -.6], [.95, -.86], [.28, -.66], [.16, -.92], [-.16, -.92], [-.28, -.66], [-.95, -.86], [-.95, -.6]], D = [[-.5, .92, .15, 2.5], [.16, .66, .2, 2.25], [.72, .98, .13, 2.45]];
+    const B = Array.from({ length: 26 }, () => { const y = -.02 - r() * 1.05, x = (r() < .5 ? -1 : 1) * (.97 + r() * .06); return [x, y, .05 + r() * .12]; });
+    return { ...fill(n, r, [
+      [40, (q) => { const k = floor(q() * S.length), row = floor(q() * 5), z = q() < .7 ? .1 : (q() * 2 - 1) * .1; return [S[k][0] + (q() * 2 - 1) * w, S[k][1] + ((row + .5) / 5 * 2 - 1) * h + (q() - .5) * .018, z, 1.06, T[k]]; }],
+      [9, (q) => { const k = floor(q() * S.length); return [S[k][0] + (q() * 2 - 1) * w, S[k][1] + h * 1.12, (q() * 2 - 1) * .1, .8, T[k]]; }],
+      [12, (q) => { const a = along(hall, q, .012); return [a[0], a[1] - .46, (q() < .5 ? 1 : -1) * .12, 1, 2]; }],
+      [16, (q) => { const x = (q() * 2 - 1) * 1.12, z = (q() * 2 - 1) * .3; return [x, top(x) + z * .12 - pow(q(), 3) * .05, z, .95, 2]; }],
+      [5, (q) => { const y = lerp(0, .24, q()); return [(q() < .5 ? -1 : 1) * .07 + (q() - .5) * .012, y, (q() - .5) * .14, .95, 2]; }],
+      [4, (q) => { const b = B[floor(q() * B.length)]; return [b[0] + (b[0] > 0 ? 1 : -1) * q() * b[2], b[1], 0, .7, 2]; }],
+      [14, (q) => { const [x, y, s, a] = D[floor(q() * 3)], [u, v] = area(wing, q); return [x + (u * cos(a) - v * sin(a)) * s, y + (u * sin(a) + v * cos(a)) * s * .78, .1, 1.12, 2, x, 0, .022, .03, 0]; }],
+    ]), yaw: [.2, .34], pitch: .12, zoom: .92, y: .02 };
+  };
+
+  /** Wind turbines that turn. The light goes from the near ones to the far ones. */
+  F.turbines = (n, o, r) => {
+    const C = o.of || 34, S = [], acc = []; for (let j = 0; S.length < C; j++) { const full = 4 + j, k = min(full, C - S.length), d = 1 + j * .3; for (let i = 0; i < k; i++) S.push({ x: (k > 1 ? .5 - i / (k - 1) : 0) * (full - 1) * .52 / d + (j % 2 ? .05 : -.03), y: .56 - 1.5 / d, u: 1 / d, v: (.9 + r() * .8) * (r() < .5 ? 1 : -1) * 1.1, a: r() * TAU }); }
+    S.reduce((s, q, i) => (acc[i] = s + q.u), 0); const pick = (q) => { const v = q() * acc[C - 1]; let i = 0; while (acc[i] < v) i++; return i; }, z = (s) => .3 - (1 - s.u) * .6;
+    return { ...fill(n, r, [
+      [36, (q) => { const k = pick(q), s = S[k], t = q(); return [s.x + (q() * 2 - 1) * lerp(.03, .016, t) * s.u, s.y + t * .98 * s.u, z(s), .72 + .4 * s.u, (k + 1) / C]; }],
+      [54, (q) => { const k = pick(q), s = S[k], b = floor(q() * 3), t = pow(q(), .8), a = s.a + b * TAU / 3, l = t * .37 * s.u, w = (q() - .3) * .062 * (1 - t * .8) * s.u, hx = s.x, hy = s.y + s.u; return [hx + cos(a) * l - sin(a) * w, hy + sin(a) * l + cos(a) * w, z(s) + .03, .74 + .42 * s.u, (k + 1) / C, 0, 0, hx, hy, s.v]; }],
+      [4, (q) => { const k = pick(q), s = S[k], [x, y] = disc(q, .036 * s.u); return [s.x + x, s.y + s.u + y, z(s) + .05, .8 + .4 * s.u, (k + 1) / C]; }],
+      [6, (q) => { const x = (q() * 2 - 1) * 1.1, j = q(); return [x, lerp(-.96, .06, sqrt(j)) + .02 * sin(x * 5), .2 - j * .5, .55, 2]; }],
+    ]), yaw: [.08, .22], pitch: .06, zoom: .98, mode: 2, y: .02 };
+  };
+
+  /** A phone: a message comes in, a change is read line by line, and a button accepts it. */
+  F.phone = (n, o, r) => {
+    const e = roundRect(.5, 1, .14), btn = roundRect(.36, .085, .08), card = roundRect(.4, .1, .05), L = Array.from({ length: 11 }, (_, i) => ({ y: .5 - i * .098, x: -.38 + [0, 1, 2, 2, 1, 1, 2, 3, 2, 1, 0][i] * .075, w: .2 + r() * .3, k: [0, 0, -1, 1, 1, 0, 0, 1, 1, 0, 0][i] })), tick = [[-.07, 0], [-.02, -.045], [.08, .05]];
+    return { ...fill(n, r, [
+      [24, (q) => { const a = along(e, q, .014), z = (q() * 2 - 1) * .07; return [a[0], a[1], q() < .6 ? .07 : z, 1.05]; }],
+      [3, (q) => [(q() - .5) * .22, .93, .07, 1]],
+      [38, (q) => { const l = L[floor(q() * L.length)], t = q(), k = L.indexOf(l); if (l.k && q() < .16) { const v = (q() - .5) * .036; return l.k > 0 && q() < .5 ? [-.44, l.y + v, .08, 1.1, .2 + k * .06] : [-.44 + v, l.y, .08, 1.1, .2 + k * .06]; } return [l.x + t * l.w, l.y + (q() - .5) * .036, .08, 1.06, .2 + k * .06 + t * .05]; }],
+      [13, (q) => { const v = q(); if (v < .4) { const a = along(card, q, .01); return [a[0], a[1] + .74, .12, 1.1, .1]; } if (v < .58) { const [x, y] = disc(q, .045); return [.28 + x, .74 + y, .12, 1.15, .1]; } const t = q() < .55; return [.18 - q() * (t ? .42 : .28), (t ? .77 : .71) + (q() - .5) * .026, .12, 1.05, .1]; }],
+      [22, (q) => { for (let k = 0; k < 30; k++) { const x = (q() * 2 - 1) * .36, y = (q() * 2 - 1) * .085, c = max(0, abs(x) - .28), d = abs(x - .02) < .1 ? min(...[0, 1].map((i) => { const [a, b] = [tick[i], tick[i + 1]], u = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2), 0, 1); return hypot(x - lerp(a[0], b[0], u), y - lerp(a[1], b[1], u)); })) : 1; if (hypot(c, y) > .085 || d < .017) continue; return [x, y - .76, .1, 1.12, 1]; } const a = along(btn, q); return [a[0], a[1] - .76, .1, 1.1, 1]; }],
+    ]), yaw: [.34, .4], pitch: .1, zoom: .96 };
+  };
+
+  /** A castle that rises out of a heap of sand, and stays inside its box. */
+  F.castle = (n, o, r) => {
+    const base = -.72, notch = (u, k) => (floor(u * k) % 2 ? .085 : 0), up = (q, x, y, z, size) => { const a = q() * TAU, R = sqrt(q()) * .78, X = cos(a) * R, Z = sin(a) * R, Y = base + q() * .5 * exp(-R * R * 3.2); return [x, y, z, size, .08 + clamp((y - base) / 1.55, 0, 1) * .92, 0, 0, X - x, Y - y, Z - z]; }, exp = Math.exp;
+    const tower = (cx, cz, R, H, k) => (q) => { const a = q() * TAU, lit = .7 + max(0, sin(a + .5)) * .6, u = a / TAU; if (q() < .12) { const [x, z] = disc(q, R); return up(q, cx + x, base + H - .02, cz + z, .9); } return up(q, cx + cos(a) * R, lerp(base, base + H + notch(u, k), q()), cz + sin(a) * R, lit); };
+    const C = [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]], keep = tower(0, -.05, .25, 1.1, 10);
+    return { ...fill(n, r, [
+      [30, (q) => { const c = C[floor(q() * 4)]; return tower(c[0], c[1], .165, .74, 8)(q); }],
+      [26, keep],
+      [22, (q) => { for (;;) { const s = floor(q() * 4), t = (q() * 2 - 1) * .4, y = lerp(0, .44 + notch((t + .4) / .8, 9), q()); if (s === 0 && abs(t) < .11 && y < .24 + .06 * sqrt(max(0, 1 - (t / .11) ** 2))) continue; return s === 0 ? up(q, t, base + y, .55, 1.12) : s === 1 ? up(q, t, base + y, -.55, .8) : up(q, s === 2 ? -.55 : .55, base + y, t, .95); } }],
+      [4, (q) => (q() < .3 ? up(q, (q() - .5) * .012, base + lerp(1.1, 1.62, q()), -.05, 1.1) : (() => { const u = q(), v = q(); return up(q, u * .3, base + 1.6 - v * .17 * (1 - u * .5) - u * .03, -.05, 1.15); })())],
+      [14, (q) => { const s = floor(q() * 4), t = (q() * 2 - 1) * .98, y = base + (floor(q() * 4) / 4) * .2 - .07 + q() * .012, z = q() < .8; return s === 0 ? [t, y, .98, 1.05, 2] : s === 1 ? [t, y, -.98, .7, 2] : [s === 2 ? -.98 : .98, y, t, .85, 2]; }],
+      [4, (q) => [(q() * 2 - 1) * .94, base - .04, (q() * 2 - 1) * .94, .55, 2]],
+    ]), yaw: [.55, .3], pitch: .52, zoom: .8, mode: 1, y: .1 };
+  };
+
+  /** A plug and its socket: as the light comes, the plug goes in. */
+  F.plug = (n, o, r) => {
+    const out = .42, rod = (x0, x1, cy, R) => (q) => { const a = q() * TAU, x = lerp(x0, x1, q()); return [x, cy + cos(a) * R, sin(a) * R, .74 + max(0, sin(a) * .6 + cos(a) * .5) * .7]; }, cap = (x, R, holes) => (q) => { for (let k = 0; k < 20; k++) { const [u, v] = disc(q, R); if (holes && hypot(abs(u) - .13, v) < .048) continue; return [x, u, v, .95]; } return null; };
+    const go = (g, t) => g && [g[0], g[1], g[2], g[3], t, 0, 0, out, 0, 0], T = (x) => clamp(.3 + (x + .3) * .5, .3, 1), wire = [[.46, 0, 0], [.62, 0, 0], [.76, -.07, 0], [.83, -.24, 0], [.84, -.6, 0], [.9, -.86, 0], [1.06, -1, 0]], back = wire.map(([x, y]) => [-x - .1, -y, 0]), body = rod(0, .4, 0, .25), end = cap(.4, .25), face = cap(0, .25), sock = rod(-.52, -.1, 0, .3), front = cap(-.1, .3, true), tail = cap(-.52, .3);
+    return { ...fill(n, r, [
+      [24, (q) => { const g = body(q), rib = g[0] > .14 && g[0] < .34 && floor(g[0] / .025) % 2; return go([g[0], g[1], g[2], rib ? g[3] * 1.25 : g[3] * .8], T(g[0])); }], [7, (q) => go(q() < .5 ? end(q) : face(q), T(.4))],
+      [11, (q) => { const g = rod(-.3, 0, q() < .5 ? .13 : -.13, .036)(q); return go([g[0], g[1], g[2], 1.25], .3); }],
+      [13, (q) => { const a = along(wire, q, .05); return go([a[0], a[1], a[2], 1], T(a[0])); }],
+      [22, (q) => { const g = sock(q); return [...g, 2]; }], [10, (q) => { const g = q() < .75 ? front(q) : tail(q); return g && [...g.slice(0, 3), 1.05, 2]; }],
+      [8, (q) => { const a = along(back, q, .05); return [a[0], a[1], a[2], 1, 2]; }],
+      [5, (q) => { const a = along(back, q, .012); return [a[0], a[1], a[2] + .04, 1.2, 2, 1 - a[3], 1.4]; }],
+    ]), yaw: [-.42, .36], pitch: .2, zoom: .93, mode: 1 };
+  };
+
+  /** What is in a skill, one sheet over the other: a name and a line, the steps, the files. */
+  F.skill = (n, o, r) => {
+    const w = .78, d = .5, y = (k) => .62 - k * .62, e = roundRect(w, d, .07), P = [-.46, 0, .46], doc = [[-.13, -.19], [.07, -.19], [.13, -.12], [.13, .19], [-.13, .19], [-.13, -.19]], t = (k) => (k + 1) / 3 - .01;
+    const at = (k, x, z, s) => [x, y(k), -z, s, t(k)], ln = (k, x0, x1, z, h, s = 1.05) => (q) => at(k, lerp(x0, x1, q()), z + (q() - .5) * h, s);
+    const one = [ln(0, -.62, .3, .22, .13, 1.15), ln(0, -.62, .55, -.04, .035), ln(0, -.62, .2, -.17, .035)], two = [0, 1, 2, 3].flatMap((i) => [(q) => { const [x, z] = disc(q, .034); return at(1, -.58 + x, .3 - i * .2 + z, 1.15); }, ln(1, -.46, [.5, .28, .56, .1][i], .3 - i * .2, .04)]);
+    return { ...fill(n, r, [
+      [30, (q) => { const k = floor(q() * 3), a = along(e, q, .016); return [a[0], y(k) + (q() - .5) * .02, a[1], 1.05, t(k)]; }],
+      [12, (q) => { const k = floor(q() * 3); return [(q() * 2 - 1) * w * .97, y(k) - .012, (q() * 2 - 1) * d * .96, .5, t(k)]; }],
+      [20, (q) => one[floor(pow(q(), 1.5) * 3)](q)], [20, (q) => two[floor(q() * 8)](q)],
+      [15, (q) => { const c = P[floor(q() * 3)], a = q(); if (a < .62) { const g = along(doc, q, .014); return at(2, c + g[0], -g[1], 1.12); } const i = floor(q() * 4); return at(2, c - .08 + q() * [.16, .1, .16, .07][i], .1 - i * .075 + (q() - .5) * .02, 1); }],
+      [3, (q) => { const k = floor(q() * 2), s = q() < .5 ? -1 : 1; return [s * w * .94, lerp(y(k), y(k + 1), q()), (q() < .5 ? -1 : 1) * d * .9, .7, 2]; }],
+    ]), yaw: [.42, .3], pitch: .66, zoom: .93 };
+  };
+
   // ---- forms drawn from a picture of ink: words, numbers, silhouettes (browser only)
   const inkCache = {};
   function ink(key, draw, W = 420, H = 420) {
@@ -277,6 +393,8 @@ globalThis.FORMS = (function () {
     return { ...fill(n, r, parts), yaw: [.24, .4], pitch: .14, zoom: .94 };
   };
   F.cart = (n, o, r) => F.shape(n, { w: 4.6, line: ['M4 16H18L31 62H80L92 27H24', 'M26 36H89', 'M28.5 45H86', 'M31 54H83', 'M40 28L45 61', 'M54 28L56 61', 'M68 28L67 61', 'M80 28L77 61'], fill: ['M42 75a7 7 0 1 0 .1 0z', 'M72 75a7 7 0 1 0 .1 0z'], lit: o.lit2 || ['M44 6h14v17h-14z', 'M62 10h12v13h-12z'] }, r);
+  /** The horse of Troy, on its wheels, with somebody inside. */
+  F.horse = (n, o, r) => F.shape(n, { w: 2.6, line: ['M10 79H92V85H10Z', 'M28 79L31 60L27 47L31 26', 'M38 79L40 62H64L66 79', 'M76 79L78 60L82 44Q80 37 71 37H48L42 21Q40 12 34 10L32 4L28 11L9 25Q6 29 10 33L15 34L26 29L31 26', 'M42 21L50 24L46 29L54 32L50 36', 'M82 44Q91 50 88 68', 'M31 45H50', 'M31 54H50', 'M20 23.5L21 24', 'M71 47H80', 'M71 54H79'], fill: ['M30 60L27 47L31 26L42 21L48 37H71Q80 37 82 44L78 60L76 79H66L64 62H40L38 79H28Z', 'M42 21Q40 12 34 10L32 4L28 11L9 25Q6 29 10 33L15 34L26 29L31 26Z', 'M10 79H92V85H10Z', 'M22 85a6.5 6.5 0 1 0 .1 0z', 'M42 85a6.5 6.5 0 1 0 .1 0z', 'M62 85a6.5 6.5 0 1 0 .1 0z', 'M81 85a6.5 6.5 0 1 0 .1 0z'], lit: ['M50 39.5H70V58H50ZM52 41.5V56H68V41.5Z', 'M56.4 46.5a1.9 1.9 0 1 0 .1 0z', 'M63.5 46.5a1.9 1.9 0 1 0 .1 0z'] }, r);
   /** The cover: exactly `of` dots in the shape of the words, on one screen of dots; `picks` of them take the topics' colours.
    *  `box` is the width and height of the drawing: about [1100, 960] for two lines, [2300, 620] for one. */
   F.title = (n, o, r) => {
