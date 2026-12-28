@@ -1,0 +1,24 @@
+{
+  "id": "/space-wall/remote/",
+  "name": "שלט צג החלל · מנהלת החלל",
+  "short_name": "שלט החלל",
+  "description": "השלט של צג החלל בלובי של מנהלת החלל: אירועים, אנשים, מודעות ומה שמוצג עכשיו.",
+  "lang": "he",
+  "dir": "rtl",
+  "scope": "/space-wall/remote/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040914",
+  "theme_color": "#040914",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "/space-wall/assets/remote-app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/space-wall/assets/remote-app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/space-wall/assets/remote-app/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/space-wall/assets/remote-app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/space-wall/assets/remote-app/splash-1179x2556.jpg", "sizes": "1179x2556", "type": "image/jpeg", "form_factor": "narrow", "label": "שלט צג החלל" },
+    { "src": "/space-wall/assets/remote-app/og.jpg", "sizes": "1200x630", "type": "image/jpeg", "form_factor": "wide", "label": "שלט צג החלל · מנהלת החלל" }
+  ]
+}
