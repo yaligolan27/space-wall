@@ -89,7 +89,7 @@ void main(){ vec2 d = vUv - 0.5; vec4 sc = texture2D(tScene, vUv); if (isnan(sc.
  col += safe(texture2D(tBloom, vUv).rgb) * uBloom + safe(texture2D(tStreak, vUv).rgb) * vec3(0.45, 0.7, 1.0) * uStreak;
  vec3 o = srgb(aces(max(col, 0.0))) * uFade;
  gl_FragColor = vec4(o, clamp(max(sc.a * uFade, max(o.r, max(o.g, o.b))), 0.0, 1.0)); }`,
-          { tScene: tx(), tBloom: tx(), tStreak: tx(), uBloom: { value: 0.1 }, uStreak: { value: 0.12 }, uExpo: { value: 1.08 }, uFade: { value: 0 }, uCA: { value: 0.0025 } });
+          { tScene: tx(), tBloom: tx(), tStreak: tx(), uBloom: { value: 0.1 }, uStreak: { value: 0.12 }, uExpo: { value: 1.08 }, uFade: { value: 0 }, uCA: { value: 0.0004 } });
         const pass = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); };
         const texel = (m, rt) => m.uniforms.uTx.value.set(1 / rt.width, 1 / rt.height);
         const set = (W, H) => { sceneRT.setSize(W, H); let w = W, h = H; for (let i = 0; i < LV; i++) { w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); down[i].setSize(w, h); if (i < LV - 1) up[i].setSize(w, h); } stA.setSize(Math.max(1, W >> 2), Math.max(1, H >> 4)); stB.setSize(Math.max(1, W >> 2), Math.max(1, H >> 4)); };
@@ -139,7 +139,7 @@ void main(){ vec2 d = vUv - 0.5; vec4 sc = texture2D(tScene, vUv); if (isnan(sc.
       });
       // lacquer: diagonal light sweep, fine flake, fresnel rim, optional panel seams + holographic scan band (rocket local Y)
       const lacquer = (mat, o) => {
-        mat.customProgramCacheKey = () => 'lacq' + (o.seams ? 1 : 0) + (o.scan ? 1 : 0);
+        mat.customProgramCacheKey = () => 'lacq' + (o.seams ? 1 : 0) + (o.scan ? 1 : 0) + (o.word ? 1 : 0);
         mat.onBeforeCompile = (sh) => {
           Object.assign(sh.uniforms, { uSweepY: U.sweep, uRScan: U.rscan, uSweepC: { value: hdr(o.sweep, o.sweepK) }, uRimC: { value: hdr(o.rim, o.rimK) } });
           sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vLP = transformed;');
@@ -148,6 +148,8 @@ void main(){ vec2 d = vUv - 0.5; vec4 sc = texture2D(tScene, vUv); if (isnan(sc.
             'float aaLine(float d, float w){ float fw = fwidth(d) * 1.2 + 1e-5; return 1.0 - smoothstep(w, w + fw, abs(d)); }\n' +
             'float aaGrid(float x, float w){ float fw = fwidth(x) * 1.2 + 1e-5; return 1.0 - smoothstep(w, w + fw, abs(fract(x) - 0.5)); }\n' + sh.fragmentShader;
           if (o.seams) fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\n float seam = max(aaLine(vLP.y - 0.72, 0.0022), aaLine(vLP.y - 0.18, 0.0022)); diffuseColor.rgb *= 1.0 - 0.6 * seam;');
+          // the wordmark: brushed metal lit from above, near white at the top of the letters to the logo's light blue at their feet
+          if (o.word) fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\n float wg = smoothstep(-0.13, 0.12, vLP.y); diffuseColor.rgb *= mix(vec3(0.40, 0.62, 0.92), vec3(1.0), wg);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= mix(0.35, 1.0, wg);');
           fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + (h31(floor(vLP * 110.0)) - 0.5) * 0.07, 0.03, 1.0);');
           fs = fs.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
  float swp = vWP.y + vWP.x * 0.4 - uSweepY; totalEmissiveRadiance += uSweepC * exp(-swp * swp * 26.0);
@@ -179,7 +181,7 @@ void main(){ vec2 d = vUv - 0.5; vec4 sc = texture2D(tScene, vUv); if (isnan(sc.
         sky: lacquer(new THREE.MeshPhysicalMaterial({ color: 0x8cbde6, metalness: 0.05, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.35, specularIntensity: 0.3, envMapIntensity: 0.18, flatShading: true }), { sweep: 0xbfe6ff, sweepK: 0.55, rim: 0x9fdcff, rimK: 0.15, seams: true, scan: true }),
         ring: new THREE.MeshStandardMaterial({ color: 0xc4d2ea, metalness: 1, roughness: 0.16, emissive: 0x2c5ca8, emissiveIntensity: 0.6 }),
         ringGlow: additive(new THREE.MeshBasicMaterial({ color: 0x3f8fff, opacity: 0.16 })),
-        typeFront: lacquer(new THREE.MeshPhysicalMaterial({ color: 0xa9d2f2, metalness: 0.15, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x1d4a80, emissiveIntensity: 0.45, envMapIntensity: 0.6 }), { sweep: 0xcfeaff, sweepK: 0.8, rim: 0x9fdcff, rimK: 0.12 }),
+        typeFront: lacquer(new THREE.MeshPhysicalMaterial({ color: 0xf4f9ff, metalness: 0.1, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0xa8c8ea, emissiveIntensity: 0.42, envMapIntensity: 0.8 }), { word: true, sweep: 0xcfeaff, sweepK: 0.8, rim: 0x9fdcff, rimK: 0.12 }),
         typeSide: lacquer(new THREE.MeshPhysicalMaterial({ color: 0x2a2f86, metalness: 0.6, roughness: 0.3, clearcoat: 0.6 }), { sweep: 0x6f86ff, sweepK: 0.5, rim: 0x5f8fff, rimK: 0.3 }),
         hud: additive(new THREE.MeshBasicMaterial({ color: 0x6fb4ff, opacity: 0.3, side: THREE.DoubleSide })),
       };
@@ -363,6 +365,8 @@ void main(){ float an = aOrb.w + uT * aMisc.x; vec3 p = vec3(cos(an), 0.0, sin(a
         for (let i = 0; i < 120; i++) { const a0 = i / 120 * TAU; g.beginPath(); g.arc(0, 0, 1.405 * ppu, a0, a0 + TAU / 120 * 0.55); g.stroke(); }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         textRing = new THREE.Mesh(new THREE.PlaneGeometry(2 * R0, 2 * R0), additive(new THREE.MeshBasicMaterial({ map: tex, color: 0x9cc8ff, opacity: 0.14 })));
+        // (clear where the wordmark stands in front of it: the two texts ran into each other)
+        textRing.material.onBeforeCompile = (sh) => { sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWY = (modelMatrix * vec4(transformed, 1.0)).y;'); sh.fragmentShader = 'varying float vWY;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb *= smoothstep(-1.42, -1.0, vWY);'); };
         hud.add(textRing);
       })();
 
