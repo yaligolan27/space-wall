@@ -41,7 +41,8 @@ works the way such a model does: 22,000 grains stand scattered, and settle into 
 
 A story goes in if the reader could use it or should know it: Israel and defense first, then what changes how people work, then
 science. Take it from the first source, or from two that do not lean on each other. What only a company says is `sure: 2` and says
-whose claim it is. No more than two stories an issue about the same company, Anthropic included: Claude writes this, and the page says so.
+whose claim it is, and a report from unnamed sources goes in only as a headline, `sure: 1`. No company fills an issue: at most four of the
+21 stories, never on two screens in a row, and Anthropic at most two, because Claude writes this and the page says so.
 Open every page you cite. A fact not found this week stays out, and nothing is written from memory.
 
 ## A week
