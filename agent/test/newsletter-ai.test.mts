@@ -1,10 +1,11 @@
 // The AI newsletter is written as data (newsletter-ai/issues/*.json) and built into pages by
 // scripts/build-newsletter-ai.mjs. This checks that every issue is whole, that its page carries everything the issue
-// says, and that a bad issue is turned away with a reason. Needs no network.
+// says, and that a bad issue is turned away with a reason. Needs no network. On GitHub, where there is one, it also
+// names the newest issue's pictures that do not answer, since the site build would leave them out: a note, not a failure.
 //
 //   npm test
 // @ts-ignore plain JavaScript, shared with the site build
-import { loadIssues, renderIssue, renderArchive, validateIssue, lastDay, TOPICS } from '../../scripts/build-newsletter-ai.mjs';
+import { loadIssues, renderIssue, renderArchive, validateIssue, lastDay, pictureOk, TOPICS } from '../../scripts/build-newsletter-ai.mjs';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -40,6 +41,11 @@ if (issues.length) {
   check('the archive lists every issue, newest first', issues.every((i) => renderArchive(issues).includes(`href="../${i.date}/"`)));
 }
 check('a date early next year is next year\'s', lastDay('25–28.1', '2026-12-28') === '2027-01-28' && lastDay('30.12', '2026-12-28') === '2026-12-30');
+
+if (process.env.GITHUB_ACTIONS && issues.length) {
+  const all = issues[issues.length - 1].stories, ok: boolean[] = await Promise.all(all.map((n: any) => pictureOk(n.image)));
+  console.log(`NOTE  ${ok.filter(Boolean).length} of ${all.length} pictures answer${ok.every(Boolean) ? '' : ', missing: ' + all.filter((_: any, i: number) => !ok[i]).map((n: any) => n.title).join('; ')}`);
+}
 
 console.log(failures ? `\n${failures} failed` : '\nall passed');
 process.exit(failures ? 1 : 0);

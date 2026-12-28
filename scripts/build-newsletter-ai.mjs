@@ -296,7 +296,7 @@ const renderHome = (date) => `<!DOCTYPE html>
 // ---- pictures and files ----------------------------------------------------------------------------------
 /** Asks a picture's address the way a reader's browser will: without saying where from. A site that only turns robots
  *  away (401, 403, 429, 503) keeps its picture, with a warning; one that has no picture there loses it. */
-async function pictureOk(u) {
+export async function pictureOk(u) {
   for (let k = 0; k < 2; k++) {
     try {
       const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36', accept: 'image/avif,image/webp,image/*;q=.8', range: 'bytes=0-2047' }, signal: AbortSignal.timeout(20000) });
