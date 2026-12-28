@@ -216,6 +216,8 @@
   // (overlays.js Candle), and the Yizkor screen's candle lands on it.
   const isMemorial = (ov) => !!ov && ov.kind === 'memorial';
   const MM_K = 0.24;
+  /** A card's edge in its own colour (#rrggbb), lit from above like the panels' (.glass in styles.css). */
+  const litEdge = (c) => React.createElement('div', { className: 'glass', 'aria-hidden': true, style: { background: `linear-gradient(180deg, ${c}d9, ${c}47 42%, ${c}33)` } });
   // Hanukkah goes by "חג אורים" on the wall (lib/occasions.ts has the same; this covers the event as it was added before
   // the name changed, and a server not yet redeployed). An event the office renamed keeps the office's name.
   const FESTIVE_KEY = 'hanukkah', FESTIVE_NAMES = { 'חנוכה': 'חג אורים', Hanukkah: 'Festival of Lights' };
@@ -1007,12 +1009,12 @@
       const under = eve ? tr('ערב ', 'Eve of ') + o.title : said ? candle : [o.title, candle].filter(Boolean).join(' · ');
       // (in English the card is wide, and with the tree and the hanukkiah beside it there is no room for the office's name)
       const office = dressed && EN() ? '' : tr('מנהלת החלל', 'Space Program Office');
-      return (this._oc = h('div', { key: 'oc', 'data-w': 'occasion', style: { flex: 'none', alignSelf: 'center', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 22, height: 112, padding: EN() ? '0 44px 0 26px' : '0 26px 0 44px', borderRadius: 26, overflow: 'hidden', background: `linear-gradient(180deg, ${c}26, ${o.deep}d9)`, border: `1px solid ${c}59`, boxShadow: `0 20px 50px rgba(0,0,0,.35), inset 0 1px 0 ${c}22`, animation: 'rise 1.2s ease both' } },
+      return (this._oc = h('div', { key: 'oc', 'data-w': 'occasion', style: { flex: 'none', alignSelf: 'center', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 22, height: 112, padding: EN() ? '0 44px 0 26px' : '0 26px 0 44px', borderRadius: 26, overflow: 'hidden', background: `linear-gradient(180deg, ${c}1f, ${c}0a 60%), ${o.deep}`, boxShadow: '0 24px 60px rgba(0,0,0,.4)', animation: 'rise 1.2s ease both' } }, litEdge(c),
         h('div', { style: { position: 'absolute', top: -60, [EN() ? 'left' : 'right']: -40, width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle closest-side, ${c}30, transparent)`, pointerEvents: 'none' } }),
         quiet ? h('div', { style: { position: 'relative', width: 200 * MM_K, height: 112, flex: 'none' } }, h('div', { style: { position: 'absolute', left: 0, top: 9 } }, h(O.Candle, { k: MM_K, len: 400, fx: CFG.ambientFx })))
-          : h('div', { style: { position: 'relative', width: 80, height: 80, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52, lineHeight: 1, borderRadius: '50%', background: `radial-gradient(circle at 50% 35%, ${c}50, ${o.deep} 72%)`, border: `1.5px solid ${c}80`, boxShadow: `0 0 30px ${c}40` } }, h(O.Glyph, { k: o.key, c, s: 54, w: 5 })),
+          : h('div', { style: { position: 'relative', width: 80, height: 80, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52, lineHeight: 1, borderRadius: '50%', background: `radial-gradient(circle at 50% 30%, ${c}3d, ${c}12 75%)`, boxShadow: `inset 0 1px 0 ${c}8c, inset 0 0 0 1px ${c}33` } }, h(O.Glyph, { k: o.key, c, s: 58, w: 5 })),
         h('div', { style: { position: 'relative', display: 'flex', flexDirection: 'column', gap: 6 } },
-          h('span', { style: { fontSize: 38, fontWeight: 800, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap', textShadow: `0 0 24px ${c}55` } }, quiet ? o.title : o.greet),
+          h('span', { style: { fontSize: 38, fontWeight: 800, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap' } }, quiet ? o.title : o.greet),
           h('span', { style: { fontSize: 17, color: c, whiteSpace: 'nowrap' } }, quiet ? o.greet : [under, office].filter(Boolean).join(' · ')))));
     }
     /** Yizkor on the home wall: a lit candle and a line under the emblem, all day on a memorial day. */
@@ -1021,7 +1023,7 @@
       if (this._mm && this._mmK === k) return this._mm;
       this._mmK = k;
       const O = this._O || (this._O = window.makeWallOverlays(React)), W = O.MM_TEXT[this.memorialKey()] || O.MM_TEXT.oct7;
-      return (this._mm = h('div', { key: 'mm', 'data-w': 'memorial', style: { flex: 'none', alignSelf: 'center', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 22, height: 112, padding: EN() ? '0 44px 0 30px' : '0 30px 0 44px', borderRadius: 26, overflow: 'hidden', background: 'linear-gradient(180deg, rgba(50,36,22,.55), rgba(10,14,26,.8))', border: '1px solid rgba(233,184,114,.32)', boxShadow: '0 20px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,228,186,.10)', animation: 'rise 1.2s ease both' } },
+      return (this._mm = h('div', { key: 'mm', 'data-w': 'memorial', style: { flex: 'none', alignSelf: 'center', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 22, height: 112, padding: EN() ? '0 44px 0 30px' : '0 30px 0 44px', borderRadius: 26, overflow: 'hidden', background: 'linear-gradient(180deg, #2a2119, #0d1220)', boxShadow: '0 24px 60px rgba(0,0,0,.4)', animation: 'rise 1.2s ease both' } }, litEdge('#e9b872'),
         h('div', { style: { position: 'absolute', top: -60, [EN() ? 'left' : 'right']: -40, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle closest-side, rgba(255,180,100,.18), transparent)', pointerEvents: 'none' } }),
         h('div', { style: { position: 'relative', width: 200 * MM_K, height: 112, flex: 'none' } },
           h('div', { style: { position: 'absolute', left: 0, top: 9 } }, h(O.Candle, { k: MM_K, len: 400, fx: CFG.ambientFx }))),
@@ -1042,6 +1044,9 @@
       const img = n.image || D.catImage[n.cat] || Object.values(D.catImage)[0];
       const chip = (t, c, fill) => h('span', { style: { padding: '4px 13px', borderRadius: 999, fontSize: 14, fontWeight: 600, lineHeight: 1.35, color: fill ? '#0a1224' : c, background: fill ? c : 'rgba(7,14,31,.82)' } }, t);
       const side = EN() ? 'left' : 'right', other = EN() ? 'right' : 'left';
+      const words = { gridArea: '1 / 1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 7, padding: '12px 2px 0' };
+      const head = { margin: 0, fontSize: EN() && n.title.length > 64 ? 22 : 25, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-.005em', textWrap: 'balance' };
+      const text = { margin: 0, fontSize: 16, color: '#bccae2', fontWeight: 400, lineHeight: 1.42, textWrap: 'pretty', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
       return (this._feat = h('article', { key: idx, 'data-w': 'featured', style: { position: 'relative', zIndex: 1, flex: 'none', display: 'flex', flexDirection: 'column' } },
         h('div', { className: 'shot', style: { height: 196, position: 'relative', overflow: 'hidden', borderRadius: 18, background: '#0a1430' } },
           h('div', { style: { position: 'absolute', inset: 0, backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', animation: `zoomBg ${sec}s linear both, ovIn .9s ease both` } }),
@@ -1050,11 +1055,13 @@
         // one segment a story, the one on screen filling up
         h('div', { style: { display: 'flex', gap: 5, padding: '12px 2px 0' } }, D.featured.map((_, i) => h('div', { key: i, style: { flex: 1, height: 3, borderRadius: 3, overflow: 'hidden', background: i < idx ? 'rgba(159,220,255,.5)' : 'rgba(150,190,240,.16)' } },
           i === idx && total > 1 ? h('div', { style: { height: '100%', borderRadius: 3, background: '#d4f25c', transformOrigin: side, animation: `grow ${sec}s linear both` } }) : null))),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 7, padding: '12px 2px 0', animation: 'rise .8s cubic-bezier(.16,1,.3,1) both' } },
+        // (two lines of headline and two of text are kept free under every story, so the list below stays where it is)
+        h('div', { style: { display: 'grid' } }, h('div', { 'aria-hidden': true, style: Object.assign({ visibility: 'hidden' }, words) }, this.newsMeta(n), h('h3', { style: head }, 'א', h('br'), 'א'), h('p', { style: text }, 'א', h('br'), 'א')),
+        h('div', { style: Object.assign({ animation: 'rise .8s cubic-bezier(.16,1,.3,1) both' }, words) },
           this.newsMeta(n),
           // (an English headline runs longer than its Hebrew: a long one a step smaller, so the card keeps its height)
-          h('h3', { style: { margin: 0, fontSize: EN() && n.title.length > 64 ? 22 : 25, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-.005em', textWrap: 'balance' } }, n.title),
-          h('p', { style: { margin: 0, fontSize: 16, color: '#bccae2', fontWeight: 400, lineHeight: 1.42, textWrap: 'pretty', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, firstWords(n.dek, 135)))));
+          h('h3', { style: head }, n.title),
+          h('p', { style: text }, firstWords(n.dek, 135))))));
     }
     /** When and where a story was published: "22.12 | Israel Hayom". */
     newsMeta(n, cat) {
@@ -1162,7 +1169,7 @@
             h('img', { 'data-w': 'logo-img', src: '/assets/logo-mark.png', alt: '', style: { position: 'absolute', left: '50%', top: '50%', width: 54, height: 'auto', marginLeft: -28.4, marginTop: -23.3, clipPath: 'inset(0 0 23% 0)' } })),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 1 } }, h('div', { 'data-w': 'title', style: { fontSize: 25, fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.01em' } }, tr('מנהלת החלל', 'Space Program Office')),
             h('div', { style: { fontSize: 15, lineHeight: 1.25, color: MUTED } }, tr('צג חלל', 'Space Wall')))),
-        headline ? h('div', { 'data-w': 'headline', style: { padding: '9px 30px', borderRadius: 999, background: 'rgba(14,26,50,.86)', boxShadow: 'inset 0 0 0 1px rgba(212,242,92,.3)', fontSize: 26, fontWeight: 700, color: '#e6f1ff', whiteSpace: 'nowrap', maxWidth: 820, overflow: 'hidden', textOverflow: 'ellipsis' } }, headline) : h('div'),
+        headline ? h('div', { 'data-w': 'headline', style: { padding: '4px 10px', fontSize: 32, fontWeight: 700, lineHeight: 1.2, color: '#fff', whiteSpace: 'nowrap', maxWidth: 900, overflow: 'hidden', textOverflow: 'ellipsis' } }, headline) : h('div'),
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 20 } },
           ago ? h('div', { 'data-w': 'updated', style: { display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, color: ago.stale ? '#e9b872' : MUTED } }, dot, h('span', null, ago.text)) : null, ago ? rule : null,
           h('div', { 'data-w': 'clock', dir: 'ltr', style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, fontFamily: LEX, lineHeight: 1, color: '#9fdcff' } }, h('span', { style: { fontSize: 24, fontWeight: 300 } }, fmtUTC.format(nd)), h('span', { style: { fontSize: 13, color: MUTED, letterSpacing: '.1em' } }, 'UTC')), rule,
