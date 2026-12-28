@@ -1,0 +1,85 @@
+/* What every page of "השבוע בבינה" shares: the letters, a colour for every topic, buttons, dialogs, and the article's picture
+   that opens in ink and then in its colours. Flat posters printed in grains: Noto Sans Hebrew at its blackest and narrowest
+   for headlines, Handjet, whose letters are made of dots, for numbers, dates and the name.
+   The scripts read a topic's colours from here: --bg the ground, --grain and --lit the grains, --fg the words, --tone the
+   same topic on paper. The issue's own styles are in issue.css, the home page's in home.css. */
+@font-face{font-family:"Noto Sans Hebrew";src:url(fonts/noto-he.woff2) format("woff2");font-weight:100 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Noto Sans Hebrew";src:url(fonts/noto-la.woff2) format("woff2");font-weight:100 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+0000-00FF,U+2013-206F,U+20AC,U+2212}
+@font-face{font-family:Handjet;src:url(fonts/handjet-he.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Handjet;src:url(fonts/handjet-la.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+
+.dev{--bg:#19C3D9;--grain:#0A7C8C;--lit:#00262E;--fg:#00262E;--tone:#08687A}
+.geo{--bg:#B4146C;--grain:#F07AB8;--lit:#FFF0F7;--fg:#FFFFFF;--tone:#A51263}
+.il{--bg:#1A36C9;--grain:#8FA3FF;--lit:#FFFFFF;--fg:#FFFFFF;--tone:#1A36C9}
+.sec{--bg:#DB331B;--grain:#7A1206;--lit:#FFF3E8;--fg:#FFFFFF;--tone:#C42A14}
+.law{--bg:#FFC21A;--grain:#A86A00;--lit:#2A1600;--fg:#2A1600;--tone:#8A5600}
+.sci{--bg:#0A6B4E;--grain:#5FC09C;--lit:#F2FFE3;--fg:#FFFFFF;--tone:#0A6B4E}
+.mod{--bg:#C9B6FF;--grain:#8464DB;--lit:#1D0B45;--fg:#1D0B45;--tone:#5B3BB8}
+.paper{--bg:#EDF0F3;--grain:#10131A;--lit:#DB331B;--fg:#10131A;--tone:#10131A}
+.ink{--bg:#10131A;--grain:#7F8899;--lit:#FFFFFF;--fg:#EDF0F3;--tone:#10131A}
+
+:root{--pad:20px;--foot:calc(24px + env(safe-area-inset-bottom));--dot:Handjet,"Noto Sans Hebrew",sans-serif;--top:calc(60px + env(safe-area-inset-top))}
+@view-transition{navigation:auto}
+*{box-sizing:border-box;margin:0}
+html{background:#EDF0F3;-webkit-text-size-adjust:100%}
+body{background:#EDF0F3;color:#10131A;font:450 17.5px/1.4 "Noto Sans Hebrew",Arial,sans-serif;font-stretch:92%;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,canvas{display:block}
+button{font:inherit;font-stretch:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+h1,h2,h3{font-weight:900;font-stretch:62.5%;letter-spacing:-.012em;text-wrap:balance}
+p,dd{text-wrap:pretty}
+ul{list-style:none;padding:0}
+i,cite{font-style:normal}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:3px}
+.reel:focus{outline:0}
+.from a,.note a,.links a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.mark,.cap b,.facts b,.num b,.date b,.model b,.cost,.cover .say b{font-family:var(--dot);font-variation-settings:"ELSH" 8,"ELGR" 1;font-stretch:normal}
+
+.mark{font-size:27px;line-height:1;font-weight:600;white-space:nowrap;transition:opacity .3s}
+.say{font-size:18px;line-height:1.36;margin-top:12px}
+.cap{position:relative;display:flex;align-items:center;gap:12px;min-height:62px;font-size:16.5px;line-height:1.2;font-weight:600}
+.cap b{font-size:60px;line-height:.8;font-weight:600;white-space:nowrap}
+.cap.long b{font-size:46px}
+.cap span{max-width:11.5em}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:18px}
+.play{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:19px;line-height:1;padding:16px 22px 17px;border-radius:99px;background:var(--fg);color:var(--bg)}
+.index{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em}
+.note{font-size:14.5px;line-height:1.36;margin-top:12px;opacity:.9}
+
+/* a bookmark, empty or full */
+.keep{width:48px;height:48px;display:grid;place-items:center}
+.keep::before{content:"";width:34px;height:34px;border-radius:50%;background:var(--bg);grid-area:1/1}
+.keep::after{content:"";grid-area:1/1;z-index:1;width:14px;height:18px;background:var(--fg);-webkit-mask:var(--flag) center/contain no-repeat;mask:var(--flag) center/contain no-repeat;--flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath d='M1.5 1.5h11v14L7 11.5l-5.5 4z' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E")}
+.keep[aria-pressed=true]::before{background:var(--fg)}
+.keep[aria-pressed=true]::after{background:var(--bg);--flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath d='M0 0h14v18L7 13z'/%3E%3C/svg%3E")}
+
+/* words arrive the way a language model writes them, one after another behind a cursor */
+.wait .w:not(.in){visibility:hidden}
+.w.cur{position:relative}
+.w.cur::after{content:"";position:absolute;inset-inline-start:calc(100% + .1em);top:.1em;width:.34em;height:.78em;background:currentColor}
+
+/* ---- the article's picture, under the canvas: first in the poster's own ink, then in its colours ---- */
+.print{position:absolute;overflow:hidden;background:var(--bg);isolation:isolate;visibility:hidden}
+.print.up{visibility:visible}
+.print img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 35%)}
+.print .one{filter:grayscale(1) contrast(1.12);mix-blend-mode:luminosity}
+.law .one,.mod .one,.dev .one,.print.law .one,.print.mod .one,.print.dev .one{mix-blend-mode:multiply}
+.print .two{opacity:0}
+.print.up .two{animation:develop 1.5s .8s both}
+.print.up img{animation:near 14s cubic-bezier(.2,.6,.3,1) both}
+.print.up .two{animation:develop 1.5s .8s both,near 14s cubic-bezier(.2,.6,.3,1) both}
+@keyframes develop{from{opacity:0}to{opacity:1}}
+@keyframes near{from{transform:scale(1.09)}to{transform:none}}
+
+/* ---- a page over the page ---- */
+dialog{border:0;padding:0;overflow:visible;color:#10131A;background:none;max-width:none;max-height:none;width:auto;height:auto;outline:0}
+dialog::backdrop{background:none}
+dialog .in{height:100%;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+dialog .in::-webkit-scrollbar{display:none}
+.x{position:absolute;z-index:2;top:8px;inset-inline-end:10px;width:48px;height:48px;display:grid;place-items:center}
+.x::before,.x::after{content:"";grid-area:1/1;width:24px;height:3.4px;background:currentColor;transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}
+@keyframes lift{from{transform:translateY(70%)}}
+@keyframes fade{from{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}

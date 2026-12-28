@@ -1,0 +1,358 @@
+{
+  "date": "2026-08-26",
+  "radar": true,
+  "range": "20–26.8.2026",
+  "title": "סיליקון משלהם, ומרכזי נתונים במסלול",
+  "intro": "מי שולט בחומרה שמריצה AI: השבב הראשון של OpenAI, מרכזי נתונים במסלול של ספייס־אקס ואנבידיה, ופיקוח שמתחיל לפעול בארה״ב ובאירופה.",
+  "stories": [
+    {
+      "id": "jalapeno-chip",
+      "topic": "mod",
+      "title": "השבב הראשון של OpenAI עוקף את אנבידיה",
+      "teaser": "לפי המדדים של OpenAI עצמה: מהיר עד פי 3.6, בפחות חשמל. בדיקה חיצונית עוד אין.",
+      "form": {
+        "f": "core"
+      },
+      "steps": [
+        {
+          "light": 0.58,
+          "n": "700W",
+          "text": "במקום 1,200 ואט אצל אנבידיה"
+        },
+        {
+          "light": 1,
+          "n": "×3.6",
+          "text": "מהר יותר לכל היותר, לפי OpenAI"
+        }
+      ],
+      "src": "OpenAI",
+      "url": "https://openai.com/index/jalapeno-first-results/",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "OpenAI פרסמה תוצאות ביצועים ראשונות ל־Jalapeño, שבב ייעודי שפיתחה עם ברודקום להרצת מודלים (לא לאימון). לפי המדדים שלה, שבב של 700 ואט עקף מערכות של אנבידיה המדורגות ל־1,200 ואט, עד פי 3.6 מהר יותר, ועד פי 1.9 יותר עבודה לואט. החברה מציינת שהשתמשה במודל Astra ובCodex כדי לתכנן אותו, ושהדרך מתכנון ראשוני לייצור ארכה תשעה חודשים."
+        },
+        {
+          "head": "למה זה חשוב",
+          "text": "המדדים הם של OpenAI עצמה וטרם אומתו חיצונית. אבל אם הם מחזיקים, זה מוזיל לה טוקנים ומקצר את לולאת התכנון בין מודל לחומרה. OpenAI לא תמכור את השבב, וממשיכה להסתמך על אנבידיה לאימון. גוגל כבר שם עם TPU, ואנתרופיק, אמזון ומיקרוסופט בדרך."
+        }
+      ],
+      "image": "/assets/radar/2026-08-26/jalapeno-chip.webp",
+      "size": [
+        900,
+        507
+      ],
+      "credit": "OpenAI"
+    },
+    {
+      "id": "orbit-data-centers",
+      "topic": "sci",
+      "title": "מרכזי נתונים במסלול, שיגור ראשון ב־2027",
+      "teaser": "ספייס־אקס ואנבידיה בונות יחד את Starmind AI1, הלוויין הראשון ברשת שתריץ AI בחלל.",
+      "form": {
+        "f": "racks",
+        "of": 100
+      },
+      "steps": [
+        {
+          "light": 1,
+          "n": "250kW",
+          "text": "הספק השיא של הלוויין הראשון"
+        }
+      ],
+      "src": "Bloomberg",
+      "url": "https://www.therundown.ai/articles/the-spacex-nvidia-partnership-heads-for-orbit",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "השתיים מתכננות יחד את מטען המחשוב ל־Starmind AI1, הלוויין הראשון ברשת שתריץ עומסי AI בחלל. הדור הראשון יישא מעבדי Rubin ו־Vera של אנבידיה, עם פאנלים סולאריים באורך 75 מטר, פאנלי קירור בקרינה של 30 מטר והספק שיא של 250 קילוואט. הנתונים המעובדים ישודרו לכדור הארץ בקישורי לייזר אופטיים דרך מערך Starlink, ממסלול סינכרוני־שמש."
+        },
+        {
+          "head": "למה זה חשוב",
+          "text": "מאסק דיבר על היקף משמעותי ב־2028 ועל תוכנית שמגיעה עד מיליון לוויינים. זו הצטלבות ישירה בין תעשיית החלל לתעשיית ה־AI, הנחת תשתית מחשוב כשירות מסלולי, על כל מה שנגזר מזה לרגולציה, לספקטרום ולצפיפות במסלול."
+        }
+      ],
+      "image": "/assets/radar/2026-08-26/orbit-data-centers.webp",
+      "size": [
+        900,
+        504
+      ],
+      "credit": "Bloomberg"
+    },
+    {
+      "id": "frontier-oversight",
+      "topic": "geo",
+      "title": "הפיקוח על מודלי חזית מתחיל לפעול",
+      "teaser": "ממשלת ארה״ב תקבל גישה למודלים לפני ההשקה, ובאירופה נכנסו לתוקף חובות שקיפות.",
+      "form": {
+        "f": "sheets",
+        "of": 30
+      },
+      "steps": [
+        {
+          "light": 1,
+          "n": "30",
+          "text": "ימי גישה לממשל לפני ההשקה"
+        }
+      ],
+      "src": "European Commission",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/commission-starts-enforcing-ai-act-rules-and-new-transparency-requirements-2-august",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "בארה\"ב גובשה עד ה־1 באוגוסט מסגרת התנדבותית שבה מפתחי מודלי חזית פונים לממשל לפני שחרור. הליבה: תהליך בנצ'מרקינג מסווג שקובע אילו מודלים חוצים סף, וחלון של כשלושים יום לגישה ממשלתית למודל לפני ההשקה. במקביל, ב־2 באוגוסט נכנסו לתוקף חובות השקיפות שבסעיף 50 לחוק ה־AI האירופי, עם קנסות של עד 15 מיליון אירו או 3% מהמחזור העולמי."
+        },
+        {
+          "head": "למה זה חשוב",
+          "text": "החובות הכבדות באמת באירופה, אלה שחלות על מערכות בסיכון גבוה, נדחו ל־2 בדצמבר 2027. מה שנכנס עכשיו הוא שכבת שקיפות. בארה\"ב, אילינוי הפכה למדינה הראשונה שמחייבת ביקורות בטיחות עצמאיות של צד שלישי, מעבר למשטרי הגילוי של קליפורניה וניו יורק."
+        }
+      ]
+    },
+    {
+      "id": "eleven-models",
+      "topic": "mod",
+      "title": "11 מודלים גדולים ב־20 יום",
+      "teaser": "אוגוסט שובר שיא: 11 מודלים מרכזיים ב־20 יום",
+      "form": {
+        "f": "text",
+        "text": "11"
+      },
+      "brief": true,
+      "shelf": "מודלים ומחקר",
+      "src": "LLM Stats",
+      "url": "https://llm-stats.com/ai-news",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "מחמישה ספקים ומעלה, כולל DeepSeek-V4-Flash, GPT-5.6 Luna, Meta Muse Spark 1.1 ו־Thinking Machines Inkling. Z.AI שחררה את GLM-5.2 Turbo ב־17 באוגוסט."
+        }
+      ]
+    },
+    {
+      "id": "luna-price",
+      "topic": "mod",
+      "title": "OpenAI הורידה 80% ממחיר GPT-5.6 Luna",
+      "teaser": "OpenAI חתכה 80% ממחיר GPT-5.6 Luna",
+      "form": {
+        "f": "text",
+        "text": "80%"
+      },
+      "brief": true,
+      "shelf": "מודלים ומחקר",
+      "src": "LLM Stats",
+      "url": "https://llm-stats.com/ai-news",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "ל־0.20 דולר למיליון טוקני קלט. חלק ממגמה רחבה יותר החודש של הוזלות חדות, הקשרים ארוכים יותר ופריסת סוכנים נרחבת."
+        }
+      ]
+    },
+    {
+      "id": "portable-computer",
+      "topic": "dev",
+      "title": "Perplexity ואנבידיה משיקות Portable Computer",
+      "teaser": "Perplexity ואנבידיה משיקות Portable Computer",
+      "form": {
+        "f": "text",
+        "text": "$4,699"
+      },
+      "brief": true,
+      "shelf": "מודלים ומחקר",
+      "src": "Perplexity",
+      "url": "https://www.perplexity.ai/hub/blog/introducing-portable-computer-for-local-first-ai",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "גרסה מקומית של סוכן ה־Computer שרצה על חומרת DGX Spark של אנבידיה (4,699 דולר). המשתמש בוחר בין Qwen 3.8 27B ל־PPLX 27B, עבודה מקומית לא צורכת קרדיטים, וכל פנייה לענן דורשת אישור מפורש."
+        },
+        {
+          "head": "למה זה חשוב",
+          "text": "מהלך של פרטיות ועלות. ככל שמודלים פתוחים קטנים משתפרים, הענן הופך לגיבוי מזדמן במקום ברירת מחדל."
+        }
+      ],
+      "image": "/assets/radar/2026-08-26/portable-computer.webp",
+      "size": [
+        900,
+        472
+      ],
+      "credit": "Perplexity"
+    },
+    {
+      "id": "physics-model",
+      "topic": "sci",
+      "title": "סטארטאפ רוצה להחליף טרנספורמרים בפיזיקה",
+      "teaser": "סטארטאפ חדש מנסה להחליף טרנספורמרים בפיזיקה",
+      "form": {
+        "f": "text",
+        "text": "5T"
+      },
+      "brief": true,
+      "shelf": "מודלים ומחקר",
+      "src": "Reuters",
+      "url": "https://www.reuters.com/business/ai-founders-who-walked-away-bezos-backed-prometheus-model-universe-2026-08-25/",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "פרופ' אנימה אננדקומאר מקאלטק והמהנדס בנדיקט ג'ניק השיקו את Accelerated Understanding, מודל שמנבא איך העולם הפיזי מתפתח, במקום איזו מילה באה אחר כך. הארכיטקטורה מבוססת על \"אופרטורים נוירונליים\" שעוקבים אחרי אירועים במרחב תלת־ממדי ובזמן. לפי החברה, המודל עיבד 5 טריליון נקודות נתונים בהרצה אחת. יעדים ראשונים: חומרים לשבבים, חיזוי מזג אוויר קיצוני ורובוטיקה."
+        },
+        {
+          "head": "למה זה חשוב",
+          "text": "השניים סירבו להצעה של 35% מ־Prometheus של בזוס כדי להקים את זה. Prometheus גייסה מאז 12 מיליארד דולר למטרה דומה. מרוץ ה־Physical AI נפתח, והמחלוקת היא אם הבסיס צריך להיות טקסט, וידאו או פיזיקה."
+        }
+      ]
+    },
+    {
+      "id": "illinois-audits",
+      "topic": "geo",
+      "title": "אילינוי: ביקורת חיצונית למודלי חזית",
+      "teaser": "אילינוי: ביקורות בטיחות עצמאיות למודלי חזית",
+      "form": {
+        "f": "text",
+        "text": "אילינוי"
+      },
+      "brief": true,
+      "shelf": "מדיניות ורגולציה",
+      "src": "CSIS",
+      "url": "https://www.csis.org/analysis/toward-federal-framework-lessons-state-and-international-frontier-ai-regulation",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "המדינה הראשונה בארה\"ב שמחייבת ביקורת צד שלישי, ולא רק גילוי נאות כמו בקליפורניה ובניו יורק. קולורדו הפכה לראשונה שמסדירה ספציפית צ'אטבוטים להגנה על קטינים."
+        },
+        {
+          "head": "למה זה חשוב",
+          "text": "המגמה בארה\"ב היא רגולציה ממוקדת מקרה־שימוש ברמת המדינה, בהיעדר מסגרת פדרלית מחייבת."
+        }
+      ]
+    },
+    {
+      "id": "eu-ai-act",
+      "topic": "geo",
+      "title": "מה נכנס לתוקף באירופה ומה נדחה",
+      "teaser": "מה נכנס לתוקף באירופה ומה נדחה",
+      "form": {
+        "f": "text",
+        "text": "סעיף\n50"
+      },
+      "brief": true,
+      "shelf": "מדיניות ורגולציה",
+      "src": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/8/6/what-came-into-force-with-the-eus-ai-act-this-week-and-what-didnt",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "חובות השקיפות של סעיף 50 חלות מ־2 באוגוסט 2026. הדרישות התפעוליות למערכות בסיכון גבוה נדחו ל־2 בדצמבר 2027, בעקבות הסכמת המחוקקים במאי לפשט ולהאריך לוחות זמנים."
+        }
+      ]
+    },
+    {
+      "id": "anthropic-market",
+      "topic": "law",
+      "title": "אנתרופיק ושוק של 30 טריליון דולר",
+      "teaser": "אנתרופיק צפויה להציג למשקיעי הנפקה שוק פוטנציאלי של 30 טריליון דולר",
+      "form": {
+        "f": "text",
+        "text": "$30T"
+      },
+      "brief": true,
+      "shelf": "כלכלה ושוק",
+      "src": "WSJ",
+      "url": "https://www.wsj.com/tech/ai/anthropic-expected-to-tell-investors-it-sees-over-30-trillion-in-potential-revenue-a611efea",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "לפי דיווח, גבוה מהנתון של 28.5 טריליון שספייס־אקס הציגה במאי."
+        }
+      ]
+    },
+    {
+      "id": "nvidia-perplexity",
+      "topic": "law",
+      "title": "אנבידיה במגעים להשקיע ב־Perplexity",
+      "teaser": "אנבידיה במגעים להשקעה של מיליארדים ב־Perplexity",
+      "form": {
+        "f": "text",
+        "text": "$30B"
+      },
+      "brief": true,
+      "shelf": "כלכלה ושוק",
+      "src": "The Rundown AI",
+      "url": "https://www.perplexity.ai/hub/blog/introducing-portable-computer-for-local-first-ai",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "סבב הון בשווי של למעלה מ־30 מיליארד דולר, ימים ספורים לפני ההשקה המשותפת של Portable Computer."
+        }
+      ],
+      "image": "/assets/radar/2026-08-26/nvidia-perplexity.webp",
+      "size": [
+        900,
+        472
+      ],
+      "credit": "The Rundown AI"
+    },
+    {
+      "id": "cyera-oasis",
+      "topic": "sec",
+      "title": "Cyera קונה את Oasis Security במיליארד דולר",
+      "teaser": "Cyera רכשה את Oasis Security במיליארד דולר",
+      "form": {
+        "f": "text",
+        "text": "$1B"
+      },
+      "brief": true,
+      "shelf": "כלכלה ושוק",
+      "src": "Digital Applied",
+      "url": "https://www.digitalapplied.com/blog/ai-model-releases-august-2026-tracker",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "לניהול זהויות של סוכני תוכנה אוטונומיים. סטארטאפים בתחום סוכני ה־AI גייסו כ־1.8 מיליארד דולר בכתריסר עסקאות ביולי לבדו."
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-billion",
+      "topic": "mod",
+      "title": "ChatGPT הגיע לכמיליארד משתמשים בשבוע",
+      "teaser": "ChatGPT הגיע לכמיליארד משתמשים שבועיים",
+      "form": {
+        "f": "text",
+        "text": "1B"
+      },
+      "brief": true,
+      "shelf": "כלכלה ושוק",
+      "src": "LLM Stats",
+      "url": "https://llm-stats.com/ai-news",
+      "points": [
+        {
+          "head": "מה קרה",
+          "text": "ChatGPT הגיע לכמיליארד משתמשים שבועיים."
+        }
+      ]
+    }
+  ],
+  "quick": [
+    {
+      "text": "אנתרופיק השיקה זיכרון אחיד ל־Claude בין צ'אט ל־Cowork, עם שמירת נושאים בזמן אמת באמצע שיחה",
+      "src": "Anthropic",
+      "url": "https://claude.com/blog/claudes-memory-works-everywhere-and-you-decide-whats-in-it"
+    },
+    {
+      "text": "אפל הציגה Mac Mini חדש ב־899 דולר, במיצוב של \"מחשב שולחני מוביל למחשוב סוכנים תמידי\", עם שבבי M6",
+      "src": "The Rundown Tech",
+      "url": "https://tech.therundown.ai/p/apple-mac-mini-makes-ai-comeback"
+    },
+    {
+      "text": "Google Cloud השיקה מהדורות Gemini Enterprise מותאמות לשירותים פיננסיים ולצוותים משפטיים, בתצוגה מקדימה",
+      "src": "Google Cloud",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-for-legal"
+    },
+    {
+      "text": "כריס מאלון, ראש מרכזי הנתונים של OpenAI, עזב את החברה, האחרון בשורת עזיבות בכירים בחודשים האחרונים",
+      "src": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-08-25/openai-data-center-executive-chris-malone-departs-the-ai-startup"
+    }
+  ]
+}
